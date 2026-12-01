@@ -93,10 +93,15 @@ export class BibdleApi {
     });
   }
 
+  /** Fetches a private portrait. Sends the session token when this client has one. */
+  portrait(url: string): Promise<Blob> {
+    return this.requestBlob(url, { cache: "no-store" });
+  }
+
   async share(target: GameId | "day", image: Blob): Promise<{ message_id: string }> {
     const form = new FormData();
-    form.set("guild_id", this.guildId ?? "");
-    form.set("channel_id", this.channelId ?? "");
+    if (this.guildId) form.set("guild_id", this.guildId);
+    if (this.channelId) form.set("channel_id", this.channelId);
     form.set("game", target);
     form.set("image", image, "bibdle.png");
     return this.request("/api/share", { method: "POST", body: form });
@@ -123,25 +128,42 @@ export class BibdleApi {
     }
     return data;
   }
+
+  private async requestBlob(path: string, init: RequestInit = {}): Promise<Blob> {
+    const headers = new Headers(init.headers);
+    if (this.token) headers.set("Authorization", `Bearer ${this.token}`);
+    const response = await fetch(path, { ...init, headers });
+    if (!response.ok) {
+      throw new ApiError(response.status, "not_found", "No portrait.");
+    }
+    return response.blob();
+  }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-export function normalizeFeedback(game: GameId, raw: unknown): EntryFeedback {
-  if (isRecord(raw) && typeof raw.type === "string") return raw as unknown as EntryFeedback;
-  if (game === "classic" && isRecord(raw) && isRecord(raw.testament)) {
-    return { type: "classic", traits: raw as unknown as Extract<EntryFeedback, { type: "classic" }>["traits"] };
+/** Accepts only the v0.2 typed feedback. Untyped trait maps and old wrappers are rejected. */
+export function normalizeFeedback(raw: unknown): EntryFeedback {
+  if (!isRecord(raw) || typeof raw.type !== "string") {
+    throw new ApiError(502, "not_found", "The server sent feedback the client does not understand.");
   }
-  if (game === "verse" && isRecord(raw) && typeof raw.color === "string") {
-    return { type: "verse", tile: raw as unknown as Extract<EntryFeedback, { type: "verse" }>["tile"] };
+  if (raw.type === "classic" && isRecord(raw.traits)) return raw as unknown as EntryFeedback;
+  if (raw.type === "verse" && typeof raw.book === "string" && typeof raw.color === "string" && !("tile" in raw)) {
+    return raw as unknown as EntryFeedback;
   }
-  if (isRecord(raw) && typeof raw.correct === "boolean" && typeof raw.source === "string") {
-    return { type: "round", correct: raw.correct, source: raw.source };
+  if ((raw.type === "quote" || raw.type === "emoji") && typeof raw.correct === "boolean") {
+    return raw as unknown as EntryFeedback;
   }
-  if (isRecord(raw) && typeof raw.correct === "boolean") return { type: "mark", correct: raw.correct };
-  return { type: "mark", correct: false };
+  if (
+    raw.type === "scripture-or-shakespeare" &&
+    typeof raw.correct === "boolean" &&
+    (raw.source === "scripture" || raw.source === "shakespeare")
+  ) {
+    return raw as unknown as EntryFeedback;
+  }
+  throw new ApiError(502, "not_found", "The server sent feedback the client does not understand.");
 }
 
 export function normalizeGame(game: GameId, state: GameState): GameState {
@@ -151,7 +173,7 @@ export function normalizeGame(game: GameId, state: GameState): GameState {
     entries: state.entries.map((entry, index) => ({
       ...entry,
       index: entry.index ?? index,
-      feedback: normalizeFeedback(game, entry.feedback),
+      feedback: normalizeFeedback(entry.feedback),
     })),
   };
 }

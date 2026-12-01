@@ -24,6 +24,8 @@ describe("mock feedback", () => {
     expect(done.box).toBe("green");
     expect(done.reveal?.answer).toBe("Ipsum Wren");
     expect(done.reveal?.character_id).toBe("fig-ipsum-wren");
+    expect(done.reveal?.portrait_url).toBe("/api/practice/classic/portrait?practice_id=px-classic-01");
+    expect(done.reveal?.portrait_url ?? "").not.toContain("/portraits/");
   });
 
   it("uses a white tile for a wrong section in the same Testament", () => {
@@ -32,11 +34,12 @@ describe("mock feedback", () => {
     const view = project(puzzle, [{ guess_id: "romans" }]);
     const feedback = view.entries[0].feedback;
     if (feedback.type !== "verse") throw new Error("expected verse feedback");
-    expect(feedback.tile.color).toBe("white");
-    expect(feedback.tile.arrow).toBe("up");
+    expect(feedback.color).toBe("white");
+    expect(feedback.book).toBe("Romans");
+    expect(feedback.arrow).toBe("up");
     const miss = project(puzzle, [{ guess_id: "genesis" }]);
     const wrong = miss.entries[0].feedback;
     if (wrong.type !== "verse") throw new Error("expected verse feedback");
-    expect(wrong.tile.color).toBe("gray");
+    expect(wrong.color).toBe("gray");
   });
 });

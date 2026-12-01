@@ -390,6 +390,7 @@ img { max-width: 100%; }
 .result-card { margin: 0; width: min(480px, 100%); }
 .result-card img { width: 100%; height: auto; }
 .card-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.share-note { margin: 0; font-size: 0.95rem; }
 .share-text {
   white-space: pre-wrap;
   background: #f4f1d8;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { AuthUser, DayResponse, GameState, GuessEntry } from "../api/types";
 import { ApiError, type BibdleApi, normalizeFeedback } from "../api/client";
 import { art, type ArtId } from "../assets/manifest";
@@ -9,6 +9,7 @@ import { afterGameNudge, nextGameLabel, reviewNudge, type DayGames } from "../ga
 import { GAME_IDS } from "../game/constants";
 import { phaseFor } from "../game/phase";
 import { bumpTally, readSeen, rememberSeen } from "../game/seen";
+import { channelShare } from "../game/channel";
 import { dayBoxes, rowsFromEntries } from "../share/model";
 import { BoxRow } from "../share/BoxRow";
 import { IconButton, sliceFrom, TextButton, Wordmark } from "../ui/chrome";
@@ -30,6 +31,7 @@ export function GameScreen({
   books,
   day,
   user,
+  guildId,
   onBack,
   onOpen,
   onHelp,
@@ -44,6 +46,7 @@ export function GameScreen({
   books: BookEntry[];
   day: DayResponse | null;
   user?: AuthUser;
+  guildId?: string;
   onBack: () => void;
   onOpen: (game: GameId) => void;
   onHelp: () => void;
@@ -59,6 +62,7 @@ export function GameScreen({
   const [error, setError] = useState<string | null>(null);
   const [missing, setMissing] = useState(false);
   const [fresh, setFresh] = useState(false);
+  const loadPortrait = useCallback((url: string) => api.portrait(url), [api]);
 
   useEffect(() => {
     let cancel = false;
@@ -179,13 +183,15 @@ export function GameScreen({
             <GuessRow key={entry.index} name={entry.guess} cells={rowsFromEntries(game, [entry])[0]} />
           ))}
         </ol>
-        {state.reveal?.rounds && phase !== "play" && (
+        {game === "scripture-or-shakespeare" && state.entries.length > 0 && (
           <ol className="round-sources">
-            {state.reveal.rounds.map((round, index) => (
-              <li key={index}>
-                {round.correct ? "Right" : "Wrong"} · {round.source}
-              </li>
-            ))}
+            {state.entries.map((entry) =>
+              entry.feedback.type === "scripture-or-shakespeare" ? (
+                <li key={entry.index}>
+                  {entry.feedback.correct ? "Right" : "Wrong"} · {entry.feedback.source === "scripture" ? "Scripture" : "Shakespeare"}
+                </li>
+              ) : null,
+            )}
           </ol>
         )}
         {phase === "play" && game !== "scripture-or-shakespeare" && (
@@ -226,7 +232,7 @@ export function GameScreen({
           <ResultCard
             model={gameCardModel(state, practice, user, day?.date_pt)}
             shareText={shareFor(state, practice)}
-            canShare={!practice}
+            channel={channelShare(practice, guildId)}
             api={api}
             onNote={onNote}
           />
@@ -280,6 +286,7 @@ export function GameScreen({
         <RevealDialog
           reveal={state.reveal}
           solved={state.box !== "red"}
+          loadPortrait={loadPortrait}
           onContinue={() => {
             setFresh(true);
             setPhase("review");
@@ -299,7 +306,7 @@ function applyPractice(prev: GameState, result: Partial<GameState> & { entries: 
     entries: result.entries.map((entry, index) => ({
       ...entry,
       index: entry.index ?? index,
-      feedback: normalizeFeedback(prev.game, entry.feedback),
+      feedback: normalizeFeedback(entry.feedback),
     })),
     box: result.box,
     reveal: result.reveal,

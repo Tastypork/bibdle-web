@@ -1,4 +1,4 @@
-import type { BoxColor, EntryFeedback, GameState, GuessEntry, TraitTile, VerseTile } from "../api/types";
+import type { BoxColor, EntryFeedback, GameState, GuessEntry, TraitTile } from "../api/types";
 import { SHARE_URL } from "../config";
 import { GAME_IDS, GAME_NAME, type GameId } from "../game/constants";
 
@@ -41,12 +41,12 @@ function traitCell(tile: TraitTile): GridCell {
   return { kind, arrow, label: tile.value };
 }
 
-function verseCell(tile: VerseTile): GridCell {
-  const arrow = tile.color === "green" ? undefined : tile.arrow;
-  if (tile.color === "green") return { kind: "match", label: tile.value };
-  if (tile.color === "yellow") return { kind: "partial", arrow, label: tile.value };
-  if (tile.color === "white") return { kind: "white", arrow, label: tile.value };
-  return { kind: "miss", arrow, label: tile.value };
+function verseCell(feedback: Extract<EntryFeedback, { type: "verse" }>): GridCell {
+  const arrow = feedback.color === "green" ? undefined : feedback.arrow;
+  if (feedback.color === "green") return { kind: "match", label: feedback.book };
+  if (feedback.color === "yellow") return { kind: "partial", arrow, label: feedback.book };
+  if (feedback.color === "white") return { kind: "white", arrow, label: feedback.book };
+  return { kind: "miss", arrow, label: feedback.book };
 }
 
 export function rowsFromEntries(game: GameId, entries: readonly GuessEntry[]): GridCell[][] {
@@ -58,21 +58,23 @@ export function rowFromFeedback(_game: GameId, feedback: EntryFeedback): GridCel
     const traits = feedback.traits;
     return [traits.testament, traits.book, traits.role, traits.people, traits.era, traits.gender].map(traitCell);
   }
-  if (feedback.type === "verse") return [verseCell(feedback.tile)];
-  if (feedback.type === "round") return [{ kind: feedback.correct ? "right" : "wrong", label: feedback.correct ? "Right" : "Wrong" }];
+  if (feedback.type === "verse") return [verseCell(feedback)];
+  if (feedback.type === "scripture-or-shakespeare") {
+    return [{ kind: feedback.correct ? "right" : "wrong", label: feedback.correct ? "Right" : "Wrong" }];
+  }
   return [{ kind: feedback.correct ? "match" : "miss", label: feedback.correct ? "Right" : "Wrong" }];
 }
 
 export function entrySolved(feedback: EntryFeedback): boolean {
   if (feedback.type === "classic") return feedback.traits.testament.color === "green" && feedback.traits.book.color === "green" && feedback.traits.role.color === "green" && feedback.traits.people.color === "green" && feedback.traits.era.color === "green" && feedback.traits.gender.color === "green";
-  if (feedback.type === "verse") return feedback.tile.color === "green";
+  if (feedback.type === "verse") return feedback.color === "green";
   return feedback.correct;
 }
 
 /** Guess count or round score. A miss is X/6. This is not a point value. */
 export function resultLabel(game: GameId, entries: readonly GuessEntry[], status: string): string {
   if (game === "scripture-or-shakespeare") {
-    const right = entries.filter((entry) => entry.feedback.type === "round" && entry.feedback.correct).length;
+    const right = entries.filter((entry) => entry.feedback.type === "scripture-or-shakespeare" && entry.feedback.correct).length;
     return `${right}/3`;
   }
   const solved = entries.some((entry) => entrySolved(entry.feedback));

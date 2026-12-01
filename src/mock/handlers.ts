@@ -4,6 +4,18 @@ import { GAME_IDS, isGameId, type GameId } from "../game/constants";
 import { BOOKS } from "./books";
 import { publicCharacters } from "./characters";
 import { appendGuess, loadPuzzle, MockError, project, type GuessInput } from "./engine";
+
+/** 1×1 PNG generated in memory. Not a portrait file in the repo. */
+const PORTRAIT_PNG = Uint8Array.from(
+  atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="),
+  (char) => char.charCodeAt(0),
+);
+
+function portraitResponse() {
+  return new HttpResponse(PORTRAIT_PNG, {
+    headers: { "Content-Type": "image/png", "Cache-Control": "private, no-store" },
+  });
+}
 import { dailyPuzzleId, practicePool } from "./puzzles";
 
 interface Player {
@@ -22,7 +34,6 @@ function playerFor(token: string): Player {
       token,
       user: {
         id: "user-demo",
-        username: "demo-shepherd",
         global_name: "Demo Shepherd",
         avatar_url: "/favicon-32.png",
       },
@@ -253,11 +264,44 @@ export const handlers = [
     }
   }),
 
+  http.get("/api/game/:game/portrait", ({ request, params }) => {
+    try {
+      const game = String(params.game);
+      if (!isGameId(game) || (game !== "classic" && game !== "quote" && game !== "emoji")) {
+        throw new MockError(404, "not_found", "No portrait.");
+      }
+      const player = requirePlayer(request);
+      const view = dailyView(player, game);
+      if (view.status !== "finished" || !view.reveal?.portrait_url) throw new MockError(404, "not_found", "No portrait.");
+      return portraitResponse();
+    } catch (error) {
+      return fail(error);
+    }
+  }),
+
+  http.get("/api/practice/:game/portrait", ({ request, params }) => {
+    try {
+      const game = String(params.game);
+      const practiceId = new URL(request.url).searchParams.get("practice_id") ?? "";
+      const puzzle = loadPuzzle(practiceId);
+      if (!isGameId(game) || puzzle.game !== game || !puzzle.id.startsWith("px-")) {
+        throw new MockError(404, "not_found", "No portrait.");
+      }
+      if (puzzle.game !== "classic" && puzzle.game !== "quote" && puzzle.game !== "emoji") {
+        throw new MockError(404, "not_found", "No portrait.");
+      }
+      return portraitResponse();
+    } catch (error) {
+      return fail(error);
+    }
+  }),
+
   http.post("/api/share", async ({ request }) => {
     try {
       requirePlayer(request);
       const form = await request.formData();
       const guild = String(form.get("guild_id") ?? "");
+      if (!guild) throw new MockError(400, "no_guild", "Sharing to a channel works in a server.");
       if (guild === "forbidden") throw new MockError(403, "not_member", "Join this server to share there.");
       const image = form.get("image");
       if (!(image instanceof File)) throw new MockError(400, "invalid_guess", "Attach a PNG card.");

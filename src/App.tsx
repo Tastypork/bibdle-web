@@ -5,6 +5,7 @@ import { connectDiscord, detectSurface } from "./discord";
 import { isGameId, type GameId } from "./game/constants";
 import { helpSeen, markHelpSeen, readTally } from "./game/seen";
 import { dayBoxes } from "./share/model";
+import { channelShare } from "./game/channel";
 import { GameScreen } from "./screens/Game";
 import { Hub } from "./screens/Hub";
 import type { HelpTab } from "./ui/help";
@@ -162,6 +163,7 @@ export function App() {
           books={lists?.books ?? []}
           day={day}
           user={boot.user}
+          guildId={boot.api.guildId}
           onBack={() => go("/")}
           onOpen={(next) => go(`/play/${next}`)}
           onHelp={() => openHelp(game)}
@@ -199,7 +201,7 @@ export function App() {
                 user: boot.user,
               })}
               shareText={dayShare(day.puzzle_number, dayBoxes(day.games))}
-              canShare
+              channel={channelShare(false, boot.api.guildId)}
               api={boot.api}
               onNote={setToast}
             />
