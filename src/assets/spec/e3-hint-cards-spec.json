@@ -1,0 +1,107 @@
+{
+ "book": {
+  "file": "bibdle-e3-hint-book-512x320.png",
+  "text_area_xywh": [
+   198,
+   38,
+   276,
+   232
+  ],
+  "icon_area_xywh": [
+   4,
+   68,
+   164,
+   164
+  ]
+ },
+ "chapter": {
+  "file": "bibdle-e3-hint-chapter-512x320.png",
+  "text_area_xywh": [
+   198,
+   38,
+   276,
+   232
+  ],
+  "icon_area_xywh": [
+   4,
+   68,
+   164,
+   164
+  ]
+ },
+ "first-letter": {
+  "file": "bibdle-e3-hint-first-letter-512x320.png",
+  "text_area_xywh": [
+   198,
+   38,
+   276,
+   232
+  ],
+  "icon_area_xywh": [
+   4,
+   68,
+   164,
+   164
+  ]
+ },
+ "testament": {
+  "file": "bibdle-e3-hint-testament-512x320.png",
+  "text_area_xywh": [
+   198,
+   38,
+   276,
+   232
+  ],
+  "icon_area_xywh": [
+   4,
+   68,
+   164,
+   164
+  ]
+ },
+ "section": {
+  "file": "bibdle-e3-hint-section-512x320.png",
+  "text_area_xywh": [
+   198,
+   38,
+   276,
+   232
+  ],
+  "icon_area_xywh": [
+   4,
+   68,
+   164,
+   164
+  ]
+ },
+ "chapter-count": {
+  "file": "bibdle-e3-hint-chapter-count-512x320.png",
+  "text_area_xywh": [
+   198,
+   38,
+   276,
+   232
+  ],
+  "icon_area_xywh": [
+   4,
+   68,
+   164,
+   164
+  ]
+ },
+ "written-hint": {
+  "file": "bibdle-e3-hint-written-hint-512x320.png",
+  "text_area_xywh": [
+   198,
+   38,
+   276,
+   232
+  ],
+  "icon_area_xywh": [
+   4,
+   68,
+   164,
+   164
+  ]
+ }
+}

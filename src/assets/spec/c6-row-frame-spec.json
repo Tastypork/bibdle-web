@@ -1,0 +1,18 @@
+{
+ "size_at_2x": [
+  868,
+  292
+ ],
+ "size_at_1x": [
+  434,
+  146
+ ],
+ "transparent_opening_at_2x_xywh": [
+  58,
+  58,
+  752,
+  176
+ ],
+ "row_inside_at_2x": "5 boxes of 128x128 with 16px gaps (704x128), starting at x=82 y=82",
+ "at_1x": "boxes 64px, gaps 8px, opening 376x88 at x=29 y=29"
+}

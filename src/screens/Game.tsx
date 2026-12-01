@@ -1,0 +1,332 @@
+import { useEffect, useState } from "react";
+import type { AuthUser, DayResponse, GameState, GuessEntry } from "../api/types";
+import { ApiError, type BibdleApi, normalizeFeedback } from "../api/client";
+import { art, type ArtId } from "../assets/manifest";
+import e2 from "../assets/spec/e2-slices.json";
+import type { BookEntry, CharacterEntry } from "../api/types";
+import { GAME_NAME, type GameId } from "../game/constants";
+import { afterGameNudge, nextGameLabel, reviewNudge, type DayGames } from "../game/nudge";
+import { GAME_IDS } from "../game/constants";
+import { phaseFor } from "../game/phase";
+import { bumpTally, readSeen, rememberSeen } from "../game/seen";
+import { dayBoxes, rowsFromEntries } from "../share/model";
+import { BoxRow } from "../share/BoxRow";
+import { IconButton, sliceFrom, TextButton, Wordmark } from "../ui/chrome";
+import { GuessBar } from "../ui/guess";
+import { usePortrait } from "../ui/media";
+import { RevealDialog, RevealStack } from "../ui/reveal";
+import { gameCardModel, ResultCard, shareFor } from "../ui/result";
+import { GuessRow, HintList } from "../ui/tiles";
+import { Countdown } from "../ui/chrome";
+import { Spot } from "../ui/chrome";
+
+const boardSlice = (e2 as { "board-frame": { slice_insets_at_2x_ltrb: number[] } })["board-frame"].slice_insets_at_2x_ltrb;
+
+export function GameScreen({
+  game,
+  practice,
+  api,
+  characters,
+  books,
+  day,
+  user,
+  onBack,
+  onOpen,
+  onHelp,
+  onDayCard,
+  reloadDay,
+  onNote,
+}: {
+  game: GameId;
+  practice: boolean;
+  api: BibdleApi;
+  characters: CharacterEntry[];
+  books: BookEntry[];
+  day: DayResponse | null;
+  user?: AuthUser;
+  onBack: () => void;
+  onOpen: (game: GameId) => void;
+  onHelp: () => void;
+  onDayCard: () => void;
+  reloadDay: () => void;
+  onNote: (message: string) => void;
+}) {
+  const portrait = usePortrait();
+  const [deal, setDeal] = useState(0);
+  const [state, setState] = useState<GameState | null>(null);
+  const [phase, setPhase] = useState<"play" | "reveal" | "review">("play");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [missing, setMissing] = useState(false);
+  const [fresh, setFresh] = useState(false);
+
+  useEffect(() => {
+    let cancel = false;
+    setLoading(true);
+    setError(null);
+    setMissing(false);
+    setFresh(false);
+    setState(null);
+    (async () => {
+      try {
+        if (practice) {
+          const next = await api.practiceNext(game, readSeen(game));
+          if (cancel) return;
+          setState({
+            game,
+            puzzle_number: null,
+            practice_id: next.practice_id,
+            status: "not_started",
+            prompt: next.prompt,
+            hints_unlocked: [],
+            entries: [],
+            max_guesses: next.max_guesses,
+          });
+          setPhase("play");
+        } else {
+          const loaded = await api.game(game);
+          if (cancel) return;
+          setState(loaded);
+          setPhase(phaseFor(loaded.status, false));
+        }
+      } catch (err) {
+        if (cancel) return;
+        if (err instanceof ApiError && err.code === "not_found") setMissing(true);
+        else setError(err instanceof Error ? err.message : "The puzzle could not be loaded.");
+      } finally {
+        if (!cancel) setLoading(false);
+      }
+    })();
+    return () => {
+      cancel = true;
+    };
+  }, [api, game, practice, deal]);
+
+  async function send(body: { guess_id?: string; answer?: string }) {
+    if (!state || state.status === "finished") return;
+    setError(null);
+    try {
+      if (practice && state.practice_id) {
+        const result = await api.practiceGuess(game, {
+          practice_id: state.practice_id,
+          entries: state.entries.map((entry) => ({ index: entry.index, guess_id: entry.guess_id, answer: entry.answer })),
+          guess: body,
+        });
+        const next = applyPractice(state, result);
+        setState(next);
+        if (next.status === "finished") {
+          setPhase("reveal");
+          rememberSeen(game, state.practice_id);
+          bumpTally(next.box !== "red");
+        }
+      } else {
+        const next = await api.guess(game, { index: state.entries.length, ...body });
+        setState(next);
+        if (next.status === "finished") {
+          setPhase("reveal");
+          reloadDay();
+        }
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "That guess was not accepted.");
+    }
+  }
+
+  if (loading) return <p className="loading">Loading the puzzle…</p>;
+  if (missing) {
+    return <Spot kind="noPuzzle" title="No puzzle today" message="This game has no puzzle today. Its box stays gray." action={{ label: "Back to games", onClick: onBack }} />;
+  }
+  if (!state) {
+    return <Spot kind="error" title="Couldn't open the game" message={error ?? "Try again in a moment."} action={{ label: "Back to games", onClick: onBack }} />;
+  }
+
+  const backdrop = art[`B3.${game}.${portrait ? "portrait" : "landscape"}` as ArtId];
+  const games: DayGames | null = day
+    ? (Object.fromEntries(
+        GAME_IDS.map((id) => [id, { status: id === game && state.status === "finished" ? "finished" : day.games[id].status }]),
+      ) as DayGames)
+    : null;
+  const after = !practice && games && state.status === "finished" ? afterGameNudge(games, game) : null;
+  const review = !practice && games && state.status === "finished" ? reviewNudge(games, game) : null;
+  const boxes = day
+    ? dayBoxes({
+        ...day.games,
+        [game]: { ...day.games[game], status: state.status, box: state.box ?? day.games[game].box },
+      })
+    : [];
+
+  return (
+    <div className="game-page" style={{ backgroundImage: `url(${backdrop})` }} data-testid={`game-${game}`}>
+      <header className="topbar">
+        <button type="button" className="back-link" onClick={onBack}>
+          <img src={art["E4.back-to-hub"]} alt="" /> Back to games
+        </button>
+        <Wordmark height={40} />
+        <h1>
+          {GAME_NAME[game]}
+          {practice ? " · Practice" : day?.puzzle_number ? ` · #${day.puzzle_number}` : ""}
+        </h1>
+        <IconButton icon={art["E4.help"]} label="Help" onClick={onHelp} />
+      </header>
+      <div className="board" style={sliceFrom(boardSlice, art["E2.board-frame"])}>
+        <Prompt state={state} />
+        <HintList hints={state.hints_unlocked} />
+        {state.entries.length === 0 && phase === "play" && state.prompt.type === "none" && (
+          <img className="empty-spot" src={art["E5.empty"]} alt="" />
+        )}
+        <ol className="guesses">
+          {state.entries.map((entry) => (
+            <GuessRow key={entry.index} name={entry.guess} cells={rowsFromEntries(game, [entry])[0]} />
+          ))}
+        </ol>
+        {state.reveal?.rounds && phase !== "play" && (
+          <ol className="round-sources">
+            {state.reveal.rounds.map((round, index) => (
+              <li key={index}>
+                {round.correct ? "Right" : "Wrong"} · {round.source}
+              </li>
+            ))}
+          </ol>
+        )}
+        {phase === "play" && game !== "scripture-or-shakespeare" && (
+          <GuessBar
+            mode={game === "verse" ? "books" : "characters"}
+            characters={characters}
+            books={books}
+            entries={state.entries}
+            disabled={false}
+            onSubmit={(id) => void send({ guess_id: id })}
+          />
+        )}
+        {phase === "play" && game === "scripture-or-shakespeare" && state.prompt.type === "passage" && (
+          <div className="choices">
+            <button type="button" className="choice" onClick={() => void send({ answer: "scripture" })}>
+              <img src={art["B4.scripture"]} alt="" /> Scripture
+            </button>
+            <button type="button" className="choice" onClick={() => void send({ answer: "shakespeare" })}>
+              <img src={art["B4.shakespeare"]} alt="" /> Shakespeare
+            </button>
+          </div>
+        )}
+        <p className="left-count">
+          {game === "scripture-or-shakespeare"
+            ? `Round ${Math.min(state.entries.length + (state.status === "finished" ? 0 : 1), state.max_guesses)} of ${state.max_guesses}`
+            : `${Math.max(state.max_guesses - state.entries.length, 0)} guesses left`}
+        </p>
+        {error && (
+          <p className="guess-message" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
+      {state.status === "finished" && phase === "review" && (
+        <section className="after">
+          {!fresh && <img className="review-banner" src={art["E5.review"]} alt="" />}
+          {fresh && after?.kind === "complete" && <RevealStack kind="all-five" className="mini" />}
+          <ResultCard
+            model={gameCardModel(state, practice, user, day?.date_pt)}
+            shareText={shareFor(state, practice)}
+            canShare={!practice}
+            api={api}
+            onNote={onNote}
+          />
+          {!practice && <BoxRow boxes={boxes} gold={Boolean(fresh && after?.kind === "complete")} />}
+          {fresh && after?.kind === "more" && (
+            <>
+              <p className="nudge-line">{after.line}</p>
+              {after.next && <TextButton onClick={() => onOpen(after.next!)}>{nextGameLabel(after.next)}</TextButton>}
+            </>
+          )}
+          {fresh && after?.kind === "complete" && (
+            <>
+              <p className="nudge-line">{after.line}</p>
+              <TextButton onClick={onDayCard}>Day card</TextButton>
+              {day && <Countdown iso={day.next_reset_at} compact />}
+            </>
+          )}
+          {!fresh && review?.kind === "more" && review.line && (
+            <>
+              <p className="nudge-line">{review.line}</p>
+              {review.next && <TextButton onClick={() => onOpen(review.next!)}>{nextGameLabel(review.next)}</TextButton>}
+            </>
+          )}
+          {!fresh && review?.kind === "done" && day && <Countdown iso={day.next_reset_at} compact />}
+          {!practice && (
+            <button type="button" className="text-link" onClick={onBack}>
+              Back to games
+            </button>
+          )}
+          {!practice && (
+            <div className="quick-links">
+              {GAME_IDS.filter((id) => id !== game).map((id) => {
+                const open = games?.[id].status !== "finished";
+                return (
+                  <button key={id} type="button" className={open ? "quick on" : "quick"} onClick={() => onOpen(id)}>
+                    {GAME_NAME[id]}
+                    {open ? " · Play" : ""}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {practice && (
+            <TextButton onClick={() => setDeal((value) => value + 1)}>
+              <img src={art["E4.next-puzzle"]} alt="" /> Next puzzle
+            </TextButton>
+          )}
+        </section>
+      )}
+      {phase === "reveal" && state.reveal && (
+        <RevealDialog
+          reveal={state.reveal}
+          solved={state.box !== "red"}
+          onContinue={() => {
+            setFresh(true);
+            setPhase("review");
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function applyPractice(prev: GameState, result: Partial<GameState> & { entries: GuessEntry[]; status: GameState["status"] }): GameState {
+  return {
+    ...prev,
+    status: result.status,
+    prompt: result.prompt ?? prev.prompt,
+    hints_unlocked: result.hints_unlocked ?? prev.hints_unlocked,
+    entries: result.entries.map((entry, index) => ({
+      ...entry,
+      index: entry.index ?? index,
+      feedback: normalizeFeedback(prev.game, entry.feedback),
+    })),
+    box: result.box,
+    reveal: result.reveal,
+    max_guesses: result.max_guesses ?? prev.max_guesses,
+  };
+}
+
+function Prompt({ state }: { state: GameState }) {
+  if (state.prompt.type === "text") return <blockquote className="prompt-text">{state.prompt.text}</blockquote>;
+  if (state.prompt.type === "emoji") {
+    return (
+      <p className="emoji-row" aria-label={`${state.prompt.emoji.length} emoji`}>
+        {state.prompt.emoji.map((glyph, index) => (
+          <span key={`${glyph}-${index}`}>{glyph}</span>
+        ))}
+      </p>
+    );
+  }
+  if (state.prompt.type === "passage") {
+    return (
+      <blockquote className="prompt-text">
+        <span className="round-label">
+          Passage {state.prompt.round} of {state.prompt.total}
+        </span>
+        {state.prompt.text}
+      </blockquote>
+    );
+  }
+  return <p className="prompt-text classic-prompt">Name the character. Six tiles come back with each guess.</p>;
+}

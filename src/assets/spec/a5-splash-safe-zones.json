@@ -1,0 +1,27 @@
+{
+ "landscape": {
+  "size": [
+   1920,
+   1080
+  ],
+  "center_safe_zone_xywh": [
+   680,
+   200,
+   560,
+   560
+  ]
+ },
+ "portrait": {
+  "size": [
+   1080,
+   1920
+  ],
+  "center_safe_zone_xywh": [
+   260,
+   560,
+   560,
+   560
+  ]
+ },
+ "note": "Generated at 1280x720 / 720x1280 and Lanczos-upscaled. Center zone is empty sky for the logo and loader."
+}

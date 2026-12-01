@@ -1,0 +1,363 @@
+{
+ "button-primary-normal": {
+  "file": "bibdle-e1-button-primary-normal@2x.png",
+  "size_at_2x": [
+   240,
+   112
+  ],
+  "slice_insets_at_2x_ltrb": [
+   40,
+   40,
+   40,
+   44
+  ],
+  "slice_insets_at_1x_ltrb": [
+   20,
+   20,
+   20,
+   22
+  ]
+ },
+ "button-primary-hover": {
+  "file": "bibdle-e1-button-primary-hover@2x.png",
+  "size_at_2x": [
+   240,
+   112
+  ],
+  "slice_insets_at_2x_ltrb": [
+   40,
+   40,
+   40,
+   44
+  ],
+  "slice_insets_at_1x_ltrb": [
+   20,
+   20,
+   20,
+   22
+  ]
+ },
+ "button-primary-pressed": {
+  "file": "bibdle-e1-button-primary-pressed@2x.png",
+  "size_at_2x": [
+   240,
+   112
+  ],
+  "slice_insets_at_2x_ltrb": [
+   40,
+   40,
+   40,
+   44
+  ],
+  "slice_insets_at_1x_ltrb": [
+   20,
+   20,
+   20,
+   22
+  ]
+ },
+ "button-primary-disabled": {
+  "file": "bibdle-e1-button-primary-disabled@2x.png",
+  "size_at_2x": [
+   240,
+   112
+  ],
+  "slice_insets_at_2x_ltrb": [
+   40,
+   40,
+   40,
+   44
+  ],
+  "slice_insets_at_1x_ltrb": [
+   20,
+   20,
+   20,
+   22
+  ]
+ },
+ "button-secondary-normal": {
+  "file": "bibdle-e1-button-secondary-normal@2x.png",
+  "size_at_2x": [
+   240,
+   112
+  ],
+  "slice_insets_at_2x_ltrb": [
+   40,
+   40,
+   40,
+   44
+  ],
+  "slice_insets_at_1x_ltrb": [
+   20,
+   20,
+   20,
+   22
+  ]
+ },
+ "button-secondary-hover": {
+  "file": "bibdle-e1-button-secondary-hover@2x.png",
+  "size_at_2x": [
+   240,
+   112
+  ],
+  "slice_insets_at_2x_ltrb": [
+   40,
+   40,
+   40,
+   44
+  ],
+  "slice_insets_at_1x_ltrb": [
+   20,
+   20,
+   20,
+   22
+  ]
+ },
+ "button-secondary-pressed": {
+  "file": "bibdle-e1-button-secondary-pressed@2x.png",
+  "size_at_2x": [
+   240,
+   112
+  ],
+  "slice_insets_at_2x_ltrb": [
+   40,
+   40,
+   40,
+   44
+  ],
+  "slice_insets_at_1x_ltrb": [
+   20,
+   20,
+   20,
+   22
+  ]
+ },
+ "button-secondary-disabled": {
+  "file": "bibdle-e1-button-secondary-disabled@2x.png",
+  "size_at_2x": [
+   240,
+   112
+  ],
+  "slice_insets_at_2x_ltrb": [
+   40,
+   40,
+   40,
+   44
+  ],
+  "slice_insets_at_1x_ltrb": [
+   20,
+   20,
+   20,
+   22
+  ]
+ },
+ "panel": {
+  "file": "bibdle-e1-panel@2x.png",
+  "size_at_2x": [
+   192,
+   192
+  ],
+  "slice_insets_at_2x_ltrb": [
+   44,
+   44,
+   44,
+   44
+  ],
+  "slice_insets_at_1x_ltrb": [
+   22,
+   22,
+   22,
+   22
+  ]
+ },
+ "modal": {
+  "file": "bibdle-e1-modal@2x.png",
+  "size_at_2x": [
+   256,
+   256
+  ],
+  "slice_insets_at_2x_ltrb": [
+   52,
+   84,
+   52,
+   60
+  ],
+  "slice_insets_at_1x_ltrb": [
+   26,
+   42,
+   26,
+   30
+  ]
+ },
+ "input-field": {
+  "file": "bibdle-e1-input-field@2x.png",
+  "size_at_2x": [
+   240,
+   96
+  ],
+  "slice_insets_at_2x_ltrb": [
+   36,
+   36,
+   36,
+   36
+  ],
+  "slice_insets_at_1x_ltrb": [
+   18,
+   18,
+   18,
+   18
+  ]
+ },
+ "input-field-focus": {
+  "file": "bibdle-e1-input-field-focus@2x.png",
+  "size_at_2x": [
+   240,
+   96
+  ],
+  "slice_insets_at_2x_ltrb": [
+   36,
+   36,
+   36,
+   36
+  ],
+  "slice_insets_at_1x_ltrb": [
+   18,
+   18,
+   18,
+   18
+  ]
+ },
+ "autocomplete-list": {
+  "file": "bibdle-e1-autocomplete-list@2x.png",
+  "size_at_2x": [
+   240,
+   240
+  ],
+  "slice_insets_at_2x_ltrb": [
+   40,
+   40,
+   40,
+   48
+  ],
+  "slice_insets_at_1x_ltrb": [
+   20,
+   20,
+   20,
+   24
+  ]
+ },
+ "autocomplete-row-highlight": {
+  "file": "bibdle-e1-autocomplete-row-highlight@2x.png",
+  "size_at_2x": [
+   240,
+   64
+  ],
+  "slice_insets_at_2x_ltrb": [
+   28,
+   24,
+   20,
+   24
+  ],
+  "slice_insets_at_1x_ltrb": [
+   14,
+   12,
+   10,
+   12
+  ]
+ },
+ "tooltip": {
+  "file": "bibdle-e1-tooltip@2x.png",
+  "size_at_2x": [
+   176,
+   88
+  ],
+  "slice_insets_at_2x_ltrb": [
+   32,
+   30,
+   32,
+   30
+  ],
+  "slice_insets_at_1x_ltrb": [
+   16,
+   15,
+   16,
+   15
+  ]
+ },
+ "tooltip-tail": {
+  "file": "bibdle-e1-tooltip-tail@2x.png",
+  "size_at_2x": [
+   48,
+   34
+  ],
+  "slice_insets_at_2x_ltrb": [
+   0,
+   0,
+   0,
+   0
+  ],
+  "slice_insets_at_1x_ltrb": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "toast": {
+  "file": "bibdle-e1-toast@2x.png",
+  "size_at_2x": [
+   320,
+   112
+  ],
+  "slice_insets_at_2x_ltrb": [
+   56,
+   36,
+   36,
+   44
+  ],
+  "slice_insets_at_1x_ltrb": [
+   28,
+   18,
+   18,
+   22
+  ]
+ },
+ "tab-active": {
+  "file": "bibdle-e1-tab-active@2x.png",
+  "size_at_2x": [
+   200,
+   88
+  ],
+  "slice_insets_at_2x_ltrb": [
+   40,
+   40,
+   40,
+   8
+  ],
+  "slice_insets_at_1x_ltrb": [
+   20,
+   20,
+   20,
+   4
+  ]
+ },
+ "tab-inactive": {
+  "file": "bibdle-e1-tab-inactive@2x.png",
+  "size_at_2x": [
+   200,
+   88
+  ],
+  "slice_insets_at_2x_ltrb": [
+   40,
+   40,
+   40,
+   8
+  ],
+  "slice_insets_at_1x_ltrb": [
+   20,
+   20,
+   20,
+   4
+  ]
+ }
+}

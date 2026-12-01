@@ -1,0 +1,668 @@
+{
+  "assets": [
+    {
+      "id": "A1.small32",
+      "file": "src/assets/art/a1-small-32.png"
+    },
+    {
+      "id": "A1.small40",
+      "file": "src/assets/art/a1-small-40.png"
+    },
+    {
+      "id": "A2.light",
+      "file": "src/assets/art/a2-wordmark-light.webp"
+    },
+    {
+      "id": "A2.dark",
+      "file": "src/assets/art/a2-wordmark-dark.webp"
+    },
+    {
+      "id": "A2b.footer",
+      "file": "src/assets/art/a2b-footer-128.png"
+    },
+    {
+      "id": "A5.splash.landscape",
+      "file": "src/assets/art/a5-splash-landscape.webp"
+    },
+    {
+      "id": "A5.splash.portrait",
+      "file": "src/assets/art/a5-splash-portrait.webp"
+    },
+    {
+      "id": "A6.idle",
+      "file": "src/assets/art/a6-guide-idle.webp"
+    },
+    {
+      "id": "A6.thinking",
+      "file": "src/assets/art/a6-guide-thinking.webp"
+    },
+    {
+      "id": "A6.cheer",
+      "file": "src/assets/art/a6-guide-cheer.webp"
+    },
+    {
+      "id": "A6.sympathy",
+      "file": "src/assets/art/a6-guide-sympathy.webp"
+    },
+    {
+      "id": "A6.waving",
+      "file": "src/assets/art/a6-guide-waving.webp"
+    },
+    {
+      "id": "A6.pointing",
+      "file": "src/assets/art/a6-guide-pointing.webp"
+    },
+    {
+      "id": "A6.sleeping",
+      "file": "src/assets/art/a6-guide-sleeping.webp"
+    },
+    {
+      "id": "B1.classic.128",
+      "file": "src/assets/art/b1-classic-128.png"
+    },
+    {
+      "id": "B1.classic.512",
+      "file": "src/assets/art/b1-classic-512.webp"
+    },
+    {
+      "id": "B2.station.classic.landscape",
+      "file": "src/assets/art/b2-station-classic-landscape.webp"
+    },
+    {
+      "id": "B2.highlight.classic.landscape",
+      "file": "src/assets/art/b2-highlight-classic-landscape.png"
+    },
+    {
+      "id": "B3.classic.landscape",
+      "file": "src/assets/art/b3-classic-landscape.webp"
+    },
+    {
+      "id": "B2.station.classic.portrait",
+      "file": "src/assets/art/b2-station-classic-portrait.webp"
+    },
+    {
+      "id": "B2.highlight.classic.portrait",
+      "file": "src/assets/art/b2-highlight-classic-portrait.png"
+    },
+    {
+      "id": "B3.classic.portrait",
+      "file": "src/assets/art/b3-classic-portrait.webp"
+    },
+    {
+      "id": "B1.quote.128",
+      "file": "src/assets/art/b1-quote-128.png"
+    },
+    {
+      "id": "B1.quote.512",
+      "file": "src/assets/art/b1-quote-512.webp"
+    },
+    {
+      "id": "B2.station.quote.landscape",
+      "file": "src/assets/art/b2-station-quote-landscape.webp"
+    },
+    {
+      "id": "B2.highlight.quote.landscape",
+      "file": "src/assets/art/b2-highlight-quote-landscape.png"
+    },
+    {
+      "id": "B3.quote.landscape",
+      "file": "src/assets/art/b3-quote-landscape.webp"
+    },
+    {
+      "id": "B2.station.quote.portrait",
+      "file": "src/assets/art/b2-station-quote-portrait.webp"
+    },
+    {
+      "id": "B2.highlight.quote.portrait",
+      "file": "src/assets/art/b2-highlight-quote-portrait.png"
+    },
+    {
+      "id": "B3.quote.portrait",
+      "file": "src/assets/art/b3-quote-portrait.webp"
+    },
+    {
+      "id": "B1.emoji.128",
+      "file": "src/assets/art/b1-emoji-128.png"
+    },
+    {
+      "id": "B1.emoji.512",
+      "file": "src/assets/art/b1-emoji-512.webp"
+    },
+    {
+      "id": "B2.station.emoji.landscape",
+      "file": "src/assets/art/b2-station-emoji-landscape.webp"
+    },
+    {
+      "id": "B2.highlight.emoji.landscape",
+      "file": "src/assets/art/b2-highlight-emoji-landscape.png"
+    },
+    {
+      "id": "B3.emoji.landscape",
+      "file": "src/assets/art/b3-emoji-landscape.webp"
+    },
+    {
+      "id": "B2.station.emoji.portrait",
+      "file": "src/assets/art/b2-station-emoji-portrait.webp"
+    },
+    {
+      "id": "B2.highlight.emoji.portrait",
+      "file": "src/assets/art/b2-highlight-emoji-portrait.png"
+    },
+    {
+      "id": "B3.emoji.portrait",
+      "file": "src/assets/art/b3-emoji-portrait.webp"
+    },
+    {
+      "id": "B1.verse.128",
+      "file": "src/assets/art/b1-verse-128.png"
+    },
+    {
+      "id": "B1.verse.512",
+      "file": "src/assets/art/b1-verse-512.webp"
+    },
+    {
+      "id": "B2.station.verse.landscape",
+      "file": "src/assets/art/b2-station-verse-landscape.webp"
+    },
+    {
+      "id": "B2.highlight.verse.landscape",
+      "file": "src/assets/art/b2-highlight-verse-landscape.png"
+    },
+    {
+      "id": "B3.verse.landscape",
+      "file": "src/assets/art/b3-verse-landscape.webp"
+    },
+    {
+      "id": "B2.station.verse.portrait",
+      "file": "src/assets/art/b2-station-verse-portrait.webp"
+    },
+    {
+      "id": "B2.highlight.verse.portrait",
+      "file": "src/assets/art/b2-highlight-verse-portrait.png"
+    },
+    {
+      "id": "B3.verse.portrait",
+      "file": "src/assets/art/b3-verse-portrait.webp"
+    },
+    {
+      "id": "B1.scripture-or-shakespeare.128",
+      "file": "src/assets/art/b1-scripture-or-shakespeare-128.png"
+    },
+    {
+      "id": "B1.scripture-or-shakespeare.512",
+      "file": "src/assets/art/b1-scripture-or-shakespeare-512.webp"
+    },
+    {
+      "id": "B2.station.scripture-or-shakespeare.landscape",
+      "file": "src/assets/art/b2-station-scripture-or-shakespeare-landscape.webp"
+    },
+    {
+      "id": "B2.highlight.scripture-or-shakespeare.landscape",
+      "file": "src/assets/art/b2-highlight-scripture-or-shakespeare-landscape.png"
+    },
+    {
+      "id": "B3.scripture-or-shakespeare.landscape",
+      "file": "src/assets/art/b3-scripture-or-shakespeare-landscape.webp"
+    },
+    {
+      "id": "B2.station.scripture-or-shakespeare.portrait",
+      "file": "src/assets/art/b2-station-scripture-or-shakespeare-portrait.webp"
+    },
+    {
+      "id": "B2.highlight.scripture-or-shakespeare.portrait",
+      "file": "src/assets/art/b2-highlight-scripture-or-shakespeare-portrait.png"
+    },
+    {
+      "id": "B3.scripture-or-shakespeare.portrait",
+      "file": "src/assets/art/b3-scripture-or-shakespeare-portrait.webp"
+    },
+    {
+      "id": "B2.background.landscape",
+      "file": "src/assets/art/b2-background-landscape.webp"
+    },
+    {
+      "id": "B2.background.portrait",
+      "file": "src/assets/art/b2-background-portrait.webp"
+    },
+    {
+      "id": "B4.scripture",
+      "file": "src/assets/art/b4-scripture.webp"
+    },
+    {
+      "id": "B4.shakespeare",
+      "file": "src/assets/art/b4-shakespeare.webp"
+    },
+    {
+      "id": "B5.face",
+      "file": "src/assets/art/b5-face.webp"
+    },
+    {
+      "id": "B5.hour",
+      "file": "src/assets/art/b5-hour.png"
+    },
+    {
+      "id": "B5.minute",
+      "file": "src/assets/art/b5-minute.png"
+    },
+    {
+      "id": "B5.pin",
+      "file": "src/assets/art/b5-pin.png"
+    },
+    {
+      "id": "B6.closed.normal",
+      "file": "src/assets/art/b6-satchel-closed-normal.webp"
+    },
+    {
+      "id": "B6.closed.hover",
+      "file": "src/assets/art/b6-satchel-closed-hover.webp"
+    },
+    {
+      "id": "B6.closed.pressed",
+      "file": "src/assets/art/b6-satchel-closed-pressed.webp"
+    },
+    {
+      "id": "B6.open.normal",
+      "file": "src/assets/art/b6-satchel-open-normal.webp"
+    },
+    {
+      "id": "B6.open.hover",
+      "file": "src/assets/art/b6-satchel-open-hover.webp"
+    },
+    {
+      "id": "B6.open.pressed",
+      "file": "src/assets/art/b6-satchel-open-pressed.webp"
+    },
+    {
+      "id": "B6.panel",
+      "file": "src/assets/art/b6-panel.png"
+    },
+    {
+      "id": "C1.green",
+      "file": "src/assets/art/c1-box-green.png"
+    },
+    {
+      "id": "C1.yellow",
+      "file": "src/assets/art/c1-box-yellow.png"
+    },
+    {
+      "id": "C1.orange",
+      "file": "src/assets/art/c1-box-orange.png"
+    },
+    {
+      "id": "C1.red",
+      "file": "src/assets/art/c1-box-red.png"
+    },
+    {
+      "id": "C1.gray",
+      "file": "src/assets/art/c1-box-gray.png"
+    },
+    {
+      "id": "C2.inProgress",
+      "file": "src/assets/art/c2-in-progress.png"
+    },
+    {
+      "id": "C3.match",
+      "file": "src/assets/art/c3-match.png"
+    },
+    {
+      "id": "C3.partial",
+      "file": "src/assets/art/c3-partial.png"
+    },
+    {
+      "id": "C3.miss",
+      "file": "src/assets/art/c3-miss.png"
+    },
+    {
+      "id": "C3.notStated",
+      "file": "src/assets/art/c3-notStated.png"
+    },
+    {
+      "id": "C3.empty",
+      "file": "src/assets/art/c3-empty.png"
+    },
+    {
+      "id": "C3.verseWhite",
+      "file": "src/assets/art/c3-verseWhite.png"
+    },
+    {
+      "id": "C3b.right",
+      "file": "src/assets/art/c3b-right.png"
+    },
+    {
+      "id": "C3b.wrong",
+      "file": "src/assets/art/c3b-wrong.png"
+    },
+    {
+      "id": "C4.earlier",
+      "file": "src/assets/art/c4-earlier.png"
+    },
+    {
+      "id": "C4.later",
+      "file": "src/assets/art/c4-later.png"
+    },
+    {
+      "id": "C6.frame",
+      "file": "src/assets/art/c6-gold-trim.png"
+    },
+    {
+      "id": "D1.classic",
+      "file": "src/assets/art/d1-classic.webp"
+    },
+    {
+      "id": "D3.classic",
+      "file": "src/assets/art/d3-practice-classic.webp"
+    },
+    {
+      "id": "D1.quote",
+      "file": "src/assets/art/d1-quote.webp"
+    },
+    {
+      "id": "D3.quote",
+      "file": "src/assets/art/d3-practice-quote.webp"
+    },
+    {
+      "id": "D1.emoji",
+      "file": "src/assets/art/d1-emoji.webp"
+    },
+    {
+      "id": "D3.emoji",
+      "file": "src/assets/art/d3-practice-emoji.webp"
+    },
+    {
+      "id": "D1.verse",
+      "file": "src/assets/art/d1-verse.webp"
+    },
+    {
+      "id": "D3.verse",
+      "file": "src/assets/art/d3-practice-verse.webp"
+    },
+    {
+      "id": "D1.scripture-or-shakespeare",
+      "file": "src/assets/art/d1-scripture-or-shakespeare.webp"
+    },
+    {
+      "id": "D3.scripture-or-shakespeare",
+      "file": "src/assets/art/d3-practice-scripture-or-shakespeare.webp"
+    },
+    {
+      "id": "D2.day",
+      "file": "src/assets/art/d2-day.webp"
+    },
+    {
+      "id": "D4.flame",
+      "file": "src/assets/art/d4-flame.png"
+    },
+    {
+      "id": "E1.button-primary-normal",
+      "file": "src/assets/art/e1-button-primary-normal.png"
+    },
+    {
+      "id": "E1.button-primary-hover",
+      "file": "src/assets/art/e1-button-primary-hover.png"
+    },
+    {
+      "id": "E1.button-primary-pressed",
+      "file": "src/assets/art/e1-button-primary-pressed.png"
+    },
+    {
+      "id": "E1.button-primary-disabled",
+      "file": "src/assets/art/e1-button-primary-disabled.png"
+    },
+    {
+      "id": "E1.button-secondary-normal",
+      "file": "src/assets/art/e1-button-secondary-normal.png"
+    },
+    {
+      "id": "E1.button-secondary-hover",
+      "file": "src/assets/art/e1-button-secondary-hover.png"
+    },
+    {
+      "id": "E1.button-secondary-pressed",
+      "file": "src/assets/art/e1-button-secondary-pressed.png"
+    },
+    {
+      "id": "E1.button-secondary-disabled",
+      "file": "src/assets/art/e1-button-secondary-disabled.png"
+    },
+    {
+      "id": "E1.panel",
+      "file": "src/assets/art/e1-panel.png"
+    },
+    {
+      "id": "E1.modal",
+      "file": "src/assets/art/e1-modal.png"
+    },
+    {
+      "id": "E1.input-field",
+      "file": "src/assets/art/e1-input-field.png"
+    },
+    {
+      "id": "E1.input-field-focus",
+      "file": "src/assets/art/e1-input-field-focus.png"
+    },
+    {
+      "id": "E1.autocomplete-list",
+      "file": "src/assets/art/e1-autocomplete-list.png"
+    },
+    {
+      "id": "E1.autocomplete-row-highlight",
+      "file": "src/assets/art/e1-autocomplete-row-highlight.png"
+    },
+    {
+      "id": "E1.tooltip",
+      "file": "src/assets/art/e1-tooltip.png"
+    },
+    {
+      "id": "E1.tooltip-tail",
+      "file": "src/assets/art/e1-tooltip-tail.png"
+    },
+    {
+      "id": "E1.toast",
+      "file": "src/assets/art/e1-toast.png"
+    },
+    {
+      "id": "E1.tab-active",
+      "file": "src/assets/art/e1-tab-active.png"
+    },
+    {
+      "id": "E1.tab-inactive",
+      "file": "src/assets/art/e1-tab-inactive.png"
+    },
+    {
+      "id": "E2.board-frame",
+      "file": "src/assets/art/e2-board-frame.png"
+    },
+    {
+      "id": "E2.guess-row-frame",
+      "file": "src/assets/art/e2-guess-row-frame.png"
+    },
+    {
+      "id": "E2.guess-row-frame-active",
+      "file": "src/assets/art/e2-guess-row-frame-active.png"
+    },
+    {
+      "id": "E3.book",
+      "file": "src/assets/art/e3-hint-book.png"
+    },
+    {
+      "id": "E3.chapter",
+      "file": "src/assets/art/e3-hint-chapter.png"
+    },
+    {
+      "id": "E3.first-letter",
+      "file": "src/assets/art/e3-hint-first-letter.png"
+    },
+    {
+      "id": "E3.testament",
+      "file": "src/assets/art/e3-hint-testament.png"
+    },
+    {
+      "id": "E3.section",
+      "file": "src/assets/art/e3-hint-section.png"
+    },
+    {
+      "id": "E3.chapter-count",
+      "file": "src/assets/art/e3-hint-chapter-count.png"
+    },
+    {
+      "id": "E3.written-hint",
+      "file": "src/assets/art/e3-hint-written-hint.png"
+    },
+    {
+      "id": "E4.help",
+      "file": "src/assets/art/e4-help.png"
+    },
+    {
+      "id": "E4.share",
+      "file": "src/assets/art/e4-share.png"
+    },
+    {
+      "id": "E4.save",
+      "file": "src/assets/art/e4-save.png"
+    },
+    {
+      "id": "E4.copy",
+      "file": "src/assets/art/e4-copy.png"
+    },
+    {
+      "id": "E4.next-puzzle",
+      "file": "src/assets/art/e4-next-puzzle.png"
+    },
+    {
+      "id": "E4.back-to-hub",
+      "file": "src/assets/art/e4-back-to-hub.png"
+    },
+    {
+      "id": "E4.close",
+      "file": "src/assets/art/e4-close.png"
+    },
+    {
+      "id": "E5.noPuzzle",
+      "file": "src/assets/art/e5-noPuzzle.webp"
+    },
+    {
+      "id": "E5.review",
+      "file": "src/assets/art/e5-review.webp"
+    },
+    {
+      "id": "E5.error",
+      "file": "src/assets/art/e5-error.webp"
+    },
+    {
+      "id": "E5.empty",
+      "file": "src/assets/art/e5-empty.webp"
+    },
+    {
+      "id": "E6.solve.burst",
+      "file": "src/assets/art/e6-solve-burst.webp"
+    },
+    {
+      "id": "E6.solve.burst-outline",
+      "file": "src/assets/art/e6-solve-burst-outline.webp"
+    },
+    {
+      "id": "E6.solve.confetti",
+      "file": "src/assets/art/e6-solve-confetti.webp"
+    },
+    {
+      "id": "E6.solve.guide-cheer",
+      "file": "src/assets/art/e6-solve-guide-cheer.webp"
+    },
+    {
+      "id": "E6.miss.muted-burst",
+      "file": "src/assets/art/e6-miss-muted-burst.webp"
+    },
+    {
+      "id": "E6.miss.burst-outline",
+      "file": "src/assets/art/e6-miss-burst-outline.webp"
+    },
+    {
+      "id": "E6.miss.drizzle",
+      "file": "src/assets/art/e6-miss-drizzle.webp"
+    },
+    {
+      "id": "E6.miss.guide-sympathy",
+      "file": "src/assets/art/e6-miss-guide-sympathy.webp"
+    },
+    {
+      "id": "E6.all-five.burst",
+      "file": "src/assets/art/e6-all-five-burst.webp"
+    },
+    {
+      "id": "E6.all-five.burst-outline",
+      "file": "src/assets/art/e6-all-five-burst-outline.webp"
+    },
+    {
+      "id": "E6.all-five.confetti",
+      "file": "src/assets/art/e6-all-five-confetti.webp"
+    },
+    {
+      "id": "E6.all-five.five-game-marks",
+      "file": "src/assets/art/e6-all-five-five-game-marks.webp"
+    },
+    {
+      "id": "E6.all-five.guide-cheer",
+      "file": "src/assets/art/e6-all-five-guide-cheer.webp"
+    },
+    {
+      "id": "E6.portraitFrame",
+      "file": "src/assets/art/e6-portrait-frame.png"
+    },
+    {
+      "id": "E7.light",
+      "file": "src/assets/art/e7-texture-light.webp"
+    },
+    {
+      "id": "E7.dark",
+      "file": "src/assets/art/e7-texture-dark.webp"
+    },
+    {
+      "id": "E8.basics",
+      "file": "src/assets/art/e8-basics.webp"
+    },
+    {
+      "id": "E8.classic",
+      "file": "src/assets/art/e8-classic.webp"
+    },
+    {
+      "id": "E8.quote",
+      "file": "src/assets/art/e8-quote.webp"
+    },
+    {
+      "id": "E8.emoji",
+      "file": "src/assets/art/e8-emoji.webp"
+    },
+    {
+      "id": "E8.verse",
+      "file": "src/assets/art/e8-verse.webp"
+    },
+    {
+      "id": "E8.scripture-or-shakespeare",
+      "file": "src/assets/art/e8-scripture-or-shakespeare.webp"
+    },
+    {
+      "id": "E8.boxes",
+      "file": "src/assets/art/e8-boxes.webp"
+    },
+    {
+      "id": "G3.landscape",
+      "file": "src/assets/art/g3-practice-landscape.webp"
+    },
+    {
+      "id": "G3.portrait",
+      "file": "src/assets/art/g3-practice-portrait.webp"
+    }
+  ],
+  "public": [
+    "favicon.ico",
+    "favicon-16.png",
+    "favicon-32.png",
+    "apple-touch-icon.png",
+    "icon-192.png",
+    "icon-512.png",
+    "icon-maskable-512.png",
+    "og.jpg",
+    "manifest.webmanifest"
+  ],
+  "note": "Exports only. Nine-slice PNG insets match the JSON specs. Large scenes are WebP."
+}

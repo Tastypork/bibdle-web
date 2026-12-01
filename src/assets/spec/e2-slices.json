@@ -1,0 +1,65 @@
+{
+ "board-frame": {
+  "file": "bibdle-e2-board-frame@2x.png",
+  "size_at_2x": [
+   400,
+   400
+  ],
+  "slice_insets_at_2x_ltrb": [
+   72,
+   72,
+   72,
+   86
+  ],
+  "slice_insets_at_1x_ltrb": [
+   36,
+   36,
+   36,
+   43
+  ],
+  "content_inset_at_2x_ltrb": [
+   48,
+   48,
+   48,
+   62
+  ]
+ },
+ "guess-row-frame": {
+  "file": "bibdle-e2-guess-row-frame@2x.png",
+  "size_at_2x": [
+   480,
+   112
+  ],
+  "slice_insets_at_2x_ltrb": [
+   48,
+   40,
+   48,
+   48
+  ],
+  "slice_insets_at_1x_ltrb": [
+   24,
+   20,
+   24,
+   24
+  ]
+ },
+ "guess-row-frame-active": {
+  "file": "bibdle-e2-guess-row-frame-active@2x.png",
+  "size_at_2x": [
+   480,
+   112
+  ],
+  "slice_insets_at_2x_ltrb": [
+   48,
+   40,
+   48,
+   48
+  ],
+  "slice_insets_at_1x_ltrb": [
+   24,
+   20,
+   24,
+   24
+  ]
+ }
+}

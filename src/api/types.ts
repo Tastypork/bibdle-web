@@ -1,0 +1,150 @@
+import type { GameId } from "../game/constants";
+
+export type BoxColor = "green" | "yellow" | "orange" | "red" | "gray";
+export type PlayStatus = "not_started" | "in_progress" | "finished";
+
+export interface TraitTile {
+  value: string;
+  color: "green" | "yellow" | "gray";
+  arrow?: "up" | "down";
+  not_stated?: boolean;
+}
+
+export interface ClassicTraits {
+  testament: TraitTile;
+  book: TraitTile;
+  role: TraitTile;
+  people: TraitTile;
+  era: TraitTile;
+  gender: TraitTile;
+}
+
+export interface VerseTile {
+  value: string;
+  color: "green" | "yellow" | "white" | "gray";
+  arrow?: "up" | "down";
+}
+
+export type EntryFeedback =
+  | { type: "classic"; traits: ClassicTraits }
+  | { type: "mark"; correct: boolean }
+  | { type: "verse"; tile: VerseTile }
+  | { type: "round"; correct: boolean; source: string };
+
+export interface GuessEntry {
+  index: number;
+  guess_id?: string;
+  answer?: string;
+  /** Display name of the guess. Omitted on shared surfaces. */
+  guess: string;
+  feedback: EntryFeedback;
+}
+
+export interface HintUnlock {
+  id: "book" | "chapter" | "first_letter" | "testament" | "section" | "chapter_count" | "written";
+  label: string;
+  value: string;
+}
+
+export type Prompt =
+  | { type: "none" }
+  | { type: "text"; text: string }
+  | { type: "emoji"; emoji: string[] }
+  | { type: "passage"; text: string; round: number; total: number };
+
+export interface EmojiMeaning {
+  glyph: string;
+  meaning: string;
+}
+
+export interface Reveal {
+  answer: string;
+  reference?: string;
+  description?: string;
+  character_id?: string;
+  portrait_url?: string;
+  emoji?: EmojiMeaning[];
+  rounds?: { text: string; guess: string; correct: boolean; source: string }[];
+}
+
+export interface StreakPair {
+  current: number;
+  best: number;
+}
+
+export interface GameStreaks {
+  game?: StreakPair;
+  solve?: StreakPair;
+  perfect?: StreakPair;
+  daily?: StreakPair;
+}
+
+export interface GameState {
+  game: GameId;
+  puzzle_number: number | null;
+  practice_id?: string;
+  status: PlayStatus;
+  prompt: Prompt;
+  hints_unlocked: HintUnlock[];
+  entries: GuessEntry[];
+  max_guesses: number;
+  box?: BoxColor;
+  reveal?: Reveal;
+  streak?: GameStreaks;
+}
+
+export interface DayGame {
+  status: PlayStatus;
+  guesses_used?: number;
+  box?: BoxColor;
+}
+
+export interface DayResponse {
+  puzzle_number: number | null;
+  date_pt: string;
+  next_reset_at: string;
+  games: Record<GameId, DayGame>;
+  help_seen_at: string | null;
+}
+
+export interface AuthUser {
+  id: string;
+  username: string;
+  global_name?: string | null;
+  avatar_url?: string | null;
+}
+
+export interface AuthResponse {
+  access_token: string;
+  session_token: string;
+  expires_at: string;
+  /** Not in contract v0.1. Needed to draw the player on a result card. */
+  user?: AuthUser;
+}
+
+export interface CharacterEntry {
+  id: string;
+  name: string;
+  same_name_label?: string;
+  aliases: string[];
+  testament: "Old" | "New";
+}
+
+export interface BookEntry {
+  id: string;
+  name: string;
+  aliases: string[];
+  testament: "Old" | "New";
+  section: string;
+  order: number;
+  chapters: number;
+}
+
+export interface GuessLists {
+  characters: CharacterEntry[];
+  books: BookEntry[];
+}
+
+export interface ApiFailure {
+  error: { code: string; message: string };
+}

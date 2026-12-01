@@ -1,0 +1,66 @@
+{
+ "size_2x": [
+  1600,
+  1600
+ ],
+ "size_1x": [
+  800,
+  800
+ ],
+ "frames": {
+  "solve": {
+   "layers_bottom_to_top": [
+    "burst",
+    "burst outline",
+    "confetti",
+    "guide cheer"
+   ],
+   "layer_pngs": "layers/solve--<layer>@2x.png"
+  },
+  "miss": {
+   "layers_bottom_to_top": [
+    "muted burst",
+    "burst outline",
+    "drizzle",
+    "guide sympathy"
+   ],
+   "layer_pngs": "layers/miss--<layer>@2x.png"
+  },
+  "all-five": {
+   "layers_bottom_to_top": [
+    "burst",
+    "burst outline",
+    "confetti",
+    "five game marks",
+    "guide cheer"
+   ],
+   "layer_pngs": "layers/all-five--<layer>@2x.png"
+  }
+ },
+ "portrait_frame": {
+  "size_2x": [
+   1200,
+   1500
+  ],
+  "window_rect_2x": [
+   167,
+   166,
+   1035,
+   1243
+  ],
+  "plaque_rect_2x": [
+   360,
+   1285,
+   840,
+   1405
+  ],
+  "note": "portrait goes UNDER the frame, clipped to window_rect; plaque is blank for UI text"
+ },
+ "suggested_motion": {
+  "burst": "rotate ~8deg over 1.2s, ease-out",
+  "confetti": "drift down ~120px@2x and fade over 1.4s",
+  "guide": "pop scale 0.85 to 1.0 over 0.25s",
+  "drizzle": "loop down 60px over 0.8s"
+ },
+ "format_note": "Layered PNG frames chosen over Lottie (spec allows either); all neutral, no answer content."
+}
