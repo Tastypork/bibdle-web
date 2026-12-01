@@ -19,17 +19,16 @@ export interface ClassicTraits {
   gender: TraitTile;
 }
 
-export interface VerseTile {
-  value: string;
-  color: "green" | "yellow" | "white" | "gray";
-  arrow?: "up" | "down";
-}
+export type VerseColor = "green" | "yellow" | "white" | "gray";
+export type PassageSource = "scripture" | "shakespeare";
 
+/** Feedback shapes from api-contract v0.2. There is no untyped fallback. */
 export type EntryFeedback =
   | { type: "classic"; traits: ClassicTraits }
-  | { type: "mark"; correct: boolean }
-  | { type: "verse"; tile: VerseTile }
-  | { type: "round"; correct: boolean; source: string };
+  | { type: "quote"; correct: boolean }
+  | { type: "emoji"; correct: boolean }
+  | { type: "verse"; book: string; color: VerseColor; arrow?: "up" | "down" }
+  | { type: "scripture-or-shakespeare"; correct: boolean; source: PassageSource };
 
 export interface GuessEntry {
   index: number;
@@ -64,7 +63,7 @@ export interface Reveal {
   character_id?: string;
   portrait_url?: string;
   emoji?: EmojiMeaning[];
-  rounds?: { text: string; guess: string; correct: boolean; source: string }[];
+  rounds?: { text: string; correct: boolean; source: PassageSource }[];
 }
 
 export interface StreakPair {
@@ -109,17 +108,15 @@ export interface DayResponse {
 
 export interface AuthUser {
   id: string;
-  username: string;
-  global_name?: string | null;
-  avatar_url?: string | null;
+  global_name: string | null;
+  avatar_url: string | null;
 }
 
 export interface AuthResponse {
   access_token: string;
   session_token: string;
   expires_at: string;
-  /** Not in contract v0.1. Needed to draw the player on a result card. */
-  user?: AuthUser;
+  user: AuthUser;
 }
 
 export interface CharacterEntry {

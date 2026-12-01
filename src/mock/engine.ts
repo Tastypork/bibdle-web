@@ -83,11 +83,11 @@ function verseFeedback(guessId: string, answerId: string): EntryFeedback {
   const guess = bookById(guessId);
   const answer = bookById(answerId);
   if (!guess || !answer) throw new MockError(400, "invalid_guess", "That book isn't on the list.");
-  if (guess.id === answer.id) return { type: "verse", tile: { value: guess.name, color: "green" } };
+  if (guess.id === answer.id) return { type: "verse", book: guess.name, color: "green" };
   const arrow = answer.order < guess.order ? "up" : "down";
-  if (guess.section === answer.section) return { type: "verse", tile: { value: guess.name, color: "yellow", arrow } };
-  if (guess.testament === answer.testament) return { type: "verse", tile: { value: guess.name, color: "white", arrow } };
-  return { type: "verse", tile: { value: guess.name, color: "gray", arrow } };
+  if (guess.section === answer.section) return { type: "verse", book: guess.name, color: "yellow", arrow };
+  if (guess.testament === answer.testament) return { type: "verse", book: guess.name, color: "white", arrow };
+  return { type: "verse", book: guess.name, color: "gray", arrow };
 }
 
 function requireCharacter(id: string | undefined): ServerCharacter {
@@ -105,7 +105,7 @@ function feedbackFor(puzzle: Puzzle, input: GuessInput, priorWrong: number): { f
     const round = puzzle.rounds[priorWrong];
     const correct = answer === round.answer;
     return {
-      feedback: { type: "round", correct, source: round.source },
+      feedback: { type: "scripture-or-shakespeare", correct, source: round.answer },
       correct,
       guess: answer === "scripture" ? "Scripture" : "Shakespeare",
     };
@@ -113,8 +113,8 @@ function feedbackFor(puzzle: Puzzle, input: GuessInput, priorWrong: number): { f
   if (puzzle.game === "verse") {
     if (!input.guess_id) throw new MockError(400, "invalid_guess", "That book isn't on the list.");
     const feedback = verseFeedback(input.guess_id, puzzle.answerBookId);
-    const correct = feedback.type === "verse" && feedback.tile.color === "green";
-    return { feedback, correct, guess: feedback.type === "verse" ? feedback.tile.value : "" };
+    const correct = feedback.type === "verse" && feedback.color === "green";
+    return { feedback, correct, guess: feedback.type === "verse" ? feedback.book : "" };
   }
   const person = requireCharacter(input.guess_id);
   if (puzzle.game === "classic") {
@@ -124,7 +124,8 @@ function feedbackFor(puzzle: Puzzle, input: GuessInput, priorWrong: number): { f
     return { feedback, correct: person.id === answer.id, guess: person.name };
   }
   const correct = person.id === puzzle.answerId;
-  return { feedback: { type: "mark", correct }, correct, guess: person.name };
+  if (puzzle.game === "quote") return { feedback: { type: "quote", correct }, correct, guess: person.name };
+  return { feedback: { type: "emoji", correct }, correct, guess: person.name };
 }
 
 function hintsFor(puzzle: Puzzle, wrong: number): HintUnlock[] {
@@ -165,11 +166,21 @@ function promptFor(puzzle: Puzzle, entries: GuessEntry[]): Prompt {
   return { type: "none" };
 }
 
+function portraitUrl(puzzle: Puzzle): string | undefined {
+  if (puzzle.game !== "classic" && puzzle.game !== "quote" && puzzle.game !== "emoji") return undefined;
+  if (puzzle.id.startsWith("px-")) {
+    return `/api/practice/${puzzle.game}/portrait?practice_id=${encodeURIComponent(puzzle.id)}`;
+  }
+  return `/api/game/${puzzle.game}/portrait`;
+}
+
 function isCorrect(entry: GuessEntry): boolean {
   const feedback = entry.feedback;
-  if (feedback.type === "mark" || feedback.type === "round") return feedback.correct;
-  if (feedback.type === "verse") return feedback.tile.color === "green";
-  return feedback.traits.testament.color === "green" && feedback.traits.gender.color === "green" && feedback.traits.book.color === "green" && feedback.traits.role.color === "green" && feedback.traits.people.color === "green" && feedback.traits.era.color === "green";
+  if (feedback.type === "verse") return feedback.color === "green";
+  if (feedback.type === "classic") {
+    return feedback.traits.testament.color === "green" && feedback.traits.gender.color === "green" && feedback.traits.book.color === "green" && feedback.traits.role.color === "green" && feedback.traits.people.color === "green" && feedback.traits.era.color === "green";
+  }
+  return feedback.correct;
 }
 
 function boxFor(puzzle: Puzzle, entries: GuessEntry[], finished: boolean): BoxColor | undefined {
@@ -195,6 +206,7 @@ function revealFor(puzzle: Puzzle, entries: GuessEntry[], finished: boolean): Re
       answer: person?.name ?? "Unknown",
       description: puzzle.description,
       character_id: puzzle.answerId,
+      portrait_url: portraitUrl(puzzle),
     };
     if (puzzle.game === "quote") reveal.reference = puzzle.reference;
     if (puzzle.game === "emoji") reveal.emoji = puzzle.emoji;
@@ -209,9 +221,8 @@ function revealFor(puzzle: Puzzle, entries: GuessEntry[], finished: boolean): Re
     description: puzzle.description,
     rounds: entries.map((entry, index) => ({
       text: puzzle.rounds[index]?.text ?? "",
-      guess: entry.guess,
       correct: isCorrect(entry),
-      source: entry.feedback.type === "round" ? entry.feedback.source : "",
+      source: entry.feedback.type === "scripture-or-shakespeare" ? entry.feedback.source : "scripture",
     })),
   };
 }

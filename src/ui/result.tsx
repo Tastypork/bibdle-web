@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import type { AuthUser, BoxColor, GameState } from "../api/types";
-import type { BibdleApi } from "../api/client";
+import { ApiError, type BibdleApi } from "../api/client";
+import { CHANNEL_NOTE, type ChannelShare } from "../game/channel";
 import type { GameId } from "../game/constants";
 import { art } from "../assets/manifest";
 import { layoutCard, type CardModel } from "../share/card";
@@ -17,7 +18,7 @@ export function gameCardModel(state: GameState, practice: boolean, user?: AuthUs
     box: state.box ?? null,
     result: resultLabel(state.game, state.entries, state.status),
     rows: rowsFromEntries(state.game, state.entries),
-    playerName: practice ? undefined : user?.global_name || user?.username,
+    playerName: practice ? undefined : user?.global_name ?? undefined,
     avatarUrl: practice ? null : user?.avatar_url,
     streak: practice ? undefined : state.streak?.game?.current,
   };
@@ -38,7 +39,7 @@ export function dayCardModel(input: {
     boxes: input.boxes,
     result: "",
     rows: [],
-    playerName: input.user?.global_name || input.user?.username,
+    playerName: input.user?.global_name ?? undefined,
     avatarUrl: input.user?.avatar_url,
     streak: input.streak,
   };
@@ -47,13 +48,13 @@ export function dayCardModel(input: {
 export function ResultCard({
   model,
   shareText,
-  canShare,
+  channel,
   api,
   onNote,
 }: {
   model: CardModel;
   shareText: string;
-  canShare: boolean;
+  channel: ChannelShare;
   api?: BibdleApi;
   onNote: (message: string) => void;
 }) {
@@ -115,6 +116,10 @@ export function ResultCard({
       await api.share(model.kind === "day" ? "day" : model.game, blob);
       onNote("Shared to the channel.");
     } catch (error) {
+      if (error instanceof ApiError && error.code === "no_guild") {
+        onNote(CHANNEL_NOTE);
+        return;
+      }
       onNote(error instanceof Error ? error.message : "The channel share failed.");
     }
   }
@@ -129,11 +134,12 @@ export function ResultCard({
         <TextButton kind="secondary" onClick={() => void copy()}>
           <img src={art["E4.copy"]} alt="" /> Copy text
         </TextButton>
-        {canShare && (
+        {channel === "ready" && (
           <TextButton kind="secondary" onClick={() => void share()}>
             <img src={art["E4.share"]} alt="" /> Share to channel
           </TextButton>
         )}
+        {channel === "dm" && <p className="share-note">{CHANNEL_NOTE}</p>}
       </figcaption>
       <pre className="share-text">{shareText}</pre>
     </figure>

@@ -59,6 +59,7 @@ Local `?activity=1` does not talk to Discord.
 - Practice keeps the last 500 seen puzzle ids per game in `localStorage` and sends them to `POST /api/practice/:game/next`.
 - Result cards and the day card are drawn in the browser as 1200×1200 PNGs. Share to channel uploads that PNG to `POST /api/share`.
 - The five-box row, share text, and card layout live in `src/share/`.
+- A reveal portrait is loaded only from `reveal.portrait_url` (`/api/game/:game/portrait`, or the practice route), with the session token when the client has one. There is no `/portraits/{id}` fallback. A DM can still play; Share to channel is not offered there.
 
 ## Tests
 

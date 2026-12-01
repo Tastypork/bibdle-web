@@ -3,7 +3,6 @@ export type RoundAnswer = "scripture" | "shakespeare";
 export interface RoundSpec {
   text: string;
   answer: RoundAnswer;
-  source: string;
 }
 
 interface BasePuzzle {
@@ -153,9 +152,9 @@ export const PUZZLES: Puzzle[] = [
     game: "scripture-or-shakespeare",
     description: "Three placeholder passages.",
     rounds: [
-      { text: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.", answer: "scripture", source: "Sample Book 1:1" },
-      { text: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi.", answer: "shakespeare", source: "The Tempest of Samples" },
-      { text: "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.", answer: "scripture", source: "Sample Book 2:4" },
+      { text: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.", answer: "scripture" },
+      { text: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi.", answer: "shakespeare" },
+      { text: "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.", answer: "scripture" },
     ],
   },
   {
@@ -163,9 +162,9 @@ export const PUZZLES: Puzzle[] = [
     game: "scripture-or-shakespeare",
     description: "Practice passages.",
     rounds: [
-      { text: "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia.", answer: "shakespeare", source: "A Comedy of Placeholders" },
-      { text: "Mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus.", answer: "scripture", source: "Filler Folio 3:3" },
-      { text: "Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.", answer: "scripture", source: "Margin Notes 5:1" },
+      { text: "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia.", answer: "shakespeare" },
+      { text: "Mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus.", answer: "scripture" },
+      { text: "Nemo enim ipsam voluptatem quia voluptas sit aspernatur aut odit aut fugit.", answer: "scripture" },
     ],
   },
 ];
