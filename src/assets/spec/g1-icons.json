@@ -1,0 +1,21 @@
+{
+ "source": "A/A1/bibdle-a1-icon-small-1024.png",
+ "maskable": "art scaled to 74% on full-bleed peach #CB9E7C, inside the 80% safe circle",
+ "manifest_icons": [
+  {
+   "src": "bibdle-g1-pwa-192.png",
+   "sizes": "192x192",
+   "purpose": "any"
+  },
+  {
+   "src": "bibdle-g1-pwa-512.png",
+   "sizes": "512x512",
+   "purpose": "any"
+  },
+  {
+   "src": "bibdle-g1-pwa-maskable-512.png",
+   "sizes": "512x512",
+   "purpose": "maskable"
+  }
+ ]
+}

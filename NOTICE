@@ -1,0 +1,14 @@
+Bibdle web
+
+This repository may reuse code and logic from proxim/bibdle
+(https://github.com/proxim/bibdle).
+
+No file in this repository is a copy of that project's source.
+proxim/bibdle chooses the day's answer in the browser, ships puzzle
+text, and formats share text differently. The Bibdle game design
+replaces those parts. This client never receives an answer before
+the game ends, and it does not include an NIV toggle or an AI
+character chat.
+
+The five games, and the idea of guessing from a list of names and
+aliases, come from that project and were reimplemented here.

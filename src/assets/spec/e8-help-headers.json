@@ -1,0 +1,13 @@
+{
+ "size": [
+  1200,
+  400
+ ],
+ "title_safe_zone_1x": [
+  420,
+  72,
+  792,
+  328
+ ],
+ "note": "center band left open for the tab title text, set in UI"
+}

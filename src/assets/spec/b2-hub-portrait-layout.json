@@ -1,0 +1,78 @@
+{
+ "size": [
+  1080,
+  1920
+ ],
+ "stations": {
+  "classic": {
+   "x": 202,
+   "y": 399,
+   "w": 204,
+   "h": 235,
+   "highlight_x": 176,
+   "highlight_y": 373,
+   "tag_anchor": [
+    304,
+    375
+   ]
+  },
+  "quote": {
+   "x": 642,
+   "y": 590,
+   "w": 229,
+   "h": 235,
+   "highlight_x": 616,
+   "highlight_y": 564,
+   "tag_anchor": [
+    756,
+    566
+   ]
+  },
+  "emoji": {
+   "x": 184,
+   "y": 809,
+   "w": 241,
+   "h": 235,
+   "highlight_x": 158,
+   "highlight_y": 783,
+   "tag_anchor": [
+    304,
+    785
+   ]
+  },
+  "verse": {
+   "x": 662,
+   "y": 997,
+   "w": 205,
+   "h": 235,
+   "highlight_x": 636,
+   "highlight_y": 971,
+   "tag_anchor": [
+    765,
+    973
+   ]
+  },
+  "scripture-or-shakespeare": {
+   "x": 172,
+   "y": 1199,
+   "w": 264,
+   "h": 235,
+   "highlight_x": 146,
+   "highlight_y": 1173,
+   "tag_anchor": [
+    304,
+    1175
+   ]
+  }
+ },
+ "countdown_anchor": [
+  540,
+  1744
+ ],
+ "note": "background upscaled from 720x1280 generation",
+ "guide": {
+  "x": 746,
+  "y": 1618,
+  "h": 220
+ }
+}

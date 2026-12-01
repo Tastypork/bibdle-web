@@ -1,0 +1,27 @@
+{
+ "satchel-panel-frame": {
+  "file": "bibdle-b6-satchel-panel-frame@2x.png",
+  "size_at_2x": [
+   320,
+   320
+  ],
+  "slice_insets_at_2x_ltrb": [
+   64,
+   64,
+   64,
+   76
+  ],
+  "slice_insets_at_1x_ltrb": [
+   32,
+   32,
+   32,
+   38
+  ],
+  "content_inset_at_2x_ltrb": [
+   48,
+   48,
+   48,
+   60
+  ]
+ }
+}

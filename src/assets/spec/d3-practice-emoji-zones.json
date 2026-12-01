@@ -1,0 +1,55 @@
+{
+ "size": [
+  1200,
+  1200
+ ],
+ "source_size": [
+  2400,
+  2400
+ ],
+ "zones_xywh_at_1200": {
+  "header": [
+   100,
+   100,
+   1000,
+   230
+  ],
+  "result_box": [
+   130,
+   340,
+   940,
+   90
+  ],
+  "grid": [
+   130,
+   450,
+   940,
+   560
+  ],
+  "footer": [
+   130,
+   1046,
+   940,
+   64
+  ],
+  "footer_mark": [
+   130,
+   1046,
+   64,
+   64
+  ],
+  "url_text": [
+   210,
+   1050,
+   860,
+   56
+  ],
+  "practice_label": [
+   150,
+   238,
+   380,
+   64
+  ]
+ },
+ "notes": "Frame art only; all text, tiles, avatar and streak are rendered by the app inside the zones. Never place answers on the card."
+}
