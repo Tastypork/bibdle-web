@@ -82,6 +82,52 @@ export function resultLabel(game: GameId, entries: readonly GuessEntry[], status
   return `${entries.length}/6`;
 }
 
+/**
+ * Spoken result for a card or a square.
+ * "Classic: missed, X out of 6", "Verse: solved in 5 of 6",
+ * "Scripture or Shakespeare: 3 of 3 correct".
+ */
+export function spokenResult(game: GameId, result: string): string {
+  const name = GAME_NAME[game];
+  if (game === "scripture-or-shakespeare") {
+    const correct = /^\d+/.exec(result)?.[0] ?? "0";
+    return `${name}: ${correct} of 3 correct`;
+  }
+  if (/^x/i.test(result)) return `${name}: missed, X out of 6`;
+  const used = /^\d+/.exec(result)?.[0] ?? "0";
+  return `${name}: solved in ${used} of 6`;
+}
+
+/** Spoken name for one square when the page has a box color and, when known, the guess count. */
+export function squareLabel(game: GameId, box: BoxColor | null | undefined, guessesUsed?: number, result?: string): string {
+  if (result) return spokenResult(game, result);
+  const name = GAME_NAME[game];
+  if (!box || box === "gray") return `${name}: not played`;
+  if (game === "scripture-or-shakespeare") {
+    if (box === "green") return spokenResult(game, "3/3");
+    if (box === "yellow") return spokenResult(game, "2/3");
+    return `${name}: missed`;
+  }
+  if (box === "red") return spokenResult(game, "X/6");
+  if (typeof guessesUsed === "number" && guessesUsed > 0) return spokenResult(game, `${guessesUsed}/6`);
+  if (box === "green") return spokenResult(game, "1/6");
+  if (box === "yellow") return `${name}: solved in 2 or 3 of 6`;
+  return `${name}: solved in 4, 5, or 6 of 6`;
+}
+
+export function cardDescription(input: {
+  kind: "game" | "day" | "practice";
+  game: GameId;
+  result: string;
+  boxes?: (BoxColor | null)[];
+  guesses?: (number | undefined)[];
+}): string {
+  if (input.kind === "day") {
+    return GAME_IDS.map((id, index) => squareLabel(id, input.boxes?.[index] ?? null, input.guesses?.[index])).join(". ");
+  }
+  return spokenResult(input.game, input.result);
+}
+
 export interface ShareInput {
   practice: boolean;
   game: GameId | "day";

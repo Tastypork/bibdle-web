@@ -6,7 +6,7 @@ import type { GameId } from "../game/constants";
 import { art } from "../assets/manifest";
 import { layoutCard, type CardModel } from "../share/card";
 import { frameArt, renderCardBlob } from "../share/paint";
-import { resultLabel, rowsFromEntries, shareTextForDay, shareTextForGame } from "../share/model";
+import { cardDescription, resultLabel, rowsFromEntries, shareTextForDay, shareTextForGame } from "../share/model";
 import { TextButton } from "./chrome";
 
 export function gameCardModel(state: GameState, practice: boolean, user?: AuthUser, datePt?: string): CardModel {
@@ -28,6 +28,7 @@ export function dayCardModel(input: {
   puzzleNumber: number | null;
   datePt?: string;
   boxes: (BoxColor | null)[];
+  guesses?: (number | undefined)[];
   user?: AuthUser;
   streak?: number;
 }): CardModel {
@@ -42,6 +43,7 @@ export function dayCardModel(input: {
     playerName: input.user?.global_name ?? undefined,
     avatarUrl: input.user?.avatar_url,
     streak: input.streak,
+    guesses: input.guesses,
   };
 }
 
@@ -126,7 +128,7 @@ export function ResultCard({
 
   return (
     <figure className="result-card" data-testid="result-card">
-      {url ? <img src={url} alt="Result card" /> : <p>Drawing your card…</p>}
+      {url ? <img src={url} alt={cardDescription(model)} /> : <p>Drawing your card…</p>}
       <figcaption className="card-actions">
         <TextButton onClick={save} disabled={!blob}>
           <img src={art["E4.save"]} alt="" /> Save image

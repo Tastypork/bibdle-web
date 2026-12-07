@@ -60,5 +60,5 @@ test("capture hub, games, reveal, card, and practice", async ({ page }) => {
   await expect(card).toBeVisible();
   await card.scrollIntoViewIfNeeded();
   await shot(page, "result-review-desktop");
-  await card.getByRole("img", { name: "Result card" }).screenshot({ path: `${dir}/result-card.png` });
+  await card.getByRole("img", { name: "Classic: solved in 2 of 6" }).screenshot({ path: `${dir}/result-card.png` });
 });

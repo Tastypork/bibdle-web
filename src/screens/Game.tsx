@@ -11,7 +11,7 @@ import { phaseFor } from "../game/phase";
 import { bumpTally, readSeen, rememberSeen } from "../game/seen";
 import { channelShare } from "../game/channel";
 import { guessLabel, practiceEntriesToSend } from "../game/practice-entries";
-import { dayBoxes, rowsFromEntries } from "../share/model";
+import { dayBoxes, resultLabel, rowsFromEntries } from "../share/model";
 import { BoxRow } from "../share/BoxRow";
 import { IconButton, sliceFrom, TextButton, Wordmark } from "../ui/chrome";
 import { GuessBar } from "../ui/guess";
@@ -237,7 +237,14 @@ export function GameScreen({
             api={api}
             onNote={onNote}
           />
-          {!practice && <BoxRow boxes={boxes} gold={Boolean(fresh && after?.kind === "complete")} />}
+          {!practice && (
+            <BoxRow
+              boxes={boxes}
+              gold={Boolean(fresh && after?.kind === "complete")}
+              guesses={GAME_IDS.map((id) => (id === game && state.status === "finished" ? state.entries.length : day?.games[id]?.guesses_used))}
+              results={GAME_IDS.map((id) => (id === game && state.status === "finished" ? resultLabel(game, state.entries, state.status) : undefined))}
+            />
+          )}
           {fresh && after?.kind === "more" && (
             <>
               <p className="nudge-line">{after.line}</p>

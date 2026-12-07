@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { AuthUser, DayResponse, GuessLists } from "./api/types";
 import { BibdleApi } from "./api/client";
 import { connectDiscord, detectSurface } from "./discord";
-import { isGameId, type GameId } from "./game/constants";
+import { GAME_IDS, isGameId, type GameId } from "./game/constants";
 import { helpSeen, markHelpSeen, readTally } from "./game/seen";
 import { dayBoxes } from "./share/model";
 import { channelShare } from "./game/channel";
@@ -198,6 +198,7 @@ export function App() {
                 puzzleNumber: day.puzzle_number,
                 datePt: day.date_pt,
                 boxes: dayBoxes(day.games),
+                guesses: GAME_IDS.map((id) => day.games[id].guesses_used),
                 user: boot.user,
               })}
               shareText={dayShare(day.puzzle_number, dayBoxes(day.games))}
