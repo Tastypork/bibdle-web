@@ -5,7 +5,7 @@ import landscape from "../assets/spec/b2-hub-landscape-layout.json";
 import portraitLayout from "../assets/spec/b2-hub-portrait-layout.json";
 import { GAME_IDS, GAME_NAME, type GameId } from "../game/constants";
 import { hubNudge, playNextLabel, type DayGames } from "../game/nudge";
-import { dayBoxes } from "../share/model";
+import { dayBoxes, squareLabel } from "../share/model";
 import { BoxFace, BoxRow } from "../share/BoxRow";
 import { Countdown, IconButton, TextButton, Wordmark } from "../ui/chrome";
 import { usePortrait } from "../ui/media";
@@ -141,7 +141,9 @@ export function Hub({
         {nudge?.kind === "some" && nudge.next && (
           <TextButton onClick={() => onPlay(nudge.next!)}>{playNextLabel(nudge.next)}</TextButton>
         )}
-        {nudge?.kind === "all" && <BoxRow boxes={boxes} gold />}
+        {nudge?.kind === "all" && (
+          <BoxRow boxes={boxes} gold guesses={GAME_IDS.map((id) => day?.games[id]?.guesses_used)} />
+        )}
         {anyFinished && !practice && (
           <TextButton kind="secondary" onClick={onDayCard}>
             Day card
@@ -153,7 +155,7 @@ export function Hub({
 }
 
 function stationLabel(id: GameId, status: string, guesses?: number, box?: BoxColor): string {
-  if (status === "finished") return `${GAME_NAME[id]}, finished, ${box ?? "gray"} box`;
+  if (status === "finished") return squareLabel(id, box ?? "gray", guesses);
   if (status === "in_progress") return `${GAME_NAME[id]}, in progress, ${guesses ?? 0} guesses`;
   return `${GAME_NAME[id]}, not started`;
 }

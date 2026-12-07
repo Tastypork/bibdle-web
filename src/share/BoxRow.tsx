@@ -1,6 +1,7 @@
 import type { BoxColor } from "../api/types";
 import { art } from "../assets/manifest";
 import { GAME_IDS, GAME_NAME } from "../game/constants";
+import { squareLabel } from "./model";
 import c6 from "../assets/spec/c6-row-frame-spec.json";
 
 const BOX_SRC: Record<BoxColor, string> = {
@@ -19,26 +20,32 @@ const BOX_WORD: Record<BoxColor, string> = {
   gray: "Gray, not played",
 };
 
-export function BoxFace({ color, size = 48 }: { color: BoxColor; size?: number }) {
-  return <img className="box-face" src={BOX_SRC[color]} width={size} height={size} alt="" />;
+export function BoxFace({ color, size = 48, label = "" }: { color: BoxColor; size?: number; label?: string }) {
+  return <img className="box-face" src={BOX_SRC[color]} width={size} height={size} alt={label} />;
 }
 
 export function BoxRow({
   boxes,
   gold = false,
   label = "Today's five games",
+  guesses,
+  results,
 }: {
   boxes: (BoxColor | null)[];
   gold?: boolean;
   label?: string;
+  /** Guess counts in game order, when the day payload has them. */
+  guesses?: (number | undefined)[];
+  /** Exact result strings, such as "5/6", when this page already knows them. */
+  results?: (string | undefined)[];
 }) {
-  const cells = GAME_IDS.map((id, index) => ({ id, color: boxes[index] ?? "gray" }));
+  const cells = GAME_IDS.map((id, index) => ({ id, color: boxes[index] ?? "gray", index }));
   const row = (
     <ol className="box-row" aria-label={label}>
       {cells.map((cell) => (
         <li key={cell.id}>
-          <BoxFace color={cell.color} />
-          <span className="box-caption">
+          <BoxFace color={cell.color} label={squareLabel(cell.id, cell.color, guesses?.[cell.index], results?.[cell.index])} />
+          <span className="box-caption" aria-hidden="true">
             <span className="box-game">{GAME_NAME[cell.id] === "Scripture or Shakespeare" ? "S/S" : GAME_NAME[cell.id]}</span>
             <span className="box-state">{BOX_WORD[cell.color]}</span>
           </span>

@@ -38,6 +38,8 @@ export interface CardModel {
   playerName?: string;
   avatarUrl?: string | null;
   streak?: number;
+  /** Guess counts aligned with the five day boxes. Used for the card's accessible name. */
+  guesses?: (number | undefined)[];
 }
 
 type Rect = [number, number, number, number];

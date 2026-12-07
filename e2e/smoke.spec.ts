@@ -48,6 +48,7 @@ test("practice and activity smoke against the mock", async ({ page }) => {
   await expect(page.getByText("Ipsum Wren").first()).toBeVisible();
   await page.getByRole("button", { name: "See your result" }).click();
   await expect(page.getByTestId("result-card")).toBeVisible();
+  await expect(page.getByRole("img", { name: "Classic: solved in 4 of 6" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Save image" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Copy text" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Share to channel" })).toHaveCount(0);
