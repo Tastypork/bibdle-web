@@ -183,6 +183,14 @@ function isCorrect(entry: GuessEntry): boolean {
   return feedback.correct;
 }
 
+/** Same shape as a finished server `result`, for example "3/6" or "X/6". */
+function practiceResult(puzzle: Puzzle, entries: GuessEntry[]): string {
+  if (puzzle.game === "scripture-or-shakespeare") {
+    return `${entries.filter(isCorrect).length}/3`;
+  }
+  return entries.some(isCorrect) ? `${entries.length}/6` : "X/6";
+}
+
 function boxFor(puzzle: Puzzle, entries: GuessEntry[], finished: boolean): BoxColor | undefined {
   if (!finished) return undefined;
   if (puzzle.game === "scripture-or-shakespeare") {
@@ -252,6 +260,7 @@ export function project(puzzle: Puzzle, inputs: GuessInput[]): GameState {
     entries,
     max_guesses: max,
     box: boxFor(puzzle, entries, finished),
+    result: finished ? practiceResult(puzzle, entries) : undefined,
     reveal: revealFor(puzzle, entries, finished),
     streak: finished && puzzle.id.startsWith("daily-")
       ? {
@@ -285,6 +294,31 @@ export function loadPuzzle(id: string): Puzzle {
   const puzzle = puzzleById(id);
   if (!puzzle) throw new MockError(404, "not_found", "No puzzle today.");
   return puzzle;
+}
+
+/** The practice/daily entry shape: `guess` is the id or scripture/shakespeare, never a display name. */
+export function serverEntry(entry: GuessEntry): { index: number; guess: string; feedback: EntryFeedback } {
+  const guess =
+    entry.answer === "scripture" || entry.answer === "shakespeare"
+      ? entry.answer
+      : entry.guess_id || entry.guess;
+  return { index: entry.index, guess, feedback: entry.feedback };
+}
+
+/**
+ * Reads a practice entry or the new guess. Accepts `guess` (what the server
+ * returned), `guess_id`, or `answer`. An index with none of those is invalid.
+ */
+export function readGuessInput(value: unknown): GuessInput {
+  if (!value || typeof value !== "object") {
+    throw new MockError(400, "invalid_guess", "That guess isn't on the list.");
+  }
+  const row = value as { guess_id?: string; answer?: string; guess?: string };
+  if (row.guess_id) return { guess_id: row.guess_id, answer: row.answer };
+  if (row.answer === "scripture" || row.answer === "shakespeare") return { answer: row.answer };
+  if (row.guess === "scripture" || row.guess === "shakespeare") return { answer: row.guess };
+  if (typeof row.guess === "string" && row.guess) return { guess_id: row.guess };
+  throw new MockError(400, "invalid_guess", "That guess isn't on the list.");
 }
 
 export function roundAnswer(value: string | undefined): RoundAnswer | undefined {

@@ -21,10 +21,26 @@ test("practice and activity smoke against the mock", async ({ page }) => {
   await expect(page.getByRole("button", { name: /letter writer/ })).toBeVisible();
   await page.getByRole("dialog", { name: "Names" }).getByRole("button", { name: "Close" }).click();
 
-  await page.getByTestId("guess-input").fill("Lorem Hart");
+  await page.getByTestId("guess-input").fill("Lorem");
+  await expect(page.getByRole("listbox")).toBeVisible();
+  await page.getByRole("option", { name: /Lorem Hart/ }).click();
+  await expect(page.getByRole("listbox")).toHaveCount(0);
   await page.getByTestId("guess-submit").click();
   await expect(page.getByText("Partial").first()).toBeVisible();
   await expect(page.getByText("Miss").first()).toBeVisible();
+
+  await page.getByRole("button", { name: "Open the satchel" }).click();
+  await page.getByLabel("Search names").fill("Dolor Vale");
+  await page.getByRole("button", { name: /^Dolor Vale$/ }).click();
+  await expect(page.getByRole("dialog", { name: "Names" })).toBeHidden();
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await page.getByTestId("guess-submit").click();
+  await expect(page.getByText("Dolor Vale")).toBeVisible();
+
+  await page.getByTestId("guess-input").fill("Sit Amet");
+  await page.getByTestId("guess-submit").click();
+  await expect(page.getByText("Sit Amet")).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
 
   await page.getByTestId("guess-input").fill("Ipsum Wren");
   await page.getByTestId("guess-submit").click();
@@ -45,4 +61,16 @@ test("practice and activity smoke against the mock", async ({ page }) => {
   await page.getByTestId("station-quote").click();
   await expect(page.getByTestId("game-quote")).toBeVisible();
   await expect(page.getByText(/Lorem ipsum dolor sit amet/)).toBeVisible();
+});
+
+test("Guess stays clickable after a pick on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/play/classic");
+  await page.getByRole("button", { name: "Close help" }).click();
+  await page.getByTestId("guess-input").fill("Lorem");
+  await page.getByRole("option", { name: /Lorem Hart/ }).click();
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await page.getByTestId("guess-submit").click();
+  await expect(page.getByText("Partial").first()).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
 });

@@ -24,15 +24,19 @@ export function GuessBar({ mode, characters, books, entries, disabled, onSubmit 
   const noun = mode === "books" ? "book" : "name";
   const [query, setQuery] = useState("");
   const [pickedId, setPickedId] = useState<string | null>(null);
+  const [listDismissed, setListDismissed] = useState(false);
   const [openSatchel, setOpenSatchel] = useState(false);
   const [highlight, setHighlight] = useState(0);
   const [message, setMessage] = useState<string | null>(null);
   const [pressed, setPressed] = useState(false);
   const listId = useId();
-  const guessed = useMemo(() => new Set(entries.map((entry) => entry.guess_id).filter((id): id is string => Boolean(id))), [entries]);
+  const guessed = useMemo(
+    () => new Set(entries.flatMap((entry) => [entry.guess_id, entry.guess].filter((id): id is string => Boolean(id)))),
+    [entries],
+  );
   const matches = useMemo(() => matchEntries(list, query), [list, query]);
   const visible = matches.slice(0, 8);
-  const comboOpen = query.trim().length > 0 && matches.length > 0 && !openSatchel;
+  const comboOpen = !listDismissed && query.trim().length > 0 && matches.length > 0 && !openSatchel;
 
   function pick(entry: ListEntry) {
     const match = matches.find((item) => item.entry.id === entry.id) ?? { entry };
@@ -40,6 +44,7 @@ export function GuessBar({ mode, characters, books, entries, disabled, onSubmit 
     setQuery(matchLabel(match));
     setHighlight(0);
     setMessage(null);
+    setListDismissed(true);
     setOpenSatchel(false);
   }
 
@@ -103,6 +108,7 @@ export function GuessBar({ mode, characters, books, entries, disabled, onSubmit 
             onChange={(event) => {
               setQuery(event.target.value);
               setPickedId(null);
+              setListDismissed(false);
               setHighlight(0);
               setMessage(null);
             }}
