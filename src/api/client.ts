@@ -84,7 +84,7 @@ export class BibdleApi {
 
   practiceGuess(
     game: GameId,
-    body: { practice_id: string; entries: { index: number; guess_id?: string; answer?: string }[]; guess: GuessBody },
+    body: { practice_id: string; entries: { index: number; guess?: string; guess_id?: string; answer?: string }[]; guess: GuessBody },
   ): Promise<Partial<GameState> & { status: GameState["status"]; entries: GuessEntry[] }> {
     return this.request(`/api/practice/${game}/guess`, {
       method: "POST",

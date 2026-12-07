@@ -3,7 +3,7 @@ import type { AuthResponse, DayResponse, GameState } from "../api/types";
 import { GAME_IDS, isGameId, type GameId } from "../game/constants";
 import { BOOKS } from "./books";
 import { publicCharacters } from "./characters";
-import { appendGuess, loadPuzzle, MockError, project, type GuessInput } from "./engine";
+import { appendGuess, loadPuzzle, MockError, project, readGuessInput, serverEntry, type GuessInput } from "./engine";
 
 /** 1×1 PNG generated in memory. Not a portrait file in the repo. */
 const PORTRAIT_PNG = Uint8Array.from(
@@ -93,15 +93,14 @@ function fail(error: unknown) {
 }
 
 function asInput(value: unknown): GuessInput {
-  if (!value || typeof value !== "object") return {};
-  const row = value as { guess_id?: string; answer?: string };
-  return { guess_id: row.guess_id, answer: row.answer };
+  return readGuessInput(value);
 }
 
 function dailyView(player: Player, game: GameId): GameState {
   const puzzle = loadPuzzle(dailyPuzzleId(game));
   const view = project(puzzle, player.games[game] ?? []);
   view.puzzle_number = 7;
+  view.entries = view.entries.map(serverEntry);
   return view;
 }
 
@@ -250,12 +249,13 @@ export const handlers = [
       const inputs = appendGuess(puzzle, prior, asInput(body.guess), prior.length);
       const view = project(puzzle, inputs);
       return HttpResponse.json({
-        entries: view.entries,
+        entries: view.entries.map(serverEntry),
         hints_unlocked: view.hints_unlocked,
         status: view.status,
         reveal: view.reveal,
         prompt: view.prompt,
         box: view.box,
+        result: view.result,
         max_guesses: view.max_guesses,
         practice_id: puzzle.id,
       });

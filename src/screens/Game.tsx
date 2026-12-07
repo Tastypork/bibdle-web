@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import type { AuthUser, DayResponse, GameState, GuessEntry } from "../api/types";
-import { ApiError, type BibdleApi, normalizeFeedback } from "../api/client";
+import { ApiError, type BibdleApi, normalizeGame } from "../api/client";
 import { art, type ArtId } from "../assets/manifest";
 import e2 from "../assets/spec/e2-slices.json";
 import type { BookEntry, CharacterEntry } from "../api/types";
@@ -10,6 +10,7 @@ import { GAME_IDS } from "../game/constants";
 import { phaseFor } from "../game/phase";
 import { bumpTally, readSeen, rememberSeen } from "../game/seen";
 import { channelShare } from "../game/channel";
+import { guessLabel, practiceEntriesToSend } from "../game/practice-entries";
 import { dayBoxes, rowsFromEntries } from "../share/model";
 import { BoxRow } from "../share/BoxRow";
 import { IconButton, sliceFrom, TextButton, Wordmark } from "../ui/chrome";
@@ -113,7 +114,7 @@ export function GameScreen({
       if (practice && state.practice_id) {
         const result = await api.practiceGuess(game, {
           practice_id: state.practice_id,
-          entries: state.entries.map((entry) => ({ index: entry.index, guess_id: entry.guess_id, answer: entry.answer })),
+          entries: practiceEntriesToSend(state.entries),
           guess: body,
         });
         const next = applyPractice(state, result);
@@ -180,7 +181,7 @@ export function GameScreen({
         )}
         <ol className="guesses">
           {state.entries.map((entry) => (
-            <GuessRow key={entry.index} name={entry.guess} cells={rowsFromEntries(game, [entry])[0]} />
+            <GuessRow key={entry.index} name={guessLabel(entry.guess, characters, books)} cells={rowsFromEntries(game, [entry])[0]} />
           ))}
         </ol>
         {game === "scripture-or-shakespeare" && state.entries.length > 0 && (
@@ -298,20 +299,14 @@ export function GameScreen({
 }
 
 function applyPractice(prev: GameState, result: Partial<GameState> & { entries: GuessEntry[]; status: GameState["status"] }): GameState {
-  return {
+  return normalizeGame(prev.game, {
     ...prev,
-    status: result.status,
+    ...result,
+    game: prev.game,
     prompt: result.prompt ?? prev.prompt,
     hints_unlocked: result.hints_unlocked ?? prev.hints_unlocked,
-    entries: result.entries.map((entry, index) => ({
-      ...entry,
-      index: entry.index ?? index,
-      feedback: normalizeFeedback(entry.feedback),
-    })),
-    box: result.box,
-    reveal: result.reveal,
     max_guesses: result.max_guesses ?? prev.max_guesses,
-  };
+  });
 }
 
 function Prompt({ state }: { state: GameState }) {

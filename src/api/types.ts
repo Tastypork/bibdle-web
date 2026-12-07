@@ -34,7 +34,10 @@ export interface GuessEntry {
   index: number;
   guess_id?: string;
   answer?: string;
-  /** Display name of the guess. Omitted on shared surfaces. */
+  /**
+   * The value the server stores for this guess: a guess-list id, or
+   * "scripture" / "shakespeare". Practice replays must send it back.
+   */
   guess: string;
   feedback: EntryFeedback;
 }
@@ -87,7 +90,9 @@ export interface GameState {
   hints_unlocked: HintUnlock[];
   entries: GuessEntry[];
   max_guesses: number;
-  box?: BoxColor;
+  box?: BoxColor | null;
+  /** Present on a finished game, for example "3/6" or "X/6". */
+  result?: string;
   reveal?: Reveal;
   streak?: GameStreaks;
 }
