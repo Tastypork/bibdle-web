@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { art, type ArtId } from "../assets/manifest";
 import type { Reveal } from "../api/types";
 import { TextButton } from "./chrome";
@@ -78,27 +78,35 @@ export function RevealDialog({
   onContinue: () => void;
   loadPortrait: (url: string) => Promise<Blob>;
 }) {
+  const dialog = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    dialog.current?.querySelector<HTMLElement>(".reveal-actions button")?.focus();
+  }, []);
   return (
     <div className="modal-backdrop reveal-backdrop">
-      <div className="reveal-dialog" role="dialog" aria-modal="true" aria-label={solved ? "Solved" : "Answer"}>
-        <RevealStack kind={solved ? "solve" : "miss"} />
-        {reveal.portrait_url ? (
-          <PortraitFrame url={reveal.portrait_url} answer={reveal.answer} loadPortrait={loadPortrait} />
-        ) : (
-          <h2 className="reveal-name">{reveal.answer}</h2>
-        )}
-        {reveal.description && <p className="reveal-desc">{reveal.description}</p>}
-        {reveal.reference && <p className="reveal-ref">{reveal.reference}</p>}
-        {reveal.emoji && (
-          <ul className="emoji-meanings">
-            {reveal.emoji.map((item) => (
-              <li key={item.glyph}>
-                <span aria-hidden="true">{item.glyph}</span> {item.meaning}
-              </li>
-            ))}
-          </ul>
-        )}
-        <TextButton onClick={onContinue}>See your result</TextButton>
+      <div ref={dialog} className="reveal-dialog" role="dialog" aria-modal="true" aria-label={solved ? "Solved" : "Answer"}>
+        <div className="reveal-scroll">
+          <RevealStack kind={solved ? "solve" : "miss"} />
+          {reveal.portrait_url ? (
+            <PortraitFrame url={reveal.portrait_url} answer={reveal.answer} loadPortrait={loadPortrait} />
+          ) : (
+            <h2 className="reveal-name">{reveal.answer}</h2>
+          )}
+          {reveal.description && <p className="reveal-desc">{reveal.description}</p>}
+          {reveal.reference && <p className="reveal-ref">{reveal.reference}</p>}
+          {reveal.emoji && (
+            <ul className="emoji-meanings">
+              {reveal.emoji.map((item) => (
+                <li key={item.glyph}>
+                  <span aria-hidden="true">{item.glyph}</span> {item.meaning}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div className="reveal-actions">
+          <TextButton onClick={onContinue}>See your result</TextButton>
+        </div>
       </div>
     </div>
   );
