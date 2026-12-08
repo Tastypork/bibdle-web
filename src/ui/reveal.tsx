@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { art, type ArtId } from "../assets/manifest";
 import type { Reveal } from "../api/types";
 import { TextButton } from "./chrome";
@@ -20,6 +20,15 @@ function layerClass(id: string): string {
   return "layer";
 }
 
+/** Burst and ring stay in the round frame. The guide is decoration outside it. */
+export function revealPieces(kind: "solve" | "miss" | "all-five"): { frame: ArtId[]; guide: ArtId | null } {
+  const layers = LAYERS[kind];
+  return {
+    frame: layers.filter((id) => !id.includes("guide")),
+    guide: layers.find((id) => id.includes("guide")) ?? null,
+  };
+}
+
 export function RevealStack({ kind, className = "" }: { kind: "solve" | "miss" | "all-five"; className?: string }) {
   return (
     <div className={`reveal-stack ${className}`} aria-hidden="true">
@@ -30,17 +39,13 @@ export function RevealStack({ kind, className = "" }: { kind: "solve" | "miss" |
   );
 }
 
-function PortraitFrame({
-  url,
-  answer,
-  loadPortrait,
-}: {
-  url: string;
-  answer: string;
-  loadPortrait: (url: string) => Promise<Blob>;
-}) {
+function useRevealPortrait(url: string | undefined, loadPortrait: (url: string) => Promise<Blob>): string | null {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
+    if (!url) {
+      setSrc(null);
+      return;
+    }
     let objectUrl = "";
     let cancel = false;
     loadPortrait(url)
@@ -57,14 +62,7 @@ function PortraitFrame({
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [url, loadPortrait]);
-  if (!src) return <h2 className="reveal-name">{answer}</h2>;
-  return (
-    <div className="portrait-frame">
-      <img className="portrait-photo" src={src} alt="" />
-      <img className="portrait-art" src={art["E6.portraitFrame"]} alt="" />
-      <p className="plaque">{answer}</p>
-    </div>
-  );
+  return src;
 }
 
 export function RevealDialog({
@@ -78,27 +76,45 @@ export function RevealDialog({
   onContinue: () => void;
   loadPortrait: (url: string) => Promise<Blob>;
 }) {
+  const dialog = useRef<HTMLDivElement>(null);
+  const kind = solved ? "solve" : "miss";
+  const pieces = revealPieces(kind);
+  const portrait = useRevealPortrait(reveal.portrait_url, loadPortrait);
+  const under = pieces.frame.filter((id) => !id.includes("outline") && !id.includes("confetti") && !id.includes("drizzle"));
+  const over = pieces.frame.filter((id) => id.includes("outline") || id.includes("confetti") || id.includes("drizzle"));
+  useEffect(() => {
+    dialog.current?.querySelector<HTMLElement>(".reveal-actions button")?.focus();
+  }, []);
   return (
     <div className="modal-backdrop reveal-backdrop">
-      <div className="reveal-dialog" role="dialog" aria-modal="true" aria-label={solved ? "Solved" : "Answer"}>
-        <RevealStack kind={solved ? "solve" : "miss"} />
-        {reveal.portrait_url ? (
-          <PortraitFrame url={reveal.portrait_url} answer={reveal.answer} loadPortrait={loadPortrait} />
-        ) : (
-          <h2 className="reveal-name">{reveal.answer}</h2>
-        )}
-        {reveal.description && <p className="reveal-desc">{reveal.description}</p>}
-        {reveal.reference && <p className="reveal-ref">{reveal.reference}</p>}
-        {reveal.emoji && (
-          <ul className="emoji-meanings">
-            {reveal.emoji.map((item) => (
-              <li key={item.glyph}>
-                <span aria-hidden="true">{item.glyph}</span> {item.meaning}
-              </li>
+      <div ref={dialog} className="reveal-dialog" role="dialog" aria-modal="true" aria-label={solved ? "Solved" : "Answer"}>
+        <div className="reveal-scroll">
+          <div className="reveal-round">
+            {under.map((id) => (
+              <img key={id} className={layerClass(id)} src={art[id]} alt="" />
             ))}
-          </ul>
-        )}
-        <TextButton onClick={onContinue}>See your result</TextButton>
+            <div className="reveal-window">{portrait ? <img className="reveal-portrait" src={portrait} alt="" /> : null}</div>
+            {over.map((id) => (
+              <img key={id} className={layerClass(id)} src={art[id]} alt="" />
+            ))}
+            {pieces.guide ? <img className="reveal-guide" src={art[pieces.guide]} alt="" /> : null}
+          </div>
+          <h2 className="reveal-name">{reveal.answer}</h2>
+          {reveal.description && <p className="reveal-desc">{reveal.description}</p>}
+          {reveal.reference && <p className="reveal-ref">{reveal.reference}</p>}
+          {reveal.emoji && (
+            <ul className="emoji-meanings">
+              {reveal.emoji.map((item) => (
+                <li key={item.glyph}>
+                  <span aria-hidden="true">{item.glyph}</span> {item.meaning}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+        <div className="reveal-actions">
+          <TextButton onClick={onContinue}>See your result</TextButton>
+        </div>
       </div>
     </div>
   );

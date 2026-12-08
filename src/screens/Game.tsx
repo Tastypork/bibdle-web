@@ -8,6 +8,7 @@ import { GAME_NAME, type GameId } from "../game/constants";
 import { afterGameNudge, nextGameLabel, reviewNudge, type DayGames } from "../game/nudge";
 import { GAME_IDS } from "../game/constants";
 import { phaseFor } from "../game/phase";
+import { guessesLeftText } from "../game/remaining";
 import { bumpTally, readSeen, rememberSeen } from "../game/seen";
 import { channelShare } from "../game/channel";
 import { guessLabel, practiceEntriesToSend } from "../game/practice-entries";
@@ -159,6 +160,7 @@ export function GameScreen({
         [game]: { ...day.games[game], status: state.status, box: state.box ?? day.games[game].box },
       })
     : [];
+  const leftLine = guessesLeftText(game, state.status, state.entries.length, state.max_guesses);
 
   return (
     <div className="game-page" style={{ backgroundImage: `url(${backdrop})` }} data-testid={`game-${game}`}>
@@ -215,11 +217,7 @@ export function GameScreen({
             </button>
           </div>
         )}
-        <p className="left-count">
-          {game === "scripture-or-shakespeare"
-            ? `Round ${Math.min(state.entries.length + (state.status === "finished" ? 0 : 1), state.max_guesses)} of ${state.max_guesses}`
-            : `${Math.max(state.max_guesses - state.entries.length, 0)} guesses left`}
-        </p>
+        {leftLine && <p className="left-count">{leftLine}</p>}
         {error && (
           <p className="guess-message" role="alert">
             {error}
