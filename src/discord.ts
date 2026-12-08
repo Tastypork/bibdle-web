@@ -4,6 +4,23 @@ import type { AuthResponse } from "./api/types";
 
 const SCOPES = ["identify", "guilds.members.read"] as const;
 
+export interface MomentSession {
+  accessToken: string;
+  platform: string;
+  open: (mediaUrl: string) => Promise<unknown>;
+}
+
+let momentSession: MomentSession | null = null;
+
+/** In-memory Discord session for the share-moment dialog. Not stored, and not a bot token. */
+export function currentMomentShare(): MomentSession | null {
+  return momentSession;
+}
+
+export function rememberMomentShare(session: MomentSession | null) {
+  momentSession = session;
+}
+
 export type Surface = { kind: "discord" } | { kind: "preview" } | { kind: "practice" };
 
 export function detectSurface(search = window.location.search): Surface {
@@ -42,5 +59,10 @@ export async function connectDiscord(api: BibdleApi, preview: boolean): Promise<
   const auth = await api.exchange(code);
   await sdk.commands.authenticate({ access_token: auth.access_token });
   api.setSession({ token: auth.session_token, guildId: sdk.guildId, channelId: sdk.channelId });
+  rememberMomentShare({
+    accessToken: auth.access_token,
+    platform: sdk.platform,
+    open: (mediaUrl) => sdk.commands.openShareMomentDialog({ mediaUrl }),
+  });
   return auth;
 }
