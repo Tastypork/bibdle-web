@@ -1,5 +1,8 @@
 import { DISCORD_CLIENT_ID } from "../config";
 
+/** `Platform.MOBILE` from `@discord/embedded-app-sdk`. Compared against `sdk.platform`. */
+const MOBILE_PLATFORM = "mobile";
+
 /**
  * Client share when POST /api/share returns `{ share: "client" }`.
  *
@@ -24,8 +27,9 @@ import { DISCORD_CLIENT_ID } from "../config";
  * - No Developer Portal change beyond the Activity already being enabled.
  *   The upload is the user's token, not a bot.
  *
- * If the upload or the dialog fails, the share text is copied. Outside Discord
- * there is no SDK session, so Copy text uses that same clipboard path.
+ * If the upload or the dialog fails, the share text is copied. On
+ * Platform.MOBILE the upload and dialog are skipped and the text is copied.
+ * Outside Discord there is no SDK session, so Copy text uses that same path.
  * Docs: https://docs.discord.com/developers/activities/development-guides/user-actions
  * and https://docs.discord.com/developers/developer-tools/embedded-app-sdk
  */
@@ -76,16 +80,18 @@ export interface MomentBridge {
 export async function finishShare(input: {
   response: ShareResponse;
   moment: MomentBridge | null;
+  /** `sdk.platform`. Mobile skips the attachment upload and the moment dialog. */
+  platform?: string | null;
   copy: () => Promise<"copied" | "manual">;
 }): Promise<ShareStep> {
   if (!isClientShare(input.response)) return "server";
-  if (input.moment) {
+  if (input.moment && input.platform !== MOBILE_PLATFORM) {
     try {
       const mediaUrl = await input.moment.upload();
       await input.moment.open(mediaUrl);
       return "moment";
     } catch {
-      // Mobile clients, a blocked upload, or a closed dialog land here.
+      // A blocked upload or a closed dialog lands here.
     }
   }
   return (await input.copy()) === "copied" ? "clipboard" : "manual";

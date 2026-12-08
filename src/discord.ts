@@ -6,6 +6,7 @@ const SCOPES = ["identify", "guilds.members.read"] as const;
 
 export interface MomentSession {
   accessToken: string;
+  platform: string;
   open: (mediaUrl: string) => Promise<unknown>;
 }
 
@@ -60,6 +61,7 @@ export async function connectDiscord(api: BibdleApi, preview: boolean): Promise<
   api.setSession({ token: auth.session_token, guildId: sdk.guildId, channelId: sdk.channelId });
   rememberMomentShare({
     accessToken: auth.access_token,
+    platform: sdk.platform,
     open: (mediaUrl) => sdk.commands.openShareMomentDialog({ mediaUrl }),
   });
   return auth;

@@ -126,8 +126,10 @@ export function ResultCard({
     if (!blob || !api) return;
     try {
       const response = await api.share(model.kind === "day" ? "day" : model.game, blob);
+      const session = currentMomentShare();
       const step = await finishShare({
         response,
+        platform: session?.platform,
         moment: momentBridge(blob),
         copy: () => copyShareText(shareText),
       });

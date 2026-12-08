@@ -1,3 +1,4 @@
+import { Platform } from "@discord/embedded-app-sdk";
 import { describe, expect, it } from "vitest";
 import { finishShare, isClientShare, SHARE_NOTE, uploadActivityAttachment } from "../src/game/client-share";
 
@@ -34,6 +35,29 @@ describe("share response", () => {
     expect(step).toBe("moment");
     expect(opened).toEqual(["https://cdn.discordapp.com/attachments/card.png"]);
     expect(SHARE_NOTE.moment).toBe("Choose where to send the card in Discord.");
+  });
+
+  it("copies on mobile without uploading or opening the dialog", async () => {
+    let uploads = 0;
+    let opened = 0;
+    const step = await finishShare({
+      response: { share: "client" },
+      platform: Platform.MOBILE,
+      moment: {
+        upload: async () => {
+          uploads += 1;
+          return "https://cdn.discordapp.com/attachments/card.png";
+        },
+        open: async () => {
+          opened += 1;
+        },
+      },
+      copy: async () => "copied",
+    });
+    expect(Platform.MOBILE).toBe("mobile");
+    expect(uploads).toBe(0);
+    expect(opened).toBe(0);
+    expect(step).toBe("clipboard");
   });
 
   it("copies the share text when Discord cannot open the dialog, and says so if the clipboard is blocked", async () => {
