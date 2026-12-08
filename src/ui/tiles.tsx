@@ -3,7 +3,7 @@ import { art, type ArtId } from "../assets/manifest";
 import e2 from "../assets/spec/e2-slices.json";
 import e3 from "../assets/spec/e3-hint-cards-spec.json";
 import type { HintUnlock } from "../api/types";
-import type { GridCell, TileKind } from "../share/model";
+import { directionCue, type GridCell, type TileKind } from "../share/model";
 import { sliceFrom } from "./chrome";
 
 const TILE_SRC: Record<TileKind, ArtId> = {
@@ -27,14 +27,12 @@ const STATE: Record<TileKind, string> = {
 };
 
 export function TileView({ cell }: { cell: GridCell }) {
-  const arrow = cell.arrow === "up" ? "Answer is earlier." : cell.arrow === "down" ? "Answer is later." : "";
+  const cue = cell.arrow ? directionCue(cell.arrow) : null;
   return (
-    <div className="tile" role="img" aria-label={`${STATE[cell.kind]}. ${cell.label ?? ""} ${arrow}`.trim()}>
+    <div className="tile" role="img" aria-label={`${STATE[cell.kind]}. ${cell.label ?? ""} ${cue?.spoken ?? ""}`.trim()}>
       <span className="tile-art">
         <img src={art[TILE_SRC[cell.kind]]} alt="" />
-        {cell.arrow && (
-          <img className="tile-arrow" src={cell.arrow === "up" ? art["C4.earlier"] : art["C4.later"]} alt="" />
-        )}
+        {cue && <img className="tile-arrow" src={art[cue.asset]} alt="" />}
       </span>
       <span className="tile-caption">
         <span className="tile-state">{STATE[cell.kind]}</span>

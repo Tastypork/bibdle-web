@@ -19,6 +19,8 @@ async function winPracticeClassic(page: Page) {
   await page.getByTestId("guess-input").fill("Ipsum Wren");
   await page.getByTestId("guess-submit").click();
   await expect(page.getByRole("button", { name: "See your result" })).toBeVisible();
+  await expect(page.locator(".reveal-window .reveal-portrait")).toBeVisible();
+  await expect(page.locator(".reveal-window .reveal-guide")).toHaveCount(0);
 }
 
 async function expectButtonInView(page: Page, width: number, height: number) {

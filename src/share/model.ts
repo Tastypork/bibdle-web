@@ -29,8 +29,22 @@ const TILE_EMOJI: Record<TileKind, string> = {
   wrong: "🟥",
 };
 
+/**
+ * Up means the answer is earlier. Down means the answer is later.
+ * Tiles, cards, help, and share text all use this map.
+ * Assets: src/assets/art/c4-earlier.png (points up) and c4-later.png (points down).
+ */
+export function directionCue(arrow: "up" | "down"): {
+  spoken: "Answer is earlier." | "Answer is later.";
+  emoji: "⬆️" | "⬇️";
+  asset: "C4.earlier" | "C4.later";
+} {
+  if (arrow === "up") return { spoken: "Answer is earlier.", emoji: "⬆️", asset: "C4.earlier" };
+  return { spoken: "Answer is later.", emoji: "⬇️", asset: "C4.later" };
+}
+
 export function cellEmoji(cell: GridCell): string {
-  const arrow = cell.arrow === "up" ? "⬆️" : cell.arrow === "down" ? "⬇️" : "";
+  const arrow = cell.arrow ? directionCue(cell.arrow).emoji : "";
   return `${TILE_EMOJI[cell.kind]}${arrow}`;
 }
 
@@ -149,7 +163,7 @@ export function buildShareText(input: ShareInput): string {
   const mark = input.box ? BOX_EMOJI[input.box] : "";
   const header = `${headName} ${mark} ${input.result ?? ""}`.replace(/\s+/g, " ").trim();
   const rows = input.rows ?? [];
-  const classicGlyph = (cell: GridCell) => (cell.arrow === "up" ? "⬆️" : cell.arrow === "down" ? "⬇️" : TILE_EMOJI[cell.kind]);
+  const classicGlyph = (cell: GridCell) => (cell.arrow ? directionCue(cell.arrow).emoji : TILE_EMOJI[cell.kind]);
   const grid =
     input.game === "classic"
       ? rows.map((row) => row.map(classicGlyph).join(""))

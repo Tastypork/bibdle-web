@@ -2,7 +2,7 @@ import { art, type ArtId } from "../assets/manifest";
 import type { BoxColor } from "../api/types";
 import type { GameId } from "../game/constants";
 import type { DrawOp } from "./card";
-import type { TileKind } from "./model";
+import { directionCue, type TileKind } from "./model";
 
 const TILE_ART: Record<TileKind, ArtId> = {
   match: "C3.match",
@@ -68,8 +68,8 @@ function sourceFor(op: DrawOp, frame: ArtId, avatarUrl?: string | null): string 
   if (op.art === "frame") return art[frame];
   if (op.art === "tile" && op.tile) return art[TILE_ART[op.tile]];
   if (op.art === "box") return art[BOX_ART[op.box ?? "gray"]];
-  if (op.art === "arrow-up") return art["C4.earlier"];
-  if (op.art === "arrow-down") return art["C4.later"];
+  if (op.art === "arrow-up") return art[directionCue("up").asset];
+  if (op.art === "arrow-down") return art[directionCue("down").asset];
   if (op.art === "flame") return art["D4.flame"];
   if (op.art === "footer") return art["A2b.footer"];
   if (op.art === "icon" && op.text && op.text in ICON_ART) return art[ICON_ART[op.text as GameId]];

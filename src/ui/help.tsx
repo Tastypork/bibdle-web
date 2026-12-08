@@ -3,6 +3,7 @@ import { art, type ArtId } from "../assets/manifest";
 import e8 from "../assets/spec/e8-help-headers.json";
 import type { GameId } from "../game/constants";
 import { formatRemaining, useNow } from "./media";
+import { directionCue } from "../share/model";
 import { TileView } from "./tiles";
 import { BoxFace } from "../share/BoxRow";
 import { sliceStyle, IconButton } from "./chrome";
@@ -167,7 +168,7 @@ function ClassicHelp() {
           <tr><th>Gender</th><td>Same</td><td>—</td><td>Different</td></tr>
         </tbody>
       </table>
-      <p><strong>Arrows:</strong> on a wrong era, <img className="inline-arrow" src={art["C4.earlier"]} alt="" /> means the answer lived earlier and <img className="inline-arrow" src={art["C4.later"]} alt="" /> means later. The eras in order: Creation and early world, Patriarchs, Exodus and wilderness, Conquest and judges, United kingdom, Divided kingdom, Exile and return, Life of Jesus, Early church.</p>
+      <p><strong>Arrows:</strong> on a wrong era, <img className="inline-arrow" src={art[directionCue("up").asset]} alt="Up arrow. The answer is earlier." /> means the answer lived earlier and <img className="inline-arrow" src={art[directionCue("down").asset]} alt="Down arrow. The answer is later." /> means later. The eras in order: Creation and early world, Patriarchs, Exodus and wilderness, Conquest and judges, United kingdom, Divided kingdom, Exile and return, Life of Jesus, Early church.</p>
       <p><strong>"Not stated"</strong> (gray) means the King James text doesn't settle that detail for the person you guessed.</p>
       <p><strong>Hint:</strong> after your 4th wrong guess, you see the first letter of the answer's name.</p>
       <p>All six tiles green means you've got it.</p>
@@ -216,7 +217,7 @@ function VerseHelp() {
           <tr><th>Gray</th><td>Wrong Testament</td></tr>
         </tbody>
       </table>
-      <p><strong>Arrows:</strong> <img className="inline-arrow" src={art["C4.earlier"]} alt="" /> means the answer comes earlier in the Bible's book order and <img className="inline-arrow" src={art["C4.later"]} alt="" /> means later.</p>
+      <p><strong>Arrows:</strong> <img className="inline-arrow" src={art[directionCue("up").asset]} alt="Up arrow. The answer is earlier." /> means the answer comes earlier in the Bible's book order and <img className="inline-arrow" src={art[directionCue("down").asset]} alt="Down arrow. The answer is later." /> means later.</p>
       <p><strong>Hints:</strong> after wrong guess 1, the Testament. After 2, the section. After 3, how many chapters the book has.</p>
       <p>The reveal shows the book, chapter and verse.</p>
     </div>
