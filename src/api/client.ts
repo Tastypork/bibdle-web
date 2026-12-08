@@ -98,7 +98,7 @@ export class BibdleApi {
     return this.requestBlob(url, { cache: "no-store" });
   }
 
-  async share(target: GameId | "day", image: Blob): Promise<{ message_id: string }> {
+  async share(target: GameId | "day", image: Blob): Promise<{ share?: string; message_id?: string }> {
     const form = new FormData();
     if (this.guildId) form.set("guild_id", this.guildId);
     if (this.channelId) form.set("channel_id", this.channelId);

@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AuthUser, BoxColor, GameState } from "../api/types";
 import { ApiError, type BibdleApi } from "../api/client";
 import { CHANNEL_NOTE, type ChannelShare } from "../game/channel";
+import { copyShareText, finishShare, selectShareText, SHARE_NOTE, uploadActivityAttachment, type MomentBridge } from "../game/client-share";
+import { currentMomentShare } from "../discord";
 import type { GameId } from "../game/constants";
 import { art } from "../assets/manifest";
 import { layoutCard, type CardModel } from "../share/card";
@@ -62,6 +64,8 @@ export function ResultCard({
 }) {
   const [url, setUrl] = useState<string | null>(null);
   const [blob, setBlob] = useState<Blob | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+  const shareTextRef = useRef<HTMLPreElement>(null);
   const signature = JSON.stringify({
     kind: model.kind,
     game: model.game,
@@ -96,12 +100,18 @@ export function ResultCard({
   }, [signature]);
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(shareText);
-      onNote("Share text copied.");
-    } catch {
-      onNote("Copy was blocked. Select the text instead.");
-    }
+    const copied = await copyShareText(shareText);
+    if (copied === "manual") selectShareText(shareTextRef.current);
+    setStatus(copied === "copied" ? SHARE_NOTE.clipboard : SHARE_NOTE.manual);
+  }
+
+  function momentBridge(image: Blob): MomentBridge | null {
+    const session = currentMomentShare();
+    if (!session) return null;
+    return {
+      upload: () => uploadActivityAttachment(session.accessToken, image),
+      open: session.open,
+    };
   }
 
   function save() {
@@ -115,14 +125,20 @@ export function ResultCard({
   async function share() {
     if (!blob || !api) return;
     try {
-      await api.share(model.kind === "day" ? "day" : model.game, blob);
-      onNote("Shared to the channel.");
+      const response = await api.share(model.kind === "day" ? "day" : model.game, blob);
+      const step = await finishShare({
+        response,
+        moment: momentBridge(blob),
+        copy: () => copyShareText(shareText),
+      });
+      if (step === "manual") selectShareText(shareTextRef.current);
+      setStatus(SHARE_NOTE[step]);
     } catch (error) {
       if (error instanceof ApiError && error.code === "no_guild") {
-        onNote(CHANNEL_NOTE);
+        setStatus(CHANNEL_NOTE);
         return;
       }
-      onNote(error instanceof Error ? error.message : "The channel share failed.");
+      setStatus(error instanceof Error ? error.message : "The channel share failed.");
     }
   }
 
@@ -142,8 +158,15 @@ export function ResultCard({
           </TextButton>
         )}
         {channel === "dm" && <p className="share-note">{CHANNEL_NOTE}</p>}
+        {status && (
+          <p className="share-note" role="status">
+            {status}
+          </p>
+        )}
       </figcaption>
-      <pre className="share-text">{shareText}</pre>
+      <pre ref={shareTextRef} className="share-text" tabIndex={0}>
+        {shareText}
+      </pre>
     </figure>
   );
 }

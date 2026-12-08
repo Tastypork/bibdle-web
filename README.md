@@ -45,8 +45,8 @@ The application id `1577068495051558932` is public and is in the client. Someone
 
 1. In the Developer Portal, turn on the Activity (embedded app) for this application.
 2. Add a URL mapping from the Activity to the Netlify origin (the preview or production URL). The mapping has to be the exact origin the Activity iframe loads. Discord only allows mapped origins.
-3. The Activity asks for OAuth scopes `identify` and `guilds.members.read`. The Embedded App SDK does the authorize step inside Discord. The client posts the code to `POST /api/auth/discord`. bibdle-server exchanges it with the client secret.
-4. Install the bot on the test server. Share to channel needs Send Messages and Attach Files. Those permissions belong to the bot, which is not in this repo.
+3. The Activity asks for OAuth scopes `identify` and `guilds.members.read`. The Embedded App SDK does the authorize step inside Discord. The client posts the code to `POST /api/auth/discord`. bibdle-server exchanges it with the client secret. Share does not add a scope.
+4. This Discord app is Activity-only. It has no bot user. `POST /api/share` posts the card when the server can. When the response is `{ "share": "client" }`, the Activity opens Discord's share-moment dialog (`openShareMomentDialog` in Embedded App SDK 2.5.0) after uploading the PNG with the player's existing token. That dialog is desktop and web only. If it cannot open, or this page is the website rather than the Activity, the share text is copied instead.
 5. Launch from a channel's Apps menu. `?game=classic` (or quote, emoji, verse, scripture-or-shakespeare) opens that game, which is how `/start` can deep-link.
 
 Local `?activity=1` does not talk to Discord.
@@ -57,7 +57,7 @@ Local `?activity=1` does not talk to Discord.
 - Guess lists are fetched from `GET /api/guess-list`, not shipped as puzzle files.
 - Feedback, hints, and the reveal come from the server. The client does not score points and does not show an answer early.
 - Practice keeps the last 500 seen puzzle ids per game in `localStorage` and sends them to `POST /api/practice/:game/next`.
-- Result cards and the day card are drawn in the browser as 1200×1200 PNGs. Share to channel uploads that PNG to `POST /api/share`.
+- Result cards and the day card are drawn in the browser as 1200×1200 PNGs. Share uploads that PNG to `POST /api/share`. A `{ "share": "client" }` response opens Discord's share-moment dialog; otherwise the share text is copied.
 - The five-box row, share text, and card layout live in `src/share/`.
 - A reveal portrait is loaded only from `reveal.portrait_url` (`/api/game/:game/portrait`, or the practice route), with the session token when the client has one. There is no `/portraits/{id}` fallback. A DM can still play; Share to channel is not offered there.
 
