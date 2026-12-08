@@ -39,7 +39,7 @@ export function RevealStack({ kind, className = "" }: { kind: "solve" | "miss" |
   );
 }
 
-function useRevealPortrait(url: string | undefined, loadPortrait: (url: string) => Promise<Blob>): string | null {
+export function useRevealPortrait(url: string | undefined, loadPortrait: (url: string) => Promise<Blob>): string | null {
   const [src, setSrc] = useState<string | null>(null);
   useEffect(() => {
     if (!url) {
@@ -50,16 +50,24 @@ function useRevealPortrait(url: string | undefined, loadPortrait: (url: string) 
     let cancel = false;
     loadPortrait(url)
       .then((blob) => {
-        if (cancel) return;
-        objectUrl = URL.createObjectURL(blob);
-        setSrc(objectUrl);
+        const next = URL.createObjectURL(blob);
+        if (cancel) {
+          URL.revokeObjectURL(next);
+          return;
+        }
+        objectUrl = next;
+        setSrc(next);
       })
       .catch(() => {
         if (!cancel) setSrc(null);
       });
     return () => {
       cancel = true;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+        objectUrl = "";
+      }
+      setSrc(null);
     };
   }, [url, loadPortrait]);
   return src;
