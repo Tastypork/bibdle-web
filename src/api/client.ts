@@ -74,7 +74,10 @@ export class BibdleApi {
     return { characters, books };
   }
 
-  practiceNext(game: GameId, seenIds: string[]): Promise<{ practice_id: string; prompt: Prompt; max_guesses: number }> {
+  practiceNext(
+    game: GameId,
+    seenIds: string[],
+  ): Promise<{ practice_id: string; prompt: Prompt; max_guesses: number; trivia?: string | null; name_letters?: string | null }> {
     return this.request(`/api/practice/${game}/next`, {
       method: "POST",
       auth: false,

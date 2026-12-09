@@ -171,7 +171,7 @@ function promptFor(puzzle: Puzzle, entries: GuessEntry[], finished: boolean): Pr
     const passage = puzzle.rounds[entries.length < puzzle.rounds.length ? entries.length : round];
     return { type: "passage", text: passage.text, round: Math.min(entries.length + 1, puzzle.rounds.length), total: puzzle.rounds.length };
   }
-  return { type: "none" };
+  return { type: "classic", text: "Name the character" };
 }
 
 function portraitUrl(puzzle: Puzzle): string | undefined {

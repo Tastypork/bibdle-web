@@ -227,7 +227,13 @@ export const handlers = [
       const puzzle = (unseen.length > 0 ? unseen : pool)[0];
       if (!puzzle) throw new MockError(404, "not_found", "No puzzle today.");
       const view = project(puzzle, []);
-      return HttpResponse.json({ practice_id: puzzle.id, prompt: view.prompt, max_guesses: view.max_guesses });
+      return HttpResponse.json({
+        practice_id: puzzle.id,
+        prompt: view.prompt,
+        max_guesses: view.max_guesses,
+        ...(view.name_letters ? { name_letters: view.name_letters } : {}),
+        ...(view.trivia ? { trivia: view.trivia } : {}),
+      });
     } catch (error) {
       return fail(error);
     }

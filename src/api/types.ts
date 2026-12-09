@@ -55,6 +55,7 @@ export interface HintUnlock {
 
 export type Prompt =
   | { type: "none"; trivia?: string }
+  | { type: "classic"; text: string; trivia?: string }
   | { type: "text"; text: string }
   | {
       type: "emoji";
@@ -109,8 +110,9 @@ export interface GameState {
    */
   name_letters?: string | null;
   /**
-   * One Classic trivia line for this puzzle. Absent when the server has not sent one.
-   * Also read from `prompt.trivia` or, on a Classic game, from `prompt.text`.
+   * One Classic trivia line for this puzzle, when the practice start response sends it
+   * as its own field. Absent when the server has not sent one. The prompt's own
+   * `trivia` field is the usual place on `{ type: "classic" }`.
    */
   trivia?: string | null;
   entries: GuessEntry[];

@@ -117,7 +117,13 @@ img { max-width: 100%; }
 }
 
 .hub-page { height: 100%; display: flex; flex-direction: column; overflow: hidden; }
-.practice-banner { width: 100%; height: 12%; max-height: 96px; object-fit: cover; object-position: center 22%; flex: 0 0 auto; }
+.practice-banner {
+  width: 100%;
+  height: 20vh;
+  flex: 0 0 auto;
+  object-fit: cover;
+  object-position: center 22%;
+}
 .scene-slot { flex: 1; display: grid; place-items: center; min-height: 0; padding: 8px; container-type: size; }
 .scene {
   position: relative;

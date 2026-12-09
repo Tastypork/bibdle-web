@@ -53,7 +53,21 @@ test("review front end fits, pages, and shows the new classic and pool rules", a
   await expect(page.getByText("S or S")).toHaveCount(0);
   await expect(page.getByText("S/S")).toHaveCount(0);
   await shot(page, "hub-scripture-or-shakespeare");
+  const desktopBanner = await page.locator(".practice-banner").boundingBox();
+  expect(desktopBanner).not.toBeNull();
+  expect(desktopBanner!.height).toBeGreaterThan(160);
+  expect(desktopBanner!.height).toBeLessThan(200);
+  await shot(page, "practice-hub-desktop");
   await expectPageDoesNotScroll(page);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const phoneBanner = await page.locator(".practice-banner").boundingBox();
+  expect(phoneBanner).not.toBeNull();
+  expect(phoneBanner!.height).toBeGreaterThan(150);
+  expect(phoneBanner!.height).toBeLessThan(190);
+  await shot(page, "practice-hub-phone");
+  await expectPageDoesNotScroll(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
 
   await page.goto("/play/quote");
   await expect(page.getByTestId("game-quote")).toBeVisible();

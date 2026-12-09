@@ -4,6 +4,7 @@ import { ApiError, type BibdleApi, normalizeGame } from "../api/client";
 import { art, type ArtId } from "../assets/manifest";
 import e2 from "../assets/spec/e2-slices.json";
 import type { BookEntry, CharacterEntry } from "../api/types";
+import { classicTriviaLine, practiceOpening } from "../game/classic-prompt";
 import { GAME_NAME, type GameId } from "../game/constants";
 import { afterGameNudge, nextGameLabel, reviewNudge, type DayGames } from "../game/nudge";
 import { GAME_IDS } from "../game/constants";
@@ -79,16 +80,7 @@ export function GameScreen({
         if (practice) {
           const next = await api.practiceNext(game, readSeen(game));
           if (cancel) return;
-          setState({
-            game,
-            puzzle_number: null,
-            practice_id: next.practice_id,
-            status: "not_started",
-            prompt: next.prompt,
-            hints_unlocked: [],
-            entries: [],
-            max_guesses: next.max_guesses,
-          });
+          setState(practiceOpening(next, game));
           setPhase("play");
         } else {
           const loaded = await api.game(game);
@@ -338,13 +330,6 @@ function letterPattern(state: GameState): string | undefined {
   return fromHint || undefined;
 }
 
-function classicTrivia(state: GameState): string | undefined {
-  const field = state.trivia?.trim();
-  if (field) return field;
-  if (state.prompt.type === "none" && state.prompt.trivia?.trim()) return state.prompt.trivia.trim();
-  if (state.prompt.type === "text" && state.prompt.text.trim()) return state.prompt.text.trim();
-  return undefined;
-}
 
 export function emojiSlots(prompt: Extract<Prompt, { type: "emoji" }>): string[] {
   if (prompt.emoji.some((glyph) => glyph === "?")) return prompt.emoji;
@@ -354,8 +339,8 @@ export function emojiSlots(prompt: Extract<Prompt, { type: "emoji" }>): string[]
 }
 
 function Prompt({ state }: { state: GameState }) {
-  if (state.game === "classic") {
-    const line = classicTrivia(state);
+  if (state.game === "classic" || state.prompt.type === "classic") {
+    const line = classicTriviaLine(state);
     return (
       <div className="classic-prompt" data-testid="classic-prompt">
         <p className="classic-ask">Name the character</p>
