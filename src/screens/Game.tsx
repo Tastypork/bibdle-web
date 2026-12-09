@@ -41,7 +41,6 @@ export function GameScreen({
   onHelp,
   onDayCard,
   reloadDay,
-  onNote,
 }: {
   game: GameId;
   practice: boolean;
@@ -56,7 +55,6 @@ export function GameScreen({
   onHelp: () => void;
   onDayCard: () => void;
   reloadDay: () => void;
-  onNote: (message: string) => void;
 }) {
   const portrait = usePortrait();
   const [deal, setDeal] = useState(0);
@@ -239,7 +237,6 @@ export function GameScreen({
             shareText={shareFor(state, practice)}
             channel={channelShare(practice, guildId)}
             api={api}
-            onNote={onNote}
           />
           {!practice && (
             <BoxRow

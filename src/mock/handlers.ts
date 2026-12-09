@@ -27,6 +27,15 @@ interface Player {
 
 const players = new Map<string, Player>();
 
+/**
+ * A real Discord avatar is on another origin. Keeping the mock there too means the card export
+ * is tested the way it runs in the Activity. Tests can point `?mock_avatar=` at their own server.
+ */
+function mockAvatar(): string {
+  const fromUrl = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("mock_avatar");
+  return fromUrl || "https://cdn.discordapp.com/embed/avatars/0.png";
+}
+
 function playerFor(token: string): Player {
   let player = players.get(token);
   if (!player) {
@@ -35,7 +44,7 @@ function playerFor(token: string): Player {
       user: {
         id: "user-demo",
         global_name: "Demo Shepherd",
-        avatar_url: "/favicon-32.png",
+        avatar_url: mockAvatar(),
       },
       helpSeenAt: null,
       games: {},

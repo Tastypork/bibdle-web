@@ -170,7 +170,6 @@ export function App() {
           onHelp={() => openHelp(game)}
           onDayCard={() => setDayOpen(true)}
           reloadDay={() => setDayTick((value) => value + 1)}
-          onNote={setToast}
         />
       ) : (
         <Hub
@@ -206,7 +205,6 @@ export function App() {
               shareText={dayShare(day.puzzle_number, dayBoxes(day.games))}
               channel={channelShare(false, boot.api.guildId)}
               api={boot.api}
-              onNote={setToast}
             />
             </FitScale>
             <TextButton onClick={() => setDayOpen(false)}>Close</TextButton>

@@ -54,17 +54,17 @@ export function ResultCard({
   shareText,
   channel,
   api,
-  onNote,
 }: {
   model: CardModel;
   shareText: string;
   channel: ChannelShare;
   api?: BibdleApi;
-  onNote: (message: string) => void;
 }) {
   const [url, setUrl] = useState<string | null>(null);
   const [blob, setBlob] = useState<Blob | null>(null);
   const [status, setStatus] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const shareTextRef = useRef<HTMLPreElement>(null);
   const signature = JSON.stringify({
     kind: model.kind,
@@ -82,6 +82,7 @@ export function ResultCard({
   useEffect(() => {
     let cancel = false;
     let objectUrl = "";
+    setFailed(false);
     const ops = layoutCard(model).ops;
     renderCardBlob(ops, frameArt(model.kind, model.game), model.avatarUrl)
       .then((next) => {
@@ -90,14 +91,19 @@ export function ResultCard({
         setBlob(next);
         setUrl(objectUrl);
       })
-      .catch(() => onNote("The card could not be drawn."));
+      .catch(() => {
+        if (cancel) return;
+        setBlob(null);
+        setUrl(null);
+        setFailed(true);
+      });
     return () => {
       cancel = true;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-    // The signature covers the fields the card draws.
+    // The signature covers the fields the card draws. A retry bumps the attempt.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [signature]);
+  }, [signature, attempt]);
 
   async function copy() {
     const copied = await copyShareText(shareText);
@@ -146,7 +152,18 @@ export function ResultCard({
 
   return (
     <figure className="result-card" data-testid="result-card">
-      {url ? <img src={url} alt={cardDescription(model)} /> : <p>Drawing your card…</p>}
+      {url ? (
+        <img src={url} alt={cardDescription(model)} />
+      ) : failed ? (
+        <div className="card-failed" role="status">
+          <p>Your card image is not ready. Your result is saved, and you can still copy the text.</p>
+          <TextButton kind="secondary" onClick={() => setAttempt((value) => value + 1)}>
+            Try again
+          </TextButton>
+        </div>
+      ) : (
+        <p>Drawing your card…</p>
+      )}
       <figcaption className="card-actions">
         <TextButton onClick={save} disabled={!blob}>
           <img src={art["E4.save"]} alt="" /> Save image

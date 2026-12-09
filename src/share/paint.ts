@@ -51,17 +51,78 @@ export function frameArt(kind: "game" | "day" | "practice", game: GameId): ArtId
 
 const imageCache = new Map<string, Promise<CanvasImageSource>>();
 
+/**
+ * Every image is requested with CORS. A cross-origin image drawn without it
+ * (a Discord avatar) taints the canvas, and the card can then never be exported.
+ * A failed load is dropped from the cache so a retry asks again.
+ */
 export function loadImage(src: string): Promise<CanvasImageSource> {
   const cached = imageCache.get(src);
   if (cached) return cached;
   const pending = new Promise<CanvasImageSource>((resolve, reject) => {
     const image = new Image();
+    image.crossOrigin = "anonymous";
     image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error(`Image failed: ${src}`));
+    image.onerror = () => reject(new Error("An image for the card did not load."));
     image.src = src;
   });
   imageCache.set(src, pending);
+  pending.catch(() => {
+    if (imageCache.get(src) === pending) imageCache.delete(src);
+  });
   return pending;
+}
+
+const FONT_WAIT_MS = 2500;
+
+/** Wait for the card's fonts so no text is painted in a fallback face. Gives up quietly after a short wait. */
+async function fontsReady(ops: readonly DrawOp[]): Promise<void> {
+  const fonts = typeof document !== "undefined" ? document.fonts : undefined;
+  if (!fonts?.load) return;
+  const wanted = [...new Set(ops.filter((op) => op.kind === "text" && op.font).map((op) => op.font as string))];
+  if (wanted.length === 0) return;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, FONT_WAIT_MS);
+  });
+  const loaded = Promise.all(wanted.map((font) => fonts.load(font))).then(
+    () => undefined,
+    () => undefined,
+  );
+  await Promise.race([loaded, timeout]);
+  if (timer) clearTimeout(timer);
+}
+
+const DISC_COLORS = ["#7a5c3a", "#4f6b4a", "#5b5a86", "#8a4f4f", "#3f6b78", "#7a6a2f"] as const;
+
+/** The first letter or digit of a name, upper case. "?" when there is none. */
+export function avatarInitial(name: string | null | undefined): string {
+  const match = /[\p{L}\p{N}]/u.exec(name ?? "");
+  return match ? match[0].toUpperCase() : "?";
+}
+
+export function avatarDiscColor(name: string | null | undefined): string {
+  let hash = 0;
+  for (const char of name ?? "") hash = (Math.imul(hash, 33) + char.charCodeAt(0)) >>> 0;
+  return DISC_COLORS[hash % DISC_COLORS.length];
+}
+
+/** Stands in for an avatar that is missing or did not load. */
+function paintInitialDisc(ctx: CanvasRenderingContext2D, op: DrawOp) {
+  const radius = Math.min(op.w, op.h) / 2;
+  const cx = op.x + op.w / 2;
+  const cy = op.y + op.h / 2;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+  ctx.fillStyle = avatarDiscColor(op.text);
+  ctx.fill();
+  ctx.fillStyle = "#fbf3df";
+  ctx.font = `700 ${Math.round(radius * 1.05)}px Fraunces, Palatino, serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(avatarInitial(op.text), cx, cy + radius * 0.06);
+  ctx.restore();
 }
 
 function sourceFor(op: DrawOp, frame: ArtId, avatarUrl?: string | null): string | null {
@@ -82,15 +143,33 @@ export async function paintCard(
   ops: readonly DrawOp[],
   frame: ArtId,
   avatarUrl?: string | null,
+  scale = 1,
 ): Promise<void> {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas is not available");
-  canvas.width = 1200;
-  canvas.height = 1200;
+  await fontsReady(ops);
+  canvas.width = Math.round(1200 * scale);
+  canvas.height = Math.round(1200 * scale);
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
   ctx.clearRect(0, 0, 1200, 1200);
   for (const op of ops) {
     if (op.kind === "image") {
       const src = sourceFor(op, frame, avatarUrl);
+      if (op.art === "avatar") {
+        // The avatar is the one image that comes from outside the app. It must never fail the card.
+        const picture = src ? await loadImage(src).catch(() => null) : null;
+        if (!picture) {
+          paintInitialDisc(ctx, op);
+          continue;
+        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(op.x + op.w / 2, op.y + op.h / 2, Math.min(op.w, op.h) / 2, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(picture, op.x, op.y, op.w, op.h);
+        ctx.restore();
+        continue;
+      }
       if (!src) continue;
       const image = await loadImage(src);
       ctx.save();
@@ -142,14 +221,48 @@ function paintText(ctx: CanvasRenderingContext2D, op: DrawOp) {
   ctx.restore();
 }
 
+/** The server accepts a share image up to 4 MB. Stay under it with room to spare. */
+export const CARD_BYTE_LIMIT = 3_500_000;
+const CARD_SCALES = [1, 0.75, 0.5] as const;
+
+function encode(canvas: HTMLCanvasElement): Promise<Blob> {
+  return new Promise<Blob>((resolve, reject) => {
+    try {
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Could not encode the card"))), "image/png");
+    } catch (error) {
+      // A tainted canvas throws here instead of calling back.
+      reject(error instanceof Error ? error : new Error("Could not encode the card"));
+    }
+  });
+}
+
+async function renderAt(
+  ops: readonly DrawOp[],
+  frame: ArtId,
+  avatarUrl: string | null | undefined,
+  scale: number,
+): Promise<Blob> {
+  const canvas = document.createElement("canvas");
+  await paintCard(canvas, ops, frame, avatarUrl, scale);
+  try {
+    return await encode(canvas);
+  } catch (error) {
+    if (!avatarUrl) throw error;
+    // The avatar is the only image that can taint the canvas. Paint again with the initial disc.
+    await paintCard(canvas, ops, frame, null, scale);
+    return encode(canvas);
+  }
+}
+
 export async function renderCardBlob(
   ops: readonly DrawOp[],
   frame: ArtId,
   avatarUrl?: string | null,
 ): Promise<Blob> {
-  const canvas = document.createElement("canvas");
-  await paintCard(canvas, ops, frame, avatarUrl);
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-  if (!blob) throw new Error("Could not encode the card");
+  let blob = await renderAt(ops, frame, avatarUrl, CARD_SCALES[0]);
+  for (const scale of CARD_SCALES.slice(1)) {
+    if (blob.size <= CARD_BYTE_LIMIT) break;
+    blob = await renderAt(ops, frame, avatarUrl, scale);
+  }
   return blob;
 }

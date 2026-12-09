@@ -184,8 +184,9 @@ export function layoutCard(model: CardModel): { width: 1200; height: 1200; ops: 
 
   if (model.kind !== "practice") {
     const avatar = zone(file, "avatar");
-    if (model.avatarUrl && avatar[2] > 0) {
-      ops.push(imageOp("avatar", avatar, { circle: true }));
+    if ((model.avatarUrl || model.playerName) && avatar[2] > 0) {
+      // The name rides along so the painter can draw an initial when the picture is missing or does not load.
+      ops.push(imageOp("avatar", avatar, { circle: true, text: model.playerName ?? "" }));
     }
     const player = zone(file, "player_block");
     const nameX = player[0] + (avatar[2] > 0 ? avatar[2] + 36 : 16);
