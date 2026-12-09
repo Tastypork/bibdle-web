@@ -63,4 +63,13 @@ Local `?activity=1` does not talk to Discord.
 
 ## Tests
 
-Unit tests cover alias matching, nudges, share text, the seen list, play/reveal/review, card layout, and the mock's tile rules. `npm run test:e2e` plays a practice Classic game and opens the activity hub against the mock.
+Unit tests cover alias matching, nudges, share text, the seen list, play/reveal/review, card layout (including the streak badge on the avatar), the guess list, leaderboard rows, and the mock's tile rules.
+
+`npm run test:e2e` runs against the mock:
+
+- `smoke.spec.ts` plays a practice Classic game, a full activity day through to the day card, and visits the Leaderboard and Guide tabs.
+- `viewports.spec.ts` plays every game at 360×640, 390×844, 412×915, 844×390, 768×1024 and 1440×900. It checks that the page never scrolls, the guess box stays on screen, Classic tiles are equal squares of at least 28px, no text is under 11px, nothing is shrunk with a transform, and no scrollbar is drawn. It also covers the keyboard-up layout, the picture-in-picture card, and reduced motion.
+- `review.spec.ts` checks the game rules shown on screen and the leaderboard's empty and failed states.
+- `screenshots.spec.ts` (`npm run screenshots`) saves phone and desktop pictures to `test-results/screens`. Set `BIBDLE_SHOTS` to save them somewhere else.
+
+Mock switches, all on the page address: `?activity=1` (activity mode), `?mock_streak=12`, `?mock_avatar=<url>`, `?mock_board=empty` or `?mock_board=error`.

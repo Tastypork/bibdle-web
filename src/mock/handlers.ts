@@ -1,19 +1,23 @@
 import { http, HttpResponse } from "msw";
-import type { AuthResponse, DayResponse, GameState } from "../api/types";
+import type { AuthResponse, BoardRow, BoxColor, DayResponse, GameState } from "../api/types";
 import { GAME_IDS, isGameId, type GameId } from "../game/constants";
 import { BOOKS } from "./books";
 import { publicCharacters } from "./characters";
 import { appendGuess, loadPuzzle, MockError, project, readGuessInput, serverEntry, type GuessInput } from "./engine";
 
-/** 1×1 PNG generated in memory. Not a portrait file in the repo. */
-const PORTRAIT_PNG = Uint8Array.from(
-  atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="),
-  (char) => char.charCodeAt(0),
-);
+/** A drawn stand-in made in memory. Not a portrait file in the repo. */
+const PORTRAIT_SVG =
+  '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">' +
+  '<rect width="200" height="200" fill="#bcd6e6"/>' +
+  '<path d="M0 150q50-26 100-10t100-8v68H0z" fill="#9cc177"/>' +
+  '<path d="M52 200c0-44 20-66 48-66s48 22 48 66z" fill="#5d7fb0" stroke="#231a12" stroke-width="4"/>' +
+  '<circle cx="100" cy="92" r="36" fill="#e9c9a4" stroke="#231a12" stroke-width="4"/>' +
+  '<path d="M64 88c0-26 16-40 36-40s36 14 36 40c-12-14-24-20-36-20s-24 6-36 20z" fill="#6e461e" stroke="#231a12" stroke-width="4" stroke-linejoin="round"/>' +
+  "</svg>";
 
 function portraitResponse() {
-  return new HttpResponse(PORTRAIT_PNG, {
-    headers: { "Content-Type": "image/png", "Cache-Control": "private, no-store" },
+  return new HttpResponse(PORTRAIT_SVG, {
+    headers: { "Content-Type": "image/svg+xml", "Cache-Control": "private, no-store" },
   });
 }
 import { dailyPuzzleId, practicePool } from "./puzzles";
@@ -113,6 +117,73 @@ function dailyView(player: Player, game: GameId): GameState {
   return view;
 }
 
+/** The demo player arrives with a streak. Finishing a game today adds today to it. */
+const MOCK_STREAK = 4;
+
+function mockStreak(player: Player): number {
+  const fromUrl = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("mock_streak");
+  const base = fromUrl !== null && Number.isFinite(Number(fromUrl)) ? Math.max(0, Math.floor(Number(fromUrl))) : MOCK_STREAK;
+  const finishedToday = GAME_IDS.some((game) => dailyView(player, game).status === "finished");
+  return base + (finishedToday ? 1 : 0);
+}
+
+/** Made-up players for the boards. None of them is a real account. */
+const DEMO_ROWS: { id: string; name: string; avatar: string | null; boxes: BoxColor[]; streak: number; days: number; progress?: GameId[] }[] = [
+  { id: "demo-01", name: "Mara Quill", avatar: "https://cdn.discordapp.com/embed/avatars/1.png", boxes: ["green", "yellow", "green", "yellow", "green"], streak: 31, days: 7 },
+  { id: "demo-02", name: "Tobias Reed", avatar: null, boxes: ["yellow", "green", "orange", "green", "yellow"], streak: 12, days: 7 },
+  { id: "demo-03", name: "Juniper Vale", avatar: "https://cdn.discordapp.com/embed/avatars/2.png", boxes: ["yellow", "yellow", "orange", "yellow", "green"], streak: 9, days: 6 },
+  { id: "demo-04", name: "Ansel Brook", avatar: null, boxes: ["orange", "yellow", "red", "green", "yellow"], streak: 3, days: 6 },
+  { id: "demo-05", name: "Wren Hollis", avatar: "https://cdn.discordapp.com/embed/avatars/3.png", boxes: ["green", "red", "orange", "gray", "gray"], streak: 22, days: 5, progress: ["verse"] },
+  { id: "demo-06", name: "Odette Finch", avatar: null, boxes: ["orange", "orange", "gray", "gray", "gray"], streak: 2, days: 4 },
+  { id: "demo-07", name: "Silas Marsh", avatar: null, boxes: ["red", "yellow", "gray", "gray", "gray"], streak: 0, days: 4, progress: ["emoji"] },
+  { id: "demo-08", name: "Calla Thorn", avatar: "https://cdn.discordapp.com/embed/avatars/4.png", boxes: ["yellow", "gray", "gray", "gray", "gray"], streak: 6, days: 3 },
+  { id: "demo-09", name: "Ezra Pine", avatar: null, boxes: ["red", "gray", "gray", "gray", "gray"], streak: 1, days: 2 },
+  { id: "demo-10", name: "Bartholomew Nightingale-Ashworth", avatar: null, boxes: ["gray", "gray", "gray", "gray", "gray"], streak: 0, days: 1, progress: ["classic"] },
+];
+
+const BOX_WORTH: Record<BoxColor, number> = { green: 4, yellow: 3, orange: 2, red: 1, gray: 0 };
+
+function boardRows(player: Player, period: string): BoardRow[] {
+  const mine: BoxColor[] = [];
+  const progress: GameId[] = [];
+  for (const game of GAME_IDS) {
+    const view = dailyView(player, game);
+    mine.push(view.status === "finished" ? view.box ?? "gray" : "gray");
+    if (view.status === "in_progress") progress.push(game);
+  }
+  const daysInPeriod = period === "week" ? 7 : period === "month" ? 30 : undefined;
+  const everyone = [
+    ...DEMO_ROWS.map((row) => ({ ...row, progress: row.progress ?? [] })),
+    { id: player.user.id, name: player.user.global_name ?? "You", avatar: player.user.avatar_url, boxes: mine, streak: mockStreak(player), days: 5, progress },
+  ];
+  const listed = period === "today" ? everyone.filter((row) => row.boxes.some((box) => box !== "gray") || row.progress.length > 0) : everyone;
+  const worth = (row: (typeof everyone)[number]) => row.boxes.reduce((sum, box) => sum + BOX_WORTH[box], 0) + (period === "today" ? 0 : row.days * 3);
+  return listed
+    .sort((a, b) => worth(b) - worth(a) || a.name.localeCompare(b.name))
+    .map((row, index) => ({
+      rank: index + 1,
+      player: { discord_user_id: row.id, display_name: row.name, avatar: row.avatar },
+      boxes: row.boxes,
+      in_progress: row.progress,
+      streak: row.streak,
+      ...(period === "today" ? {} : { days_played: daysInPeriod ? Math.min(row.days, daysInPeriod) : row.days * 9 }),
+      ...(daysInPeriod ? { days_in_period: daysInPeriod } : {}),
+    }));
+}
+
+/** `?mock_board=empty|error` on the page address shows the board's empty and failed states. */
+function mockBoard(url: URL): string | null {
+  const fromPage = typeof location === "undefined" ? null : new URLSearchParams(location.search).get("mock_board");
+  return url.searchParams.get("mock_board") ?? fromPage;
+}
+
+function boardGuild(url: URL): void {
+  if (mockBoard(url) === "error") throw new MockError(500, "server_error", "The board could not be loaded.");
+  const guild = url.searchParams.get("guild_id") ?? "";
+  if (!guild) throw new MockError(400, "no_guild", "Leaderboards belong to a server.");
+  if (guild === "forbidden") throw new MockError(403, "not_member", "Join this server to see its board.");
+}
+
 export const handlers = [
   http.post("/api/auth/discord", async ({ request }) => {
     try {
@@ -143,6 +214,7 @@ export const handlers = [
         const view = dailyView(player, game);
         games[game] = {
           status: view.status,
+          available: true,
           ...(view.entries.length ? { guesses_used: view.entries.length } : {}),
           ...(view.box ? { box: view.box } : {}),
         };
@@ -153,8 +225,34 @@ export const handlers = [
         next_reset_at: nextReset(),
         games,
         help_seen_at: player.helpSeenAt,
+        streak: { daily: { current: mockStreak(player), best: Math.max(MOCK_STREAK, mockStreak(player)) } },
       };
       return HttpResponse.json(body);
+    } catch (error) {
+      return fail(error);
+    }
+  }),
+
+  http.get("/api/scoreboard", ({ request }) => {
+    try {
+      const url = new URL(request.url);
+      const player = requirePlayer(request);
+      boardGuild(url);
+      if (mockBoard(url) === "empty") return HttpResponse.json({ day: "today", date_pt: laParts().date, puzzle_number: 7, rows: [] });
+      return HttpResponse.json({ day: "today", date_pt: laParts().date, puzzle_number: 7, rows: boardRows(player, "today") });
+    } catch (error) {
+      return fail(error);
+    }
+  }),
+
+  http.get("/api/leaderboard", ({ request }) => {
+    try {
+      const url = new URL(request.url);
+      const player = requirePlayer(request);
+      boardGuild(url);
+      const period = url.searchParams.get("period") ?? "week";
+      if (!["today", "week", "month", "all"].includes(period)) throw new MockError(400, "invalid_guess", "Unknown period.");
+      return HttpResponse.json({ period, date_pt: laParts().date, rows: mockBoard(url) === "empty" ? [] : boardRows(player, period) });
     } catch (error) {
       return fail(error);
     }

@@ -23,6 +23,7 @@ export type ArtRef =
   | "arrow-down"
   | "icon"
   | "flame"
+  | "streak"
   | "avatar"
   | "footer";
 
@@ -96,7 +97,7 @@ function textOp(text: string, rect: Rect, size: number, align: "left" | "center"
     y: y + h / 2,
     w,
     h,
-    font: `${weight} ${size}px Fraunces, Palatino, serif`,
+    font: `${weight} ${size}px Fredoka, ui-rounded, sans-serif`,
     color: INK,
     align,
   };
@@ -191,11 +192,23 @@ export function layoutCard(model: CardModel): { width: 1200; height: 1200; ops: 
     const player = zone(file, "player_block");
     const nameX = player[0] + (avatar[2] > 0 ? avatar[2] + 36 : 16);
     if (model.playerName) {
-      ops.push(textOp(model.playerName, [nameX, player[1], player[2] - (nameX - player[0]) - 180, player[3]], 32, "left"));
+      ops.push(textOp(model.playerName, [nameX, player[1], player[2] - (nameX - player[0]) - 24, player[3]], 32, "left"));
     }
-    if (typeof model.streak === "number") {
-      ops.push(imageOp("flame", [player[0] + player[2] - 150, player[1] + 28, 56, 56]));
-      ops.push(textOp(String(model.streak), [player[0] + player[2] - 88, player[1], 70, player[3]], 28, "left"));
+    if (typeof model.streak === "number" && model.streak >= 1 && avatar[2] > 0) {
+      // A flame and a day count over the lower right of the avatar, as on the channel image.
+      const label = model.streak > 999 ? "999+" : String(model.streak);
+      const h = 44;
+      const w = 48 + label.length * 17;
+      ops.push({
+        kind: "image",
+        art: "streak",
+        text: label,
+        x: avatar[0] + avatar[2] - 40,
+        y: avatar[1] + avatar[3] - h + 8,
+        w,
+        h,
+        font: "700 26px Fredoka, ui-rounded, sans-serif",
+      });
     }
   }
 

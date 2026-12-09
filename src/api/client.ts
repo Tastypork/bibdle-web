@@ -1,5 +1,7 @@
 import type {
   AuthResponse,
+  BoardPeriod,
+  BoardResponse,
   BookEntry,
   CharacterEntry,
   DayResponse,
@@ -94,6 +96,17 @@ export class BibdleApi {
       auth: false,
       body: JSON.stringify(body),
     });
+  }
+
+  /**
+   * A server's board. Today comes from the scoreboard, and the longer periods from the leaderboard.
+   * Both need a server, so a direct message gets a `no_guild` error.
+   */
+  board(period: BoardPeriod): Promise<BoardResponse> {
+    if (!this.guildId) return Promise.reject(new ApiError(400, "no_guild", "Leaderboards belong to a server."));
+    const guild = encodeURIComponent(this.guildId);
+    const path = period === "today" ? `/api/scoreboard?guild_id=${guild}&day=today` : `/api/leaderboard?guild_id=${guild}&period=${period}`;
+    return this.request<BoardResponse>(path).then((body) => ({ ...body, rows: Array.isArray(body.rows) ? body.rows : [] }));
   }
 
   /** Fetches a private portrait. Sends the session token when this client has one. */

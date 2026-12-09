@@ -1,0 +1,1099 @@
+.game {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  --gutter: 12px;
+}
+
+/* The stage: the game's own backdrop across the top, fading into the paper under it. */
+.stage {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: calc(var(--safe-top) + clamp(92px, 15dvh, 148px));
+  padding: calc(var(--safe-top) + 8px) var(--gutter) 8px;
+  background: linear-gradient(var(--game-field), transparent);
+}
+.stage-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 34%, transparent 96%);
+  mask-image: linear-gradient(#000 34%, transparent 96%);
+}
+.stage-art img {
+  width: 100%;
+  height: 100%;
+  min-height: 150px;
+  object-fit: cover;
+  object-position: center top;
+}
+.stage-bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 8px;
+}
+/* The plate is the Today card in small: the stall on its color field, then the name. */
+.plate {
+  justify-self: center;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 56px;
+  border: var(--line) solid var(--edge);
+  border-radius: 16px;
+  background: var(--paper-raised);
+  overflow: hidden;
+}
+.plate-field {
+  position: relative;
+  flex: 0 0 auto;
+  width: 64px;
+  background:
+    radial-gradient(130% 70% at 50% 118%, var(--game) 0 60%, transparent 61%),
+    var(--game-field);
+  border-right: var(--line) solid var(--edge);
+}
+.plate-stall {
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  height: 84%;
+  width: auto;
+  max-width: 92%;
+  object-fit: contain;
+  transform: translateX(-50%);
+}
+.plate-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 5px 14px 5px 10px;
+}
+.plate h1 {
+  font-size: 1.125rem;
+  line-height: 1.05;
+}
+.game[data-game="scripture-or-shakespeare"] .plate h1 {
+  font-size: 0.9375rem;
+}
+.plate-sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+/* The board */
+.table {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 620px);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+.play {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: relative;
+}
+
+/* The question */
+.prompt {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border: var(--line) solid var(--edge);
+  border-radius: var(--r-card);
+  background: var(--paper-raised);
+}
+.prompt-ask {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 1.0625rem;
+}
+.prompt-round {
+  font-family: var(--font-ui);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.prompt-trivia {
+  font-size: 0.9375rem;
+  color: var(--ink-2);
+}
+.prompt-note {
+  font-size: 0.8125rem;
+  color: var(--ink-2);
+}
+.passage-scroll {
+  flex: 0 1 auto;
+  max-height: 30dvh;
+}
+.passage {
+  font-family: var(--font-read);
+  font-size: 1.0938rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.play[data-game="scripture-or-shakespeare"] .prompt {
+  flex: 1 1 auto;
+}
+.play[data-game="scripture-or-shakespeare"] .passage-scroll {
+  flex: 1 1 auto;
+  max-height: none;
+}
+.play[data-game="scripture-or-shakespeare"] .passage-scroll {
+  display: flex;
+  flex-direction: column;
+}
+.play[data-game="scripture-or-shakespeare"] .passage {
+  margin: auto 0;
+  padding: 4px 0;
+  font-size: 1.25rem;
+}
+.play[data-game="scripture-or-shakespeare"] .guesses {
+  flex: 0 1 auto;
+}
+.play[data-game="scripture-or-shakespeare"] .guesses-empty {
+  display: none;
+}
+
+.letter-mask {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+.letter {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 30px;
+  border-radius: 7px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1;
+}
+.letter-blank {
+  background: var(--paper-sunk);
+  box-shadow: inset 0 -3px 0 var(--hair);
+  color: transparent;
+}
+.letter-shown {
+  background: var(--gold);
+  color: var(--on-gold);
+  box-shadow: inset 0 0 0 var(--line) var(--edge);
+}
+.letter-gap {
+  width: 10px;
+}
+
+.emoji-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.emoji-slot {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  border: var(--line) solid var(--edge);
+  background: var(--game-field);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.emoji-slot.is-hidden {
+  background: var(--paper-sunk);
+  border-style: dashed;
+  border-color: var(--ink-3);
+  color: var(--ink-3);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.375rem;
+}
+
+.hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hint {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--game-field);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+}
+.hint-label {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.hint-value {
+  font-weight: 700;
+}
+.hint-wide {
+  flex: 1 1 100%;
+  border-radius: 12px;
+}
+
+/* Guesses */
+.guesses {
+  flex: 1 1 0;
+  min-height: 0;
+}
+.guesses-empty {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.empty-board {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 4px 12px;
+  text-align: center;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+.empty-board img {
+  height: clamp(64px, 16dvh, 150px);
+  width: auto;
+}
+.empty-board p {
+  max-width: 32ch;
+  text-wrap: balance;
+}
+.guess-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 6px;
+}
+.guess {
+  border: var(--line) solid var(--edge);
+  border-radius: 14px;
+  background: var(--paper-raised);
+  overflow: hidden;
+}
+.guess-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  text-align: left;
+}
+.guess-no {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--paper-sunk);
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.guess-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+.chips {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 3px;
+  transition: opacity 160ms ease;
+}
+.guess.is-open .chips {
+  opacity: 0;
+  visibility: hidden;
+  width: 0;
+  overflow: hidden;
+}
+.chip-tile {
+  position: relative;
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+}
+.chip-tile-lg {
+  width: 30px;
+  height: 30px;
+}
+@media (max-width: 379px) {
+  .guess-head {
+    gap: 6px;
+    padding: 0 8px;
+  }
+  .chips {
+    gap: 2px;
+  }
+  .chips .chip-tile {
+    width: 20px;
+    height: 20px;
+  }
+}
+.chip-tile > img:first-child,
+.tile-face {
+  width: 100%;
+  height: 100%;
+}
+.tile-arrow {
+  position: absolute;
+  inset: 14%;
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+}
+.guess-chevron {
+  flex: 0 0 auto;
+  display: grid;
+  color: var(--ink-3);
+  transition: transform 220ms var(--ease-out);
+}
+.guess.is-open .guess-chevron {
+  transform: rotate(180deg);
+}
+.guess-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.guess-stacked .guess-head {
+  min-height: 52px;
+}
+.guess-stacked .guess-copy {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+.guess-stacked .guess-name {
+  flex: 0 0 auto;
+  max-width: 100%;
+  line-height: 1.25;
+}
+.guess-stacked .guess-words {
+  text-align: left;
+  line-height: 1.25;
+}
+.guess-words {
+  flex: 0 0 auto;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  text-align: right;
+}
+.guess-way::before {
+  content: ", ";
+}
+
+/* Closed rows keep their tiles folded away, so opening and closing can move. */
+.tiles-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 240ms var(--ease-out),
+    visibility 0s linear 240ms;
+}
+.guess.is-open .tiles-wrap {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 240ms var(--ease-out),
+    visibility 0s;
+}
+.tiles {
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px;
+  padding: 0 3px;
+}
+.guess.is-open .tiles {
+  padding-bottom: 8px;
+}
+.tile-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.tile-cat {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.tile {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+  max-width: 60px;
+  aspect-ratio: 1;
+}
+.tile-value {
+  width: 100%;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-align: center;
+  overflow-wrap: break-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+/* The guess row at the bottom */
+.composer {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 2px 0 calc(var(--safe-bottom) + 10px);
+}
+.composer-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.composer-row .btn {
+  min-height: 48px;
+}
+.satchel-btn {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  transition: transform 90ms var(--ease-out);
+}
+.satchel-btn:active {
+  transform: scale(0.92);
+}
+.field {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 12px;
+  border: var(--line) solid var(--edge);
+  border-radius: var(--r-ctl);
+  background: var(--paper-raised);
+  transition: box-shadow 140ms ease;
+}
+.field input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: 1rem;
+}
+.field input::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+.field:focus-within {
+  box-shadow: 0 0 0 3px var(--gold);
+}
+.composer-note {
+  margin-bottom: 6px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--danger-wash);
+  color: var(--danger);
+  font-size: 0.8438rem;
+  font-weight: 600;
+}
+.combo {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  z-index: 5;
+  max-height: min(292px, 44dvh);
+  padding: 4px;
+  border: var(--line) solid var(--edge);
+  border-radius: var(--r-ctl);
+  background: var(--paper-raised);
+  box-shadow: var(--lift);
+}
+.combo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.combo-row.active {
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.combo-row.struck,
+.name-row.struck {
+  color: var(--ink-3);
+  cursor: not-allowed;
+}
+.combo-row.struck > span:first-child,
+.name-row.struck > span:first-child {
+  text-decoration: line-through;
+}
+.already {
+  flex: 0 0 auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.combo-more {
+  padding: 8px 12px;
+  font-size: 0.75rem;
+  color: var(--ink-2);
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 68px;
+  padding: 8px;
+  border: var(--line) solid var(--edge);
+  border-radius: var(--r-card);
+  background: var(--paper-raised);
+  box-shadow: var(--lip);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  transition:
+    transform 90ms var(--ease-out),
+    box-shadow 90ms var(--ease-out),
+    background-color 140ms ease;
+}
+.choice:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--edge);
+}
+.choice:disabled {
+  opacity: 0.55;
+}
+@media (hover: hover) {
+  .choice:hover:not(:disabled) {
+    background: var(--game-field);
+    color: #231a12;
+  }
+}
+@media (max-width: 420px) {
+  .choice {
+    flex-direction: column;
+    gap: 2px;
+    min-height: 88px;
+  }
+}
+
+/* After the game */
+.result {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.result-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.result-words {
+  min-width: 0;
+}
+.result-words h2 {
+  font-size: 1.3125rem;
+}
+.result-answer {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.result > .segmented {
+  flex: 0 0 auto;
+}
+.result-body {
+  flex: 1 1 0;
+  min-height: 96px;
+  display: flex;
+  justify-content: center;
+}
+.result-card {
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 1;
+  display: grid;
+}
+.result-card > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 14px;
+  filter: drop-shadow(0 6px 10px rgba(26, 18, 16, 0.28));
+}
+.card-wait,
+.card-failed {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px;
+  border-radius: var(--r-card);
+  border: var(--line) dashed var(--ink-3);
+  background: var(--paper-sunk);
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+}
+.lookback {
+  flex: 1 1 auto;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lookback > * {
+  flex: 0 0 auto;
+}
+.lookback .passage-scroll {
+  max-height: none;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.answer-card h3 {
+  font-size: 1.1875rem;
+}
+.result-today {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+}
+.result-today.is-complete {
+  padding: 6px 10px;
+  border: var(--line) solid var(--edge);
+  border-radius: var(--r-ctl);
+  background: var(--gold);
+  color: var(--on-gold);
+}
+.result-today .today-boxes {
+  margin: 0;
+  padding: 0;
+}
+.result-line {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink-2);
+}
+.is-complete .result-line {
+  color: inherit;
+}
+.result-clock {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+.next-stall {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding-right: 12px;
+  border: var(--line) solid var(--edge);
+  border-radius: 16px;
+  background: var(--paper-raised);
+  box-shadow: var(--lip);
+  overflow: hidden;
+  text-align: left;
+  transition:
+    transform 90ms var(--ease-out),
+    box-shadow 90ms var(--ease-out);
+}
+.next-stall:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--edge);
+}
+.next-stall .stall-field {
+  flex: 0 0 auto;
+  width: 68px;
+  height: 100%;
+  max-width: none;
+  aspect-ratio: auto;
+  border-right: var(--line) solid var(--edge);
+  border-bottom: 0;
+}
+.next-stall .stall-field img {
+  height: 80%;
+}
+.next-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1.0625rem;
+  line-height: 1.1;
+}
+.share-bar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: calc(var(--safe-bottom) + 10px);
+}
+.sheet-foot .share-bar {
+  padding-bottom: 0;
+}
+.share-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.share-pair .btn {
+  padding: 0 10px;
+  font-size: 1rem;
+}
+.share-note {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  text-align: center;
+}
+.share-text {
+  margin: 0;
+  max-height: 104px;
+  overflow: auto;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--paper-sunk);
+  font: 0.75rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+/* The keyboard is up: the stage folds to a bar and every guess is one line. */
+.game[data-typing] .stage {
+  min-height: 0;
+  padding-top: calc(var(--safe-top) + 4px);
+  padding-bottom: 4px;
+  background: none;
+}
+.game[data-typing] .stage-art,
+.game[data-typing] .plate-sub > .num,
+.game[data-typing] .empty-board img {
+  display: none;
+}
+.game[data-typing] .plate {
+  min-height: 44px;
+}
+.game[data-typing] .plate-field {
+  width: 48px;
+}
+.game[data-typing] .plate-copy {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 12px 2px 8px;
+}
+.game[data-typing] .plate-sub {
+  margin-top: 0;
+}
+.game[data-typing] .prompt-trivia {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.game[data-typing] .passage-scroll {
+  max-height: 22dvh;
+}
+
+/* Small phones */
+@media (max-height: 700px) and (orientation: portrait) {
+  .stage {
+    min-height: calc(var(--safe-top) + 72px);
+  }
+  .result-words h2 {
+    font-size: 1.1875rem;
+  }
+  .share-bar .btn {
+    min-height: 42px;
+  }
+  .next-stall {
+    height: 46px;
+  }
+  .emoji-slot {
+    width: 46px;
+    height: 46px;
+    font-size: 1.5rem;
+  }
+}
+
+/* A phone on its side: the question on the left, the guesses and the guess row on the right. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .stage {
+    min-height: 0;
+    padding-top: calc(var(--safe-top) + 4px);
+    padding-bottom: 4px;
+    background: none;
+  }
+  .stage-art {
+    display: none;
+  }
+  .plate {
+    min-height: 44px;
+  }
+  .plate-field {
+    width: 52px;
+  }
+  .plate-copy {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 14px 2px 10px;
+  }
+  .plate-sub {
+    margin-top: 0;
+  }
+  .game[data-game="scripture-or-shakespeare"] .plate h1 {
+    font-size: 1.0625rem;
+  }
+  .table {
+    width: 100%;
+  }
+  .play {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    row-gap: 4px;
+  }
+  .play > .prompt {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    align-self: start;
+    max-height: calc(100% - var(--safe-bottom) - 8px);
+  }
+  .play[data-game="scripture-or-shakespeare"] .prompt {
+    align-self: stretch;
+  }
+  .play > .guesses {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .play > .composer {
+    grid-column: 2;
+    grid-row: 2;
+    padding-bottom: calc(var(--safe-bottom) + 6px);
+  }
+  .passage-scroll {
+    max-height: none;
+    flex: 1 1 auto;
+  }
+  .empty-board img {
+    height: 72px;
+  }
+  .choice {
+    flex-direction: row;
+    min-height: 56px;
+  }
+  .combo {
+    max-height: 52dvh;
+  }
+
+  .result {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto minmax(0, 1fr);
+    column-gap: 14px;
+    row-gap: 6px;
+    padding-bottom: 6px;
+  }
+  .result > * {
+    grid-column: 2;
+  }
+  .result-body {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    min-height: 0;
+  }
+  .result-line {
+    display: none;
+  }
+  .result .share-bar {
+    align-self: end;
+    gap: 6px;
+    padding-bottom: var(--safe-bottom);
+  }
+  .result .share-bar .btn {
+    min-height: 40px;
+  }
+  .next-stall {
+    height: 42px;
+  }
+}
+
+/* Room to spare: every guess stays open and the tiles grow. */
+@media (min-width: 700px) and (min-height: 700px) {
+  .tiles {
+    gap: 8px;
+    padding: 0 12px;
+  }
+  .tile {
+    max-width: 68px;
+  }
+  .tile-cat {
+    font-size: 0.75rem;
+    letter-spacing: 0;
+  }
+  .tile-value {
+    font-size: 0.8125rem;
+  }
+  .guess-name {
+    font-size: 1.0625rem;
+  }
+  .passage {
+    font-size: 1.25rem;
+  }
+}
+
+/* Tablets and desktops: the backdrop fills the screen and the board sits in a wooden frame. */
+@media (min-width: 700px) and (min-height: 560px) {
+  .game {
+    --gutter: 16px;
+    background: var(--game-field);
+  }
+  .stage {
+    position: static;
+    min-height: 0;
+    padding: 18px 24px 12px;
+    background: none;
+  }
+  .stage-art {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .stage-bar {
+    width: min(100%, 660px);
+    margin: 0 auto;
+  }
+  .plate {
+    min-height: 64px;
+  }
+  .plate-field {
+    width: 76px;
+  }
+  .plate-copy {
+    padding: 6px 20px 6px 14px;
+  }
+  .plate h1,
+  .game[data-game="scripture-or-shakespeare"] .plate h1 {
+    font-size: 1.375rem;
+  }
+  .plate-sub {
+    font-size: 0.8125rem;
+  }
+  .table {
+    width: min(calc(100% - 48px), 660px);
+    margin-bottom: 24px;
+    padding: 14px 16px 0;
+    border: 10px solid #6e461e;
+    border-radius: 24px;
+    background: var(--paper);
+    box-shadow:
+      0 0 0 var(--line) #231a12,
+      inset 0 0 0 var(--line) #231a12,
+      0 18px 30px -16px rgba(26, 18, 16, 0.6);
+  }
+  .composer,
+  .share-bar {
+    padding-bottom: 14px;
+  }
+}
+
+/* Dusk over the game's backdrop too. */
+@media (prefers-color-scheme: dark) {
+  .stage-art img {
+    filter: brightness(0.58) saturate(0.82);
+  }
+}

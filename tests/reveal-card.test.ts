@@ -27,11 +27,18 @@ describe("reveal frame and practice card", () => {
 
   it("does not draw an avatar or a streak on a practice card", () => {
     const card = layoutCard(practice);
-    expect(card.ops.some((op) => op.art === "avatar" || op.art === "flame")).toBe(false);
+    expect(card.ops.some((op) => op.art === "avatar" || op.art === "streak")).toBe(false);
     expect(card.ops.some((op) => op.text === "Should not appear")).toBe(false);
     const daily = layoutCard({ ...practice, kind: "game", puzzleNumber: 7 });
     expect(daily.ops.some((op) => op.art === "avatar")).toBe(true);
-    expect(daily.ops.some((op) => op.art === "flame")).toBe(true);
+    // The streak rides on the avatar as a badge, with its number.
+    const badge = daily.ops.find((op) => op.art === "streak");
+    expect(badge?.text).toBe("4");
+    const avatar = daily.ops.find((op) => op.art === "avatar");
+    if (!badge || !avatar) throw new Error("missing avatar or badge");
+    expect(badge.x).toBeGreaterThan(avatar.x);
+    expect(badge.y).toBeGreaterThan(avatar.y);
+    expect(layoutCard({ ...practice, kind: "game", puzzleNumber: 7, streak: 0 }).ops.some((op) => op.art === "streak")).toBe(false);
   });
 
   it("hides the guesses-left line after the game is finished", () => {

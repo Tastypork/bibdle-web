@@ -1,0 +1,146 @@
+/*
+ * Design tokens. Colors are sampled from the drawn art in src/assets/art:
+ * the ink line, the panel cream, the button gold, the five game icon rings,
+ * and the tile and box fills.
+ */
+:root {
+  color-scheme: light dark;
+
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-display: Fredoka, ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --font-read: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "Noto Serif", Georgia, serif;
+
+  /* Surfaces */
+  --ground: #e6eac6;
+  --paper: #f5f4e1;
+  --paper-raised: #fbfaee;
+  --paper-sunk: #e9e8cf;
+  --veil: rgba(26, 18, 16, 0.5);
+
+  /* Ink */
+  --ink: #231a12;
+  --ink-2: #54463a;
+  --ink-3: #6f6050;
+  --edge: #231a12;
+  --hair: rgba(35, 26, 18, 0.16);
+
+  /* Brand */
+  --gold: #e8c04a;
+  --gold-hi: #f3d470;
+  --gold-lo: #c99a26;
+  --on-gold: #231a12;
+  --flame: #e78d48;
+  --flame-core: #fcf04c;
+
+  /* Result states, from the box and tile art */
+  --green: #33a357;
+  --yellow: #e8c04a;
+  --orange: #cb7c3f;
+  --red: #d23232;
+  --gray: #8d8d8d;
+  --miss: #7b706c;
+  --unstated: #b9b3a8;
+  --white-tile: #f1f1db;
+  --danger: #a3271f;
+  --danger-wash: #f6d9d2;
+
+  /* Shape */
+  --r-card: 18px;
+  --r-ctl: 14px;
+  --r-sm: 10px;
+  --line: 2px;
+  --lip: 0 3px 0 var(--edge);
+  --lift: 0 10px 22px -12px rgba(26, 18, 16, 0.45);
+
+  /* Space */
+  --gutter: 14px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* The game color is set by [data-game]. These are the neutral defaults. */
+  --game: #7c8a56;
+  --game-field: #dfe6ba;
+  --game-deep: #5d6a3d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* The dark paper texture is indigo (about #1e1d32). Surfaces stay in that family. */
+    --ground: #1a1930;
+    --paper: #25233d;
+    --paper-raised: #2f2c4a;
+    --paper-sunk: #1b1a2e;
+    --veil: rgba(8, 7, 16, 0.68);
+
+    --ink: #f2f0da;
+    --ink-2: #cdcabb;
+    --ink-3: #aba89b;
+    --edge: #0b0a14;
+    --hair: rgba(242, 240, 218, 0.16);
+
+    --danger: #ff9d8f;
+    --danger-wash: #4a211c;
+    --unstated: #8f8a80;
+    --lift: 0 12px 26px -12px rgba(0, 0, 0, 0.7);
+  }
+}
+
+[data-game="classic"] {
+  --game: #516a96;
+  --game-field: #c0cde4;
+  --game-deep: #435379;
+}
+[data-game="quote"] {
+  --game: #cb9e7b;
+  --game-field: #f0dcc9;
+  --game-deep: #a37e64;
+}
+[data-game="emoji"] {
+  --game: #9682ab;
+  --game-field: #ddd4ea;
+  --game-deep: #796889;
+}
+[data-game="verse"] {
+  --game: #a5c561;
+  --game-field: #dcebb6;
+  --game-deep: #849c4d;
+}
+[data-game="scripture-or-shakespeare"] {
+  --game: #b79a94;
+  --game-field: #ecdcd7;
+  --game-deep: #937b75;
+}
+
+/* After dark the five fields keep their hue and lose their daylight. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --game: #5d6a3d;
+    --game-field: #333d2a;
+  }
+  [data-game="classic"] {
+    --game: #435379;
+    --game-field: #2b3656;
+  }
+  [data-game="quote"] {
+    --game: #8a6850;
+    --game-field: #4b392f;
+  }
+  [data-game="emoji"] {
+    --game: #6b5a7d;
+    --game-field: #3b3352;
+  }
+  [data-game="verse"] {
+    --game: #6d8340;
+    --game-field: #35452a;
+  }
+  [data-game="scripture-or-shakespeare"] {
+    --game: #7d6660;
+    --game-field: #46383b;
+  }
+}

@@ -1,23 +1,38 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { AuthUser, DayResponse, GuessLists } from "./api/types";
 import { BibdleApi } from "./api/client";
-import { connectDiscord, detectSurface } from "./discord";
+import { connectDiscord, detectSurface, watchLayout, type LayoutMode } from "./discord";
+import { channelShare } from "./game/channel";
 import { GAME_IDS, isGameId, type GameId } from "./game/constants";
 import { helpSeen, markHelpSeen, readTally } from "./game/seen";
-import { dayBoxes } from "./share/model";
-import { channelShare } from "./game/channel";
 import { GameScreen } from "./screens/Game";
-import { Hub } from "./screens/Hub";
-import type { HelpTab } from "./ui/help";
-import { HelpSheet } from "./ui/help";
-import { Splash, Spot, TextButton, Toast } from "./ui/chrome";
-import { FitScale } from "./ui/fit-scale";
-import { dayCardModel, dayShare, ResultCard } from "./ui/result";
+import { HomeScreen } from "./screens/Home";
+import { LeaderboardScreen } from "./screens/Leaderboard";
+import { BoxFace } from "./share/BoxRow";
+import { dayBoxes, squareLabel } from "./share/model";
+import { GuideBody, GuideSheet, type GuideTopic } from "./ui/guide";
+import { StateMessage, Toast } from "./ui/kit";
+import { useMedia } from "./ui/media";
+import { withTransition } from "./ui/motion";
+import { CardImage, dayCardModel, dayShare, ShareBar, useCard } from "./ui/result";
+import { ScreenTitle, Splash, TabBar, TopNav, Wordmark, tabsFor, type TabId } from "./ui/shell";
+import { Sheet } from "./ui/sheet";
 
 interface Ready {
   practice: boolean;
   api: BibdleApi;
   user?: AuthUser;
+}
+
+const TAB_PATH: Record<TabId, string> = { today: "/", leaderboard: "/leaderboard", guide: "/guide" };
+
+function routeFor(path: string): { tab: TabId; game: GameId | null } {
+  const match = /^\/play\/([^/]+)/.exec(path);
+  const requested = match ? decodeURIComponent(match[1]) : "";
+  if (isGameId(requested)) return { tab: "today", game: requested };
+  if (path.startsWith("/leaderboard")) return { tab: "leaderboard", game: null };
+  if (path.startsWith("/guide")) return { tab: "guide", game: null };
+  return { tab: "today", game: null };
 }
 
 export function App() {
@@ -27,11 +42,14 @@ export function App() {
   const [lists, setLists] = useState<GuessLists | null>(null);
   const [path, setPath] = useState(() => window.location.pathname);
   const [help, setHelp] = useState(false);
-  const [helpTab, setHelpTab] = useState<HelpTab>("basics");
+  const [topic, setTopic] = useState<GuideTopic>("basics");
   const [toast, setToast] = useState<string | null>(null);
   const [dayOpen, setDayOpen] = useState(false);
   const [dayTick, setDayTick] = useState(0);
   const [tally, setTally] = useState(() => readTally());
+  const [focusGame, setFocusGame] = useState<GameId | null>(null);
+  const [layout, setLayout] = useState<LayoutMode>("full");
+  const tiny = useMedia("(max-width: 259px), (max-height: 199px)");
   const autoHelp = useRef(false);
   const routed = useRef(false);
 
@@ -41,11 +59,16 @@ export function App() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  function go(pathname: string) {
-    window.history.pushState({}, "", `${pathname}${window.location.search}`);
-    setPath(pathname);
-    setTally(readTally());
-  }
+  useEffect(() => watchLayout(setLayout), []);
+
+  const go = useCallback((pathname: string, direction: "forward" | "back" | "tab" = "forward") => {
+    if (pathname === window.location.pathname) return;
+    withTransition(() => {
+      window.history.pushState({}, "", `${pathname}${window.location.search}`);
+      setPath(pathname);
+      setTally(readTally());
+    }, direction);
+  }, []);
 
   useEffect(() => {
     let cancel = false;
@@ -112,7 +135,7 @@ export function App() {
     if (boot.practice) {
       if (!helpSeen()) {
         autoHelp.current = true;
-        setHelpTab("basics");
+        setTopic("basics");
         setHelp(true);
         markHelpSeen();
       }
@@ -121,7 +144,7 @@ export function App() {
     if (!day) return;
     if (!day.help_seen_at) {
       autoHelp.current = true;
-      setHelpTab("basics");
+      setTopic("basics");
       setHelp(true);
       void boot.api.helpSeen().then(() => setDayTick((value) => value + 1));
     }
@@ -132,7 +155,7 @@ export function App() {
     routed.current = true;
     const requested = new URLSearchParams(window.location.search).get("game");
     if (requested && isGameId(requested) && window.location.pathname === "/") go(`/play/${requested}`);
-  }, [boot]);
+  }, [boot, go]);
 
   useEffect(() => {
     if (!toast) return;
@@ -140,78 +163,116 @@ export function App() {
     return () => window.clearTimeout(id);
   }, [toast]);
 
-  if (boot === "loading") return <Splash label="Connecting…" />;
-  if (boot === "error") return <Spot kind="error" title="Bibdle didn't connect" message={error} />;
+  if (boot === "loading") return <Splash label="Connecting" />;
+  if (boot === "error") {
+    return (
+      <div className="app app-error">
+        <StateMessage mood="error" title="Bibdle didn't connect" message={error} action={{ label: "Try again", onClick: () => window.location.reload() }} />
+      </div>
+    );
+  }
 
-  const match = /^\/play\/([^/]+)/.exec(path);
-  const requestedGame = match ? decodeURIComponent(match[1]) : "";
-  const game = isGameId(requestedGame) ? requestedGame : null;
   const practice = boot.practice;
+  const api = boot.api;
+  const route = routeFor(path);
+  const tabs = tabsFor(practice, Boolean(api.guildId));
+  const tab = tabs.some((item) => item.id === route.tab) ? route.tab : "today";
+  const game = route.game;
 
-  function openHelp(tab: HelpTab) {
-    setHelpTab(tab);
+  if (layout === "pip" || tiny) return <PipCard day={practice ? null : day} />;
+
+  function openGame(next: GameId) {
+    setFocusGame(next);
+    go(`/play/${next}`, "forward");
+  }
+
+  function openHelp(next: GuideTopic) {
+    setTopic(next);
     setHelp(true);
   }
 
   return (
-    <>
-      {game ? (
-        <GameScreen
-          game={game}
-          practice={practice}
-          api={boot.api}
-          characters={lists?.characters ?? []}
-          books={lists?.books ?? []}
-          day={day}
-          user={boot.user}
-          guildId={boot.api.guildId}
-          onBack={() => go("/")}
-          onOpen={(next) => go(`/play/${next}`)}
-          onHelp={() => openHelp(game)}
-          onDayCard={() => setDayOpen(true)}
-          reloadDay={() => setDayTick((value) => value + 1)}
-        />
-      ) : (
-        <Hub
-          practice={practice}
-          day={practice ? null : day}
-          tally={tally}
-          onPlay={(next: GameId) => go(`/play/${next}`)}
-          onHelp={() => openHelp("basics")}
-          onDayCard={() => setDayOpen(true)}
-        />
-      )}
-      {help && (
-        <HelpSheet
-          tab={helpTab}
-          practice={practice}
-          nextReset={day?.next_reset_at}
-          onTab={setHelpTab}
-          onClose={() => setHelp(false)}
-        />
-      )}
-      {dayOpen && day && !practice && (
-        <div className="modal-backdrop" onMouseDown={() => setDayOpen(false)}>
-          <div className="day-dialog" onMouseDown={(event) => event.stopPropagation()}>
-            <FitScale watch={String(day.puzzle_number)}>
-            <ResultCard
-              model={dayCardModel({
-                puzzleNumber: day.puzzle_number,
-                datePt: day.date_pt,
-                boxes: dayBoxes(day.games),
-                guesses: GAME_IDS.map((id) => day.games[id].guesses_used),
-                user: boot.user,
-              })}
-              shareText={dayShare(day.puzzle_number, dayBoxes(day.games))}
-              channel={channelShare(false, boot.api.guildId)}
-              api={boot.api}
-            />
-            </FitScale>
-            <TextButton onClick={() => setDayOpen(false)}>Close</TextButton>
+    <div className="app" data-nav={game ? "game" : "tabs"} data-practice={practice || undefined} data-loaded={practice || day ? "true" : undefined}>
+      {!game && <TopNav tabs={tabs} current={tab} onTab={(next) => go(TAB_PATH[next], "tab")} />}
+      <div className="app-main">
+        {game ? (
+          <GameScreen
+            key={game}
+            game={game}
+            practice={practice}
+            api={api}
+            characters={lists?.characters ?? []}
+            books={lists?.books ?? []}
+            day={day}
+            user={boot.user}
+            guildId={api.guildId}
+            onBack={() => go("/", "back")}
+            onOpen={openGame}
+            onHelp={() => openHelp(game)}
+            onDayCard={() => setDayOpen(true)}
+            reloadDay={() => setDayTick((value) => value + 1)}
+          />
+        ) : tab === "leaderboard" ? (
+          <LeaderboardScreen api={api} userId={boot.user?.id} />
+        ) : tab === "guide" ? (
+          <div className="tab-screen guide-screen" data-testid="guide">
+            <ScreenTitle title="Guide" />
+            <GuideBody topic={topic} practice={practice} nextReset={day?.next_reset_at} onTopic={setTopic} />
           </div>
+        ) : (
+          <HomeScreen practice={practice} day={practice ? null : day} tally={tally} focusGame={focusGame} onPlay={openGame} onDayCard={() => setDayOpen(true)} />
+        )}
+      </div>
+      {!game && <TabBar tabs={tabs} current={tab} onTab={(next) => go(TAB_PATH[next], "tab")} />}
+      {help && <GuideSheet topic={topic} practice={practice} nextReset={day?.next_reset_at} onTopic={setTopic} onClose={() => setHelp(false)} />}
+      {dayOpen && day && !practice && <DayCardSheet day={day} user={boot.user} api={api} onClose={() => setDayOpen(false)} />}
+      <Toast message={toast} />
+    </div>
+  );
+}
+
+/** The whole day on one card, in a sheet with the share buttons under it. */
+function DayCardSheet({ day, user, api, onClose }: { day: DayResponse; user?: AuthUser; api: BibdleApi; onClose: () => void }) {
+  const boxes = dayBoxes(day.games);
+  const model = dayCardModel({
+    puzzleNumber: day.puzzle_number,
+    datePt: day.date_pt,
+    boxes,
+    guesses: GAME_IDS.map((id) => day.games[id].guesses_used),
+    user,
+    streak: day.streak?.daily?.current,
+  });
+  const card = useCard(model);
+  return (
+    <Sheet
+      label="Day card"
+      title="Day card"
+      onClose={onClose}
+      size="tall"
+      className="day-sheet"
+      testId="day-sheet"
+      footer={<ShareBar model={model} card={card} shareText={dayShare(day.puzzle_number, boxes)} channel={channelShare(false, api.guildId)} api={api} />}
+    >
+      <div className="day-card">
+        <CardImage model={model} card={card} />
+      </div>
+    </Sheet>
+  );
+}
+
+/** The small tile Discord shows while the Activity is minimized: the name and today's five boxes. */
+function PipCard({ day }: { day: DayResponse | null }) {
+  const boxes = day ? dayBoxes(day.games) : null;
+  return (
+    <div className="pip-card" data-testid="pip">
+      <Wordmark height={40} />
+      {boxes && day && (
+        <div className="pip-boxes" role="group" aria-label="Today's five games">
+          {GAME_IDS.map((id, index) => (
+            <BoxFace key={id} color={boxes[index] ?? "gray"} size={24} label={squareLabel(id, boxes[index], day.games[id]?.guesses_used)} />
+          ))}
         </div>
       )}
-      <Toast message={toast} />
-    </>
+    </div>
   );
 }

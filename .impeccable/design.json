@@ -1,0 +1,1762 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-09T07:39:32.567Z",
+  "title": "Design System: Bibdle",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Meadow Ground",
+        "canonical": "#e6eac6",
+        "source": "--ground in src/styles/tokens.css",
+        "darkCounterpart": "ground-dark",
+        "tonalRamp": [
+          "oklch(15% 0.048 112.5)",
+          "oklch(26% 0.048 112.5)",
+          "oklch(38% 0.048 112.5)",
+          "oklch(50% 0.048 112.5)",
+          "oklch(62% 0.048 112.5)",
+          "oklch(74% 0.048 112.5)",
+          "oklch(85% 0.048 112.5)",
+          "oklch(95% 0.048 112.5)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#f5f4e1",
+        "source": "--paper",
+        "darkCounterpart": "paper-dark",
+        "tonalRamp": [
+          "oklch(15% 0.025 104.4)",
+          "oklch(26% 0.025 104.4)",
+          "oklch(38% 0.025 104.4)",
+          "oklch(50% 0.025 104.4)",
+          "oklch(62% 0.025 104.4)",
+          "oklch(74% 0.025 104.4)",
+          "oklch(85% 0.025 104.4)",
+          "oklch(95% 0.025 104.4)"
+        ]
+      },
+      "paper-raised": {
+        "role": "neutral",
+        "displayName": "Raised Paper",
+        "canonical": "#fbfaee",
+        "source": "--paper-raised",
+        "darkCounterpart": "paper-raised-dark",
+        "tonalRamp": [
+          "oklch(15% 0.016 102.8)",
+          "oklch(26% 0.016 102.8)",
+          "oklch(38% 0.016 102.8)",
+          "oklch(50% 0.016 102.8)",
+          "oklch(62% 0.016 102.8)",
+          "oklch(74% 0.016 102.8)",
+          "oklch(85% 0.016 102.8)",
+          "oklch(95% 0.016 102.8)"
+        ]
+      },
+      "paper-sunk": {
+        "role": "neutral",
+        "displayName": "Sunk Paper",
+        "canonical": "#e9e8cf",
+        "source": "--paper-sunk",
+        "darkCounterpart": "paper-sunk-dark",
+        "tonalRamp": [
+          "oklch(15% 0.033 105.2)",
+          "oklch(26% 0.033 105.2)",
+          "oklch(38% 0.033 105.2)",
+          "oklch(50% 0.033 105.2)",
+          "oklch(62% 0.033 105.2)",
+          "oklch(74% 0.033 105.2)",
+          "oklch(85% 0.033 105.2)",
+          "oklch(95% 0.033 105.2)"
+        ]
+      },
+      "veil": {
+        "role": "neutral",
+        "displayName": "Veil",
+        "canonical": "rgba(26, 18, 16, 0.5)",
+        "source": "--veil",
+        "darkCounterpart": "veil-dark",
+        "tonalRamp": [
+          "oklch(15% 0.014 34.4)",
+          "oklch(26% 0.014 34.4)",
+          "oklch(38% 0.014 34.4)",
+          "oklch(50% 0.014 34.4)",
+          "oklch(62% 0.014 34.4)",
+          "oklch(74% 0.014 34.4)",
+          "oklch(85% 0.014 34.4)",
+          "oklch(95% 0.014 34.4)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#231a12",
+        "source": "--ink",
+        "darkCounterpart": "ink-dark",
+        "tonalRamp": [
+          "oklch(15% 0.021 63.1)",
+          "oklch(26% 0.021 63.1)",
+          "oklch(38% 0.021 63.1)",
+          "oklch(50% 0.021 63.1)",
+          "oklch(62% 0.021 63.1)",
+          "oklch(74% 0.021 63.1)",
+          "oklch(85% 0.021 63.1)",
+          "oklch(95% 0.021 63.1)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink, Secondary",
+        "canonical": "#54463a",
+        "source": "--ink-2",
+        "darkCounterpart": "ink-2-dark",
+        "tonalRamp": [
+          "oklch(15% 0.027 62.5)",
+          "oklch(26% 0.027 62.5)",
+          "oklch(38% 0.027 62.5)",
+          "oklch(50% 0.027 62.5)",
+          "oklch(62% 0.027 62.5)",
+          "oklch(74% 0.027 62.5)",
+          "oklch(85% 0.027 62.5)",
+          "oklch(95% 0.027 62.5)"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink, Tertiary",
+        "canonical": "#6f6050",
+        "source": "--ink-3",
+        "darkCounterpart": "ink-3-dark",
+        "tonalRamp": [
+          "oklch(15% 0.031 68.8)",
+          "oklch(26% 0.031 68.8)",
+          "oklch(38% 0.031 68.8)",
+          "oklch(50% 0.031 68.8)",
+          "oklch(62% 0.031 68.8)",
+          "oklch(74% 0.031 68.8)",
+          "oklch(85% 0.031 68.8)",
+          "oklch(95% 0.031 68.8)"
+        ]
+      },
+      "edge": {
+        "role": "neutral",
+        "displayName": "Edge",
+        "canonical": "#231a12",
+        "source": "--edge",
+        "darkCounterpart": "edge-dark",
+        "tonalRamp": [
+          "oklch(15% 0.021 63.1)",
+          "oklch(26% 0.021 63.1)",
+          "oklch(38% 0.021 63.1)",
+          "oklch(50% 0.021 63.1)",
+          "oklch(62% 0.021 63.1)",
+          "oklch(74% 0.021 63.1)",
+          "oklch(85% 0.021 63.1)",
+          "oklch(95% 0.021 63.1)"
+        ]
+      },
+      "hair": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "rgba(35, 26, 18, 0.16)",
+        "source": "--hair",
+        "darkCounterpart": "hair-dark",
+        "tonalRamp": [
+          "oklch(15% 0.021 63.1)",
+          "oklch(26% 0.021 63.1)",
+          "oklch(38% 0.021 63.1)",
+          "oklch(50% 0.021 63.1)",
+          "oklch(62% 0.021 63.1)",
+          "oklch(74% 0.021 63.1)",
+          "oklch(85% 0.021 63.1)",
+          "oklch(95% 0.021 63.1)"
+        ]
+      },
+      "gold": {
+        "role": "primary",
+        "displayName": "Wordmark Gold",
+        "canonical": "#e8c04a",
+        "source": "--gold, same in both schemes",
+        "tonalRamp": [
+          "oklch(15% 0.140 90.0)",
+          "oklch(26% 0.140 90.0)",
+          "oklch(38% 0.140 90.0)",
+          "oklch(50% 0.140 90.0)",
+          "oklch(62% 0.140 90.0)",
+          "oklch(74% 0.140 90.0)",
+          "oklch(85% 0.140 90.0)",
+          "oklch(95% 0.140 90.0)"
+        ]
+      },
+      "gold-hi": {
+        "role": "primary",
+        "displayName": "Gold Highlight",
+        "canonical": "#f3d470",
+        "source": "--gold-hi",
+        "tonalRamp": [
+          "oklch(15% 0.125 92.5)",
+          "oklch(26% 0.125 92.5)",
+          "oklch(38% 0.125 92.5)",
+          "oklch(50% 0.125 92.5)",
+          "oklch(62% 0.125 92.5)",
+          "oklch(74% 0.125 92.5)",
+          "oklch(85% 0.125 92.5)",
+          "oklch(95% 0.125 92.5)"
+        ]
+      },
+      "gold-lo": {
+        "role": "primary",
+        "displayName": "Gold Shade",
+        "canonical": "#c99a26",
+        "source": "--gold-lo",
+        "tonalRamp": [
+          "oklch(15% 0.135 84.6)",
+          "oklch(26% 0.135 84.6)",
+          "oklch(38% 0.135 84.6)",
+          "oklch(50% 0.135 84.6)",
+          "oklch(62% 0.135 84.6)",
+          "oklch(74% 0.135 84.6)",
+          "oklch(85% 0.135 84.6)",
+          "oklch(95% 0.135 84.6)"
+        ]
+      },
+      "on-gold": {
+        "role": "primary",
+        "displayName": "Ink on Gold",
+        "canonical": "#231a12",
+        "source": "--on-gold",
+        "tonalRamp": [
+          "oklch(15% 0.021 63.1)",
+          "oklch(26% 0.021 63.1)",
+          "oklch(38% 0.021 63.1)",
+          "oklch(50% 0.021 63.1)",
+          "oklch(62% 0.021 63.1)",
+          "oklch(74% 0.021 63.1)",
+          "oklch(85% 0.021 63.1)",
+          "oklch(95% 0.021 63.1)"
+        ]
+      },
+      "flame": {
+        "role": "tertiary",
+        "displayName": "Flame",
+        "canonical": "#e78d48",
+        "source": "--flame, read by the flame icon",
+        "tonalRamp": [
+          "oklch(15% 0.138 55.7)",
+          "oklch(26% 0.138 55.7)",
+          "oklch(38% 0.138 55.7)",
+          "oklch(50% 0.138 55.7)",
+          "oklch(62% 0.138 55.7)",
+          "oklch(74% 0.138 55.7)",
+          "oklch(85% 0.138 55.7)",
+          "oklch(95% 0.138 55.7)"
+        ]
+      },
+      "flame-core": {
+        "role": "tertiary",
+        "displayName": "Flame Core",
+        "canonical": "#fcf04c",
+        "source": "--flame-core, read by the flame icon",
+        "tonalRamp": [
+          "oklch(15% 0.175 105.1)",
+          "oklch(26% 0.175 105.1)",
+          "oklch(38% 0.175 105.1)",
+          "oklch(50% 0.175 105.1)",
+          "oklch(62% 0.175 105.1)",
+          "oklch(74% 0.175 105.1)",
+          "oklch(85% 0.175 105.1)",
+          "oklch(95% 0.175 105.1)"
+        ]
+      },
+      "green": {
+        "role": "tertiary",
+        "displayName": "First Guess Green",
+        "canonical": "#33a357",
+        "source": "--green, sampled from the box art; no stylesheet reads it",
+        "tonalRamp": [
+          "oklch(15% 0.150 150.2)",
+          "oklch(26% 0.150 150.2)",
+          "oklch(38% 0.150 150.2)",
+          "oklch(50% 0.150 150.2)",
+          "oklch(62% 0.150 150.2)",
+          "oklch(74% 0.150 150.2)",
+          "oklch(85% 0.150 150.2)",
+          "oklch(95% 0.150 150.2)"
+        ]
+      },
+      "yellow": {
+        "role": "tertiary",
+        "displayName": "Early Yellow",
+        "canonical": "#e8c04a",
+        "source": "--yellow, sampled from the box art; no stylesheet reads it",
+        "tonalRamp": [
+          "oklch(15% 0.140 90.0)",
+          "oklch(26% 0.140 90.0)",
+          "oklch(38% 0.140 90.0)",
+          "oklch(50% 0.140 90.0)",
+          "oklch(62% 0.140 90.0)",
+          "oklch(74% 0.140 90.0)",
+          "oklch(85% 0.140 90.0)",
+          "oklch(95% 0.140 90.0)"
+        ]
+      },
+      "orange": {
+        "role": "tertiary",
+        "displayName": "Late Orange",
+        "canonical": "#cb7c3f",
+        "source": "--orange, sampled from the box art; no stylesheet reads it",
+        "tonalRamp": [
+          "oklch(15% 0.124 56.0)",
+          "oklch(26% 0.124 56.0)",
+          "oklch(38% 0.124 56.0)",
+          "oklch(50% 0.124 56.0)",
+          "oklch(62% 0.124 56.0)",
+          "oklch(74% 0.124 56.0)",
+          "oklch(85% 0.124 56.0)",
+          "oklch(95% 0.124 56.0)"
+        ]
+      },
+      "red": {
+        "role": "tertiary",
+        "displayName": "Not Solved Red",
+        "canonical": "#d23232",
+        "source": "--red, sampled from the box art; no stylesheet reads it",
+        "tonalRamp": [
+          "oklch(15% 0.197 26.1)",
+          "oklch(26% 0.197 26.1)",
+          "oklch(38% 0.197 26.1)",
+          "oklch(50% 0.197 26.1)",
+          "oklch(62% 0.197 26.1)",
+          "oklch(74% 0.197 26.1)",
+          "oklch(85% 0.197 26.1)",
+          "oklch(95% 0.197 26.1)"
+        ]
+      },
+      "gray": {
+        "role": "tertiary",
+        "displayName": "Not Played Gray",
+        "canonical": "#8d8d8d",
+        "source": "--gray, sampled from the box art; no stylesheet reads it",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(26% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(50% 0.000 0)",
+          "oklch(62% 0.000 0)",
+          "oklch(74% 0.000 0)",
+          "oklch(85% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
+      },
+      "miss": {
+        "role": "tertiary",
+        "displayName": "Tile Miss",
+        "canonical": "#7b706c",
+        "source": "--miss, sampled from the tile art; no stylesheet reads it",
+        "tonalRamp": [
+          "oklch(15% 0.015 41.1)",
+          "oklch(26% 0.015 41.1)",
+          "oklch(38% 0.015 41.1)",
+          "oklch(50% 0.015 41.1)",
+          "oklch(62% 0.015 41.1)",
+          "oklch(74% 0.015 41.1)",
+          "oklch(85% 0.015 41.1)",
+          "oklch(95% 0.015 41.1)"
+        ]
+      },
+      "unstated": {
+        "role": "tertiary",
+        "displayName": "Not Stated",
+        "canonical": "#b9b3a8",
+        "source": "--unstated, sampled from the tile art; no stylesheet reads it",
+        "darkCounterpart": "unstated-dark",
+        "tonalRamp": [
+          "oklch(15% 0.017 82.8)",
+          "oklch(26% 0.017 82.8)",
+          "oklch(38% 0.017 82.8)",
+          "oklch(50% 0.017 82.8)",
+          "oklch(62% 0.017 82.8)",
+          "oklch(74% 0.017 82.8)",
+          "oklch(85% 0.017 82.8)",
+          "oklch(95% 0.017 82.8)"
+        ]
+      },
+      "white-tile": {
+        "role": "tertiary",
+        "displayName": "Verse White",
+        "canonical": "#f1f1db",
+        "source": "--white-tile, sampled from the tile art; no stylesheet reads it",
+        "tonalRamp": [
+          "oklch(15% 0.029 106.9)",
+          "oklch(26% 0.029 106.9)",
+          "oklch(38% 0.029 106.9)",
+          "oklch(50% 0.029 106.9)",
+          "oklch(62% 0.029 106.9)",
+          "oklch(74% 0.029 106.9)",
+          "oklch(85% 0.029 106.9)",
+          "oklch(95% 0.029 106.9)"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Error Red",
+        "canonical": "#a3271f",
+        "source": "--danger",
+        "darkCounterpart": "danger-dark",
+        "tonalRamp": [
+          "oklch(15% 0.162 28.6)",
+          "oklch(26% 0.162 28.6)",
+          "oklch(38% 0.162 28.6)",
+          "oklch(50% 0.162 28.6)",
+          "oklch(62% 0.162 28.6)",
+          "oklch(74% 0.162 28.6)",
+          "oklch(85% 0.162 28.6)",
+          "oklch(95% 0.162 28.6)"
+        ]
+      },
+      "danger-wash": {
+        "role": "tertiary",
+        "displayName": "Error Wash",
+        "canonical": "#f6d9d2",
+        "source": "--danger-wash",
+        "darkCounterpart": "danger-wash-dark",
+        "tonalRamp": [
+          "oklch(15% 0.034 33.8)",
+          "oklch(26% 0.034 33.8)",
+          "oklch(38% 0.034 33.8)",
+          "oklch(50% 0.034 33.8)",
+          "oklch(62% 0.034 33.8)",
+          "oklch(74% 0.034 33.8)",
+          "oklch(85% 0.034 33.8)",
+          "oklch(95% 0.034 33.8)"
+        ]
+      },
+      "ground-dark": {
+        "role": "neutral",
+        "displayName": "Meadow Ground, Dark",
+        "canonical": "#1a1930",
+        "source": "--ground under prefers-color-scheme: dark",
+        "tonalRamp": [
+          "oklch(15% 0.044 284.3)",
+          "oklch(26% 0.044 284.3)",
+          "oklch(38% 0.044 284.3)",
+          "oklch(50% 0.044 284.3)",
+          "oklch(62% 0.044 284.3)",
+          "oklch(74% 0.044 284.3)",
+          "oklch(85% 0.044 284.3)",
+          "oklch(95% 0.044 284.3)"
+        ]
+      },
+      "paper-dark": {
+        "role": "neutral",
+        "displayName": "Paper, Dark",
+        "canonical": "#25233d",
+        "source": "--paper under prefers-color-scheme: dark",
+        "tonalRamp": [
+          "oklch(15% 0.048 286.3)",
+          "oklch(26% 0.048 286.3)",
+          "oklch(38% 0.048 286.3)",
+          "oklch(50% 0.048 286.3)",
+          "oklch(62% 0.048 286.3)",
+          "oklch(74% 0.048 286.3)",
+          "oklch(85% 0.048 286.3)",
+          "oklch(95% 0.048 286.3)"
+        ]
+      },
+      "paper-raised-dark": {
+        "role": "neutral",
+        "displayName": "Raised Paper, Dark",
+        "canonical": "#2f2c4a",
+        "source": "--paper-raised under prefers-color-scheme: dark",
+        "tonalRamp": [
+          "oklch(15% 0.053 287.5)",
+          "oklch(26% 0.053 287.5)",
+          "oklch(38% 0.053 287.5)",
+          "oklch(50% 0.053 287.5)",
+          "oklch(62% 0.053 287.5)",
+          "oklch(74% 0.053 287.5)",
+          "oklch(85% 0.053 287.5)",
+          "oklch(95% 0.053 287.5)"
+        ]
+      },
+      "paper-sunk-dark": {
+        "role": "neutral",
+        "displayName": "Sunk Paper, Dark",
+        "canonical": "#1b1a2e",
+        "source": "--paper-sunk under prefers-color-scheme: dark",
+        "tonalRamp": [
+          "oklch(15% 0.038 285.2)",
+          "oklch(26% 0.038 285.2)",
+          "oklch(38% 0.038 285.2)",
+          "oklch(50% 0.038 285.2)",
+          "oklch(62% 0.038 285.2)",
+          "oklch(74% 0.038 285.2)",
+          "oklch(85% 0.038 285.2)",
+          "oklch(95% 0.038 285.2)"
+        ]
+      },
+      "veil-dark": {
+        "role": "neutral",
+        "displayName": "Veil, Dark",
+        "canonical": "rgba(8, 7, 16, 0.68)",
+        "source": "--veil under prefers-color-scheme: dark",
+        "tonalRamp": [
+          "oklch(15% 0.020 289.2)",
+          "oklch(26% 0.020 289.2)",
+          "oklch(38% 0.020 289.2)",
+          "oklch(50% 0.020 289.2)",
+          "oklch(62% 0.020 289.2)",
+          "oklch(74% 0.020 289.2)",
+          "oklch(85% 0.020 289.2)",
+          "oklch(95% 0.020 289.2)"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink, Dark",
+        "canonical": "#f2f0da",
+        "source": "--ink under prefers-color-scheme: dark",
+        "tonalRamp": [
+          "oklch(15% 0.029 102.7)",
+          "oklch(26% 0.029 102.7)",
+          "oklch(38% 0.029 102.7)",
+          "oklch(50% 0.029 102.7)",
+          "oklch(62% 0.029 102.7)",
+          "oklch(74% 0.029 102.7)",
+          "oklch(85% 0.029 102.7)",
+          "oklch(95% 0.029 102.7)"
+        ]
+      },
+      "ink-2-dark": {
+        "role": "neutral",
+        "displayName": "Ink, Secondary, Dark",
+        "canonical": "#cdcabb",
+        "source": "--ink-2 under prefers-color-scheme: dark",
+        "tonalRamp": [
+          "oklch(15% 0.021 97.6)",
+          "oklch(26% 0.021 97.6)",
+          "oklch(38% 0.021 97.6)",
+          "oklch(50% 0.021 97.6)",
+          "oklch(62% 0.021 97.6)",
+          "oklch(74% 0.021 97.6)",
+          "oklch(85% 0.021 97.6)",
+          "oklch(95% 0.021 97.6)"
+        ]
+      },
+      "ink-3-dark": {
+        "role": "neutral",
+        "displayName": "Ink, Tertiary, Dark",
+        "canonical": "#aba89b",
+        "source": "--ink-3 under prefers-color-scheme: dark",
+        "tonalRamp": [
+          "oklch(15% 0.019 96.2)",
+          "oklch(26% 0.019 96.2)",
+          "oklch(38% 0.019 96.2)",
+          "oklch(50% 0.019 96.2)",
+          "oklch(62% 0.019 96.2)",
+          "oklch(74% 0.019 96.2)",
+          "oklch(85% 0.019 96.2)",
+          "oklch(95% 0.019 96.2)"
+        ]
+      },
+      "edge-dark": {
+        "role": "neutral",
+        "displayName": "Edge, Dark",
+        "canonical": "#0b0a14",
+        "source": "--edge under prefers-color-scheme: dark",
+        "tonalRamp": [
+          "oklch(15% 0.021 288.2)",
+          "oklch(26% 0.021 288.2)",
+          "oklch(38% 0.021 288.2)",
+          "oklch(50% 0.021 288.2)",
+          "oklch(62% 0.021 288.2)",
+          "oklch(74% 0.021 288.2)",
+          "oklch(85% 0.021 288.2)",
+          "oklch(95% 0.021 288.2)"
+        ]
+      },
+      "hair-dark": {
+        "role": "neutral",
+        "displayName": "Hairline, Dark",
+        "canonical": "rgba(242, 240, 218, 0.16)",
+        "source": "--hair under prefers-color-scheme: dark",
+        "tonalRamp": [
+          "oklch(15% 0.029 102.7)",
+          "oklch(26% 0.029 102.7)",
+          "oklch(38% 0.029 102.7)",
+          "oklch(50% 0.029 102.7)",
+          "oklch(62% 0.029 102.7)",
+          "oklch(74% 0.029 102.7)",
+          "oklch(85% 0.029 102.7)",
+          "oklch(95% 0.029 102.7)"
+        ]
+      },
+      "danger-dark": {
+        "role": "tertiary",
+        "displayName": "Error Red, Dark",
+        "canonical": "#ff9d8f",
+        "source": "--danger under prefers-color-scheme: dark",
+        "tonalRamp": [
+          "oklch(15% 0.120 28.8)",
+          "oklch(26% 0.120 28.8)",
+          "oklch(38% 0.120 28.8)",
+          "oklch(50% 0.120 28.8)",
+          "oklch(62% 0.120 28.8)",
+          "oklch(74% 0.120 28.8)",
+          "oklch(85% 0.120 28.8)",
+          "oklch(95% 0.120 28.8)"
+        ]
+      },
+      "danger-wash-dark": {
+        "role": "tertiary",
+        "displayName": "Error Wash, Dark",
+        "canonical": "#4a211c",
+        "source": "--danger-wash under prefers-color-scheme: dark",
+        "tonalRamp": [
+          "oklch(15% 0.064 28.5)",
+          "oklch(26% 0.064 28.5)",
+          "oklch(38% 0.064 28.5)",
+          "oklch(50% 0.064 28.5)",
+          "oklch(62% 0.064 28.5)",
+          "oklch(74% 0.064 28.5)",
+          "oklch(85% 0.064 28.5)",
+          "oklch(95% 0.064 28.5)"
+        ]
+      },
+      "unstated-dark": {
+        "role": "tertiary",
+        "displayName": "Not Stated, Dark",
+        "canonical": "#8f8a80",
+        "source": "--unstated under prefers-color-scheme: dark",
+        "tonalRamp": [
+          "oklch(15% 0.016 84.6)",
+          "oklch(26% 0.016 84.6)",
+          "oklch(38% 0.016 84.6)",
+          "oklch(50% 0.016 84.6)",
+          "oklch(62% 0.016 84.6)",
+          "oklch(74% 0.016 84.6)",
+          "oklch(85% 0.016 84.6)",
+          "oklch(95% 0.016 84.6)"
+        ]
+      },
+      "game-default": {
+        "role": "secondary",
+        "displayName": "Meadow Default",
+        "canonical": "#7c8a56",
+        "source": "--game on :root",
+        "selector": ":root",
+        "tonalRamp": [
+          "oklch(15% 0.075 120.9)",
+          "oklch(26% 0.075 120.9)",
+          "oklch(38% 0.075 120.9)",
+          "oklch(50% 0.075 120.9)",
+          "oklch(62% 0.075 120.9)",
+          "oklch(74% 0.075 120.9)",
+          "oklch(85% 0.075 120.9)",
+          "oklch(95% 0.075 120.9)"
+        ]
+      },
+      "game-default-field": {
+        "role": "secondary",
+        "displayName": "Meadow Default Field",
+        "canonical": "#dfe6ba",
+        "source": "--game-field on :root",
+        "selector": ":root",
+        "tonalRamp": [
+          "oklch(15% 0.058 114.9)",
+          "oklch(26% 0.058 114.9)",
+          "oklch(38% 0.058 114.9)",
+          "oklch(50% 0.058 114.9)",
+          "oklch(62% 0.058 114.9)",
+          "oklch(74% 0.058 114.9)",
+          "oklch(85% 0.058 114.9)",
+          "oklch(95% 0.058 114.9)"
+        ]
+      },
+      "game-default-deep": {
+        "role": "secondary",
+        "displayName": "Meadow Default Deep",
+        "canonical": "#5d6a3d",
+        "source": "--game-deep on :root; declared, no stylesheet reads it",
+        "selector": ":root",
+        "tonalRamp": [
+          "oklch(15% 0.068 122.0)",
+          "oklch(26% 0.068 122.0)",
+          "oklch(38% 0.068 122.0)",
+          "oklch(50% 0.068 122.0)",
+          "oklch(62% 0.068 122.0)",
+          "oklch(74% 0.068 122.0)",
+          "oklch(85% 0.068 122.0)",
+          "oklch(95% 0.068 122.0)"
+        ]
+      },
+      "game-default-dark": {
+        "role": "secondary",
+        "displayName": "Meadow Default, Dark",
+        "canonical": "#5d6a3d",
+        "source": "--game on :root, dark",
+        "selector": ":root",
+        "tonalRamp": [
+          "oklch(15% 0.068 122.0)",
+          "oklch(26% 0.068 122.0)",
+          "oklch(38% 0.068 122.0)",
+          "oklch(50% 0.068 122.0)",
+          "oklch(62% 0.068 122.0)",
+          "oklch(74% 0.068 122.0)",
+          "oklch(85% 0.068 122.0)",
+          "oklch(95% 0.068 122.0)"
+        ]
+      },
+      "game-default-field-dark": {
+        "role": "secondary",
+        "displayName": "Meadow Default Field, Dark",
+        "canonical": "#333d2a",
+        "source": "--game-field on :root, dark",
+        "selector": ":root",
+        "tonalRamp": [
+          "oklch(15% 0.035 130.6)",
+          "oklch(26% 0.035 130.6)",
+          "oklch(38% 0.035 130.6)",
+          "oklch(50% 0.035 130.6)",
+          "oklch(62% 0.035 130.6)",
+          "oklch(74% 0.035 130.6)",
+          "oklch(85% 0.035 130.6)",
+          "oklch(95% 0.035 130.6)"
+        ]
+      },
+      "game-classic": {
+        "role": "secondary",
+        "displayName": "Classic Blue",
+        "canonical": "#516a96",
+        "source": "--game",
+        "selector": "[data-game=\"classic\"]",
+        "tonalRamp": [
+          "oklch(15% 0.076 261.3)",
+          "oklch(26% 0.076 261.3)",
+          "oklch(38% 0.076 261.3)",
+          "oklch(50% 0.076 261.3)",
+          "oklch(62% 0.076 261.3)",
+          "oklch(74% 0.076 261.3)",
+          "oklch(85% 0.076 261.3)",
+          "oklch(95% 0.076 261.3)"
+        ]
+      },
+      "game-classic-field": {
+        "role": "secondary",
+        "displayName": "Classic Blue Field",
+        "canonical": "#c0cde4",
+        "source": "--game-field",
+        "selector": "[data-game=\"classic\"]",
+        "tonalRamp": [
+          "oklch(15% 0.035 261.9)",
+          "oklch(26% 0.035 261.9)",
+          "oklch(38% 0.035 261.9)",
+          "oklch(50% 0.035 261.9)",
+          "oklch(62% 0.035 261.9)",
+          "oklch(74% 0.035 261.9)",
+          "oklch(85% 0.035 261.9)",
+          "oklch(95% 0.035 261.9)"
+        ]
+      },
+      "game-classic-deep": {
+        "role": "secondary",
+        "displayName": "Classic Blue Deep",
+        "canonical": "#435379",
+        "source": "--game-deep; declared, no stylesheet reads it",
+        "selector": "[data-game=\"classic\"]",
+        "tonalRamp": [
+          "oklch(15% 0.066 266.3)",
+          "oklch(26% 0.066 266.3)",
+          "oklch(38% 0.066 266.3)",
+          "oklch(50% 0.066 266.3)",
+          "oklch(62% 0.066 266.3)",
+          "oklch(74% 0.066 266.3)",
+          "oklch(85% 0.066 266.3)",
+          "oklch(95% 0.066 266.3)"
+        ]
+      },
+      "game-classic-dark": {
+        "role": "secondary",
+        "displayName": "Classic Blue, Dark",
+        "canonical": "#435379",
+        "source": "--game, dark",
+        "selector": "[data-game=\"classic\"]",
+        "tonalRamp": [
+          "oklch(15% 0.066 266.3)",
+          "oklch(26% 0.066 266.3)",
+          "oklch(38% 0.066 266.3)",
+          "oklch(50% 0.066 266.3)",
+          "oklch(62% 0.066 266.3)",
+          "oklch(74% 0.066 266.3)",
+          "oklch(85% 0.066 266.3)",
+          "oklch(95% 0.066 266.3)"
+        ]
+      },
+      "game-classic-field-dark": {
+        "role": "secondary",
+        "displayName": "Classic Blue Field, Dark",
+        "canonical": "#2b3656",
+        "source": "--game-field, dark",
+        "selector": "[data-game=\"classic\"]",
+        "tonalRamp": [
+          "oklch(15% 0.058 268.7)",
+          "oklch(26% 0.058 268.7)",
+          "oklch(38% 0.058 268.7)",
+          "oklch(50% 0.058 268.7)",
+          "oklch(62% 0.058 268.7)",
+          "oklch(74% 0.058 268.7)",
+          "oklch(85% 0.058 268.7)",
+          "oklch(95% 0.058 268.7)"
+        ]
+      },
+      "game-quote": {
+        "role": "secondary",
+        "displayName": "Quote Clay",
+        "canonical": "#cb9e7b",
+        "source": "--game",
+        "selector": "[data-game=\"quote\"]",
+        "tonalRamp": [
+          "oklch(15% 0.072 59.2)",
+          "oklch(26% 0.072 59.2)",
+          "oklch(38% 0.072 59.2)",
+          "oklch(50% 0.072 59.2)",
+          "oklch(62% 0.072 59.2)",
+          "oklch(74% 0.072 59.2)",
+          "oklch(85% 0.072 59.2)",
+          "oklch(95% 0.072 59.2)"
+        ]
+      },
+      "game-quote-field": {
+        "role": "secondary",
+        "displayName": "Quote Clay Field",
+        "canonical": "#f0dcc9",
+        "source": "--game-field",
+        "selector": "[data-game=\"quote\"]",
+        "tonalRamp": [
+          "oklch(15% 0.034 65.9)",
+          "oklch(26% 0.034 65.9)",
+          "oklch(38% 0.034 65.9)",
+          "oklch(50% 0.034 65.9)",
+          "oklch(62% 0.034 65.9)",
+          "oklch(74% 0.034 65.9)",
+          "oklch(85% 0.034 65.9)",
+          "oklch(95% 0.034 65.9)"
+        ]
+      },
+      "game-quote-deep": {
+        "role": "secondary",
+        "displayName": "Quote Clay Deep",
+        "canonical": "#a37e64",
+        "source": "--game-deep; declared, no stylesheet reads it",
+        "selector": "[data-game=\"quote\"]",
+        "tonalRamp": [
+          "oklch(15% 0.059 56.5)",
+          "oklch(26% 0.059 56.5)",
+          "oklch(38% 0.059 56.5)",
+          "oklch(50% 0.059 56.5)",
+          "oklch(62% 0.059 56.5)",
+          "oklch(74% 0.059 56.5)",
+          "oklch(85% 0.059 56.5)",
+          "oklch(95% 0.059 56.5)"
+        ]
+      },
+      "game-quote-dark": {
+        "role": "secondary",
+        "displayName": "Quote Clay, Dark",
+        "canonical": "#8a6850",
+        "source": "--game, dark",
+        "selector": "[data-game=\"quote\"]",
+        "tonalRamp": [
+          "oklch(15% 0.056 56.4)",
+          "oklch(26% 0.056 56.4)",
+          "oklch(38% 0.056 56.4)",
+          "oklch(50% 0.056 56.4)",
+          "oklch(62% 0.056 56.4)",
+          "oklch(74% 0.056 56.4)",
+          "oklch(85% 0.056 56.4)",
+          "oklch(95% 0.056 56.4)"
+        ]
+      },
+      "game-quote-field-dark": {
+        "role": "secondary",
+        "displayName": "Quote Clay Field, Dark",
+        "canonical": "#4b392f",
+        "source": "--game-field, dark",
+        "selector": "[data-game=\"quote\"]",
+        "tonalRamp": [
+          "oklch(15% 0.031 50.4)",
+          "oklch(26% 0.031 50.4)",
+          "oklch(38% 0.031 50.4)",
+          "oklch(50% 0.031 50.4)",
+          "oklch(62% 0.031 50.4)",
+          "oklch(74% 0.031 50.4)",
+          "oklch(85% 0.031 50.4)",
+          "oklch(95% 0.031 50.4)"
+        ]
+      },
+      "game-emoji": {
+        "role": "secondary",
+        "displayName": "Emoji Violet",
+        "canonical": "#9682ab",
+        "source": "--game",
+        "selector": "[data-game=\"emoji\"]",
+        "tonalRamp": [
+          "oklch(15% 0.064 306.8)",
+          "oklch(26% 0.064 306.8)",
+          "oklch(38% 0.064 306.8)",
+          "oklch(50% 0.064 306.8)",
+          "oklch(62% 0.064 306.8)",
+          "oklch(74% 0.064 306.8)",
+          "oklch(85% 0.064 306.8)",
+          "oklch(95% 0.064 306.8)"
+        ]
+      },
+      "game-emoji-field": {
+        "role": "secondary",
+        "displayName": "Emoji Violet Field",
+        "canonical": "#ddd4ea",
+        "source": "--game-field",
+        "selector": "[data-game=\"emoji\"]",
+        "tonalRamp": [
+          "oklch(15% 0.031 304.2)",
+          "oklch(26% 0.031 304.2)",
+          "oklch(38% 0.031 304.2)",
+          "oklch(50% 0.031 304.2)",
+          "oklch(62% 0.031 304.2)",
+          "oklch(74% 0.031 304.2)",
+          "oklch(85% 0.031 304.2)",
+          "oklch(95% 0.031 304.2)"
+        ]
+      },
+      "game-emoji-deep": {
+        "role": "secondary",
+        "displayName": "Emoji Violet Deep",
+        "canonical": "#796889",
+        "source": "--game-deep; declared, no stylesheet reads it",
+        "selector": "[data-game=\"emoji\"]",
+        "tonalRamp": [
+          "oklch(15% 0.054 308.0)",
+          "oklch(26% 0.054 308.0)",
+          "oklch(38% 0.054 308.0)",
+          "oklch(50% 0.054 308.0)",
+          "oklch(62% 0.054 308.0)",
+          "oklch(74% 0.054 308.0)",
+          "oklch(85% 0.054 308.0)",
+          "oklch(95% 0.054 308.0)"
+        ]
+      },
+      "game-emoji-dark": {
+        "role": "secondary",
+        "displayName": "Emoji Violet, Dark",
+        "canonical": "#6b5a7d",
+        "source": "--game, dark",
+        "selector": "[data-game=\"emoji\"]",
+        "tonalRamp": [
+          "oklch(15% 0.058 306.5)",
+          "oklch(26% 0.058 306.5)",
+          "oklch(38% 0.058 306.5)",
+          "oklch(50% 0.058 306.5)",
+          "oklch(62% 0.058 306.5)",
+          "oklch(74% 0.058 306.5)",
+          "oklch(85% 0.058 306.5)",
+          "oklch(95% 0.058 306.5)"
+        ]
+      },
+      "game-emoji-field-dark": {
+        "role": "secondary",
+        "displayName": "Emoji Violet Field, Dark",
+        "canonical": "#3b3352",
+        "source": "--game-field, dark",
+        "selector": "[data-game=\"emoji\"]",
+        "tonalRamp": [
+          "oklch(15% 0.054 295.3)",
+          "oklch(26% 0.054 295.3)",
+          "oklch(38% 0.054 295.3)",
+          "oklch(50% 0.054 295.3)",
+          "oklch(62% 0.054 295.3)",
+          "oklch(74% 0.054 295.3)",
+          "oklch(85% 0.054 295.3)",
+          "oklch(95% 0.054 295.3)"
+        ]
+      },
+      "game-verse": {
+        "role": "secondary",
+        "displayName": "Verse Leaf",
+        "canonical": "#a5c561",
+        "source": "--game",
+        "selector": "[data-game=\"verse\"]",
+        "tonalRamp": [
+          "oklch(15% 0.133 124.1)",
+          "oklch(26% 0.133 124.1)",
+          "oklch(38% 0.133 124.1)",
+          "oklch(50% 0.133 124.1)",
+          "oklch(62% 0.133 124.1)",
+          "oklch(74% 0.133 124.1)",
+          "oklch(85% 0.133 124.1)",
+          "oklch(95% 0.133 124.1)"
+        ]
+      },
+      "game-verse-field": {
+        "role": "secondary",
+        "displayName": "Verse Leaf Field",
+        "canonical": "#dcebb6",
+        "source": "--game-field",
+        "selector": "[data-game=\"verse\"]",
+        "tonalRamp": [
+          "oklch(15% 0.071 120.7)",
+          "oklch(26% 0.071 120.7)",
+          "oklch(38% 0.071 120.7)",
+          "oklch(50% 0.071 120.7)",
+          "oklch(62% 0.071 120.7)",
+          "oklch(74% 0.071 120.7)",
+          "oklch(85% 0.071 120.7)",
+          "oklch(95% 0.071 120.7)"
+        ]
+      },
+      "game-verse-deep": {
+        "role": "secondary",
+        "displayName": "Verse Leaf Deep",
+        "canonical": "#849c4d",
+        "source": "--game-deep; declared, no stylesheet reads it",
+        "selector": "[data-game=\"verse\"]",
+        "tonalRamp": [
+          "oklch(15% 0.109 123.3)",
+          "oklch(26% 0.109 123.3)",
+          "oklch(38% 0.109 123.3)",
+          "oklch(50% 0.109 123.3)",
+          "oklch(62% 0.109 123.3)",
+          "oklch(74% 0.109 123.3)",
+          "oklch(85% 0.109 123.3)",
+          "oklch(95% 0.109 123.3)"
+        ]
+      },
+      "game-verse-dark": {
+        "role": "secondary",
+        "displayName": "Verse Leaf, Dark",
+        "canonical": "#6d8340",
+        "source": "--game, dark",
+        "selector": "[data-game=\"verse\"]",
+        "tonalRamp": [
+          "oklch(15% 0.096 124.4)",
+          "oklch(26% 0.096 124.4)",
+          "oklch(38% 0.096 124.4)",
+          "oklch(50% 0.096 124.4)",
+          "oklch(62% 0.096 124.4)",
+          "oklch(74% 0.096 124.4)",
+          "oklch(85% 0.096 124.4)",
+          "oklch(95% 0.096 124.4)"
+        ]
+      },
+      "game-verse-field-dark": {
+        "role": "secondary",
+        "displayName": "Verse Leaf Field, Dark",
+        "canonical": "#35452a",
+        "source": "--game-field, dark",
+        "selector": "[data-game=\"verse\"]",
+        "tonalRamp": [
+          "oklch(15% 0.049 133.2)",
+          "oklch(26% 0.049 133.2)",
+          "oklch(38% 0.049 133.2)",
+          "oklch(50% 0.049 133.2)",
+          "oklch(62% 0.049 133.2)",
+          "oklch(74% 0.049 133.2)",
+          "oklch(85% 0.049 133.2)",
+          "oklch(95% 0.049 133.2)"
+        ]
+      },
+      "game-scripture-or-shakespeare": {
+        "role": "secondary",
+        "displayName": "Scripture or Shakespeare Plum",
+        "canonical": "#b79a94",
+        "source": "--game",
+        "selector": "[data-game=\"scripture-or-shakespeare\"]",
+        "tonalRamp": [
+          "oklch(15% 0.036 31.7)",
+          "oklch(26% 0.036 31.7)",
+          "oklch(38% 0.036 31.7)",
+          "oklch(50% 0.036 31.7)",
+          "oklch(62% 0.036 31.7)",
+          "oklch(74% 0.036 31.7)",
+          "oklch(85% 0.036 31.7)",
+          "oklch(95% 0.036 31.7)"
+        ]
+      },
+      "game-scripture-or-shakespeare-field": {
+        "role": "secondary",
+        "displayName": "Scripture or Shakespeare Plum Field",
+        "canonical": "#ecdcd7",
+        "source": "--game-field",
+        "selector": "[data-game=\"scripture-or-shakespeare\"]",
+        "tonalRamp": [
+          "oklch(15% 0.019 38.1)",
+          "oklch(26% 0.019 38.1)",
+          "oklch(38% 0.019 38.1)",
+          "oklch(50% 0.019 38.1)",
+          "oklch(62% 0.019 38.1)",
+          "oklch(74% 0.019 38.1)",
+          "oklch(85% 0.019 38.1)",
+          "oklch(95% 0.019 38.1)"
+        ]
+      },
+      "game-scripture-or-shakespeare-deep": {
+        "role": "secondary",
+        "displayName": "Scripture or Shakespeare Plum Deep",
+        "canonical": "#937b75",
+        "source": "--game-deep; declared, no stylesheet reads it",
+        "selector": "[data-game=\"scripture-or-shakespeare\"]",
+        "tonalRamp": [
+          "oklch(15% 0.031 34.3)",
+          "oklch(26% 0.031 34.3)",
+          "oklch(38% 0.031 34.3)",
+          "oklch(50% 0.031 34.3)",
+          "oklch(62% 0.031 34.3)",
+          "oklch(74% 0.031 34.3)",
+          "oklch(85% 0.031 34.3)",
+          "oklch(95% 0.031 34.3)"
+        ]
+      },
+      "game-scripture-or-shakespeare-dark": {
+        "role": "secondary",
+        "displayName": "Scripture or Shakespeare Plum, Dark",
+        "canonical": "#7d6660",
+        "source": "--game, dark",
+        "selector": "[data-game=\"scripture-or-shakespeare\"]",
+        "tonalRamp": [
+          "oklch(15% 0.031 35.0)",
+          "oklch(26% 0.031 35.0)",
+          "oklch(38% 0.031 35.0)",
+          "oklch(50% 0.031 35.0)",
+          "oklch(62% 0.031 35.0)",
+          "oklch(74% 0.031 35.0)",
+          "oklch(85% 0.031 35.0)",
+          "oklch(95% 0.031 35.0)"
+        ]
+      },
+      "game-scripture-or-shakespeare-field-dark": {
+        "role": "secondary",
+        "displayName": "Scripture or Shakespeare Plum Field, Dark",
+        "canonical": "#46383b",
+        "source": "--game-field, dark",
+        "selector": "[data-game=\"scripture-or-shakespeare\"]",
+        "tonalRamp": [
+          "oklch(15% 0.020 3.8)",
+          "oklch(26% 0.020 3.8)",
+          "oklch(38% 0.020 3.8)",
+          "oklch(50% 0.020 3.8)",
+          "oklch(62% 0.020 3.8)",
+          "oklch(74% 0.020 3.8)",
+          "oklch(85% 0.020 3.8)",
+          "oklch(95% 0.020 3.8)"
+        ]
+      },
+      "meadow-sky": {
+        "role": "neutral",
+        "displayName": "Meadow Sky",
+        "canonical": "#cfe0c0",
+        "source": "literal in home.css and shell.css, behind the meadow art",
+        "tonalRamp": [
+          "oklch(15% 0.047 130.2)",
+          "oklch(26% 0.047 130.2)",
+          "oklch(38% 0.047 130.2)",
+          "oklch(50% 0.047 130.2)",
+          "oklch(62% 0.047 130.2)",
+          "oklch(74% 0.047 130.2)",
+          "oklch(85% 0.047 130.2)",
+          "oklch(95% 0.047 130.2)"
+        ]
+      },
+      "wood-frame": {
+        "role": "neutral",
+        "displayName": "Board Frame Wood",
+        "canonical": "#6e461e",
+        "source": "literal in game.css, the 10px board frame border",
+        "tonalRamp": [
+          "oklch(15% 0.077 63.0)",
+          "oklch(26% 0.077 63.0)",
+          "oklch(38% 0.077 63.0)",
+          "oklch(50% 0.077 63.0)",
+          "oklch(62% 0.077 63.0)",
+          "oklch(74% 0.077 63.0)",
+          "oklch(85% 0.077 63.0)",
+          "oklch(95% 0.077 63.0)"
+        ]
+      },
+      "medal-silver": {
+        "role": "tertiary",
+        "displayName": "Second Place Silver",
+        "canonical": "#cfd3d6",
+        "source": "literal in leaderboard.css",
+        "tonalRamp": [
+          "oklch(15% 0.006 239.8)",
+          "oklch(26% 0.006 239.8)",
+          "oklch(38% 0.006 239.8)",
+          "oklch(50% 0.006 239.8)",
+          "oklch(62% 0.006 239.8)",
+          "oklch(74% 0.006 239.8)",
+          "oklch(85% 0.006 239.8)",
+          "oklch(95% 0.006 239.8)"
+        ]
+      },
+      "medal-bronze": {
+        "role": "tertiary",
+        "displayName": "Third Place Bronze",
+        "canonical": "#dba878",
+        "source": "literal in leaderboard.css",
+        "tonalRamp": [
+          "oklch(15% 0.087 64.2)",
+          "oklch(26% 0.087 64.2)",
+          "oklch(38% 0.087 64.2)",
+          "oklch(50% 0.087 64.2)",
+          "oklch(62% 0.087 64.2)",
+          "oklch(74% 0.087 64.2)",
+          "oklch(85% 0.087 64.2)",
+          "oklch(95% 0.087 64.2)"
+        ]
+      },
+      "badge-night": {
+        "role": "neutral",
+        "displayName": "Streak Badge Night",
+        "canonical": "#1a1428",
+        "source": "literal in kit.css",
+        "tonalRamp": [
+          "oklch(15% 0.039 296.7)",
+          "oklch(26% 0.039 296.7)",
+          "oklch(38% 0.039 296.7)",
+          "oklch(50% 0.039 296.7)",
+          "oklch(62% 0.039 296.7)",
+          "oklch(74% 0.039 296.7)",
+          "oklch(85% 0.039 296.7)",
+          "oklch(95% 0.039 296.7)"
+        ]
+      },
+      "badge-cream": {
+        "role": "neutral",
+        "displayName": "Streak Badge Cream",
+        "canonical": "#f4ead2",
+        "source": "literal in kit.css",
+        "tonalRamp": [
+          "oklch(15% 0.033 88.1)",
+          "oklch(26% 0.033 88.1)",
+          "oklch(38% 0.033 88.1)",
+          "oklch(50% 0.033 88.1)",
+          "oklch(62% 0.033 88.1)",
+          "oklch(74% 0.033 88.1)",
+          "oklch(85% 0.033 88.1)",
+          "oklch(95% 0.033 88.1)"
+        ]
+      },
+      "reveal-disc": {
+        "role": "neutral",
+        "displayName": "Reveal Disc",
+        "canonical": "#f4efe0",
+        "source": "literal in sheets.css, behind the reveal picture",
+        "tonalRamp": [
+          "oklch(15% 0.021 91.6)",
+          "oklch(26% 0.021 91.6)",
+          "oklch(38% 0.021 91.6)",
+          "oklch(50% 0.021 91.6)",
+          "oklch(62% 0.021 91.6)",
+          "oklch(74% 0.021 91.6)",
+          "oklch(85% 0.021 91.6)",
+          "oklch(95% 0.021 91.6)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The answer name on the reveal. 1.5rem when the viewport is under 480px tall.",
+        "source": "--font-display; Fredoka bundled at 600 and 700 (latin) through @fontsource/fredoka"
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Tab screen titles. Other headings step down: 1.5rem guide topic, 1.375rem state messages, 1.25rem the puzzle number on Today."
+      },
+      "title-lg": {
+        "displayName": "Large Title",
+        "purpose": "Sheet titles and the result heading."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Game names on stall cards (600) and the header plate (700)."
+      },
+      "button": {
+        "displayName": "Button",
+        "purpose": "Button labels, answer choices, the next-game label, desktop top tabs. Small 0.9375rem, large 1.1875rem."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Paragraphs and the text input, in the device's system font.",
+        "source": "--font-ui"
+      },
+      "row": {
+        "displayName": "Row",
+        "purpose": "Guess names, leaderboard names, name list rows, the toast. 600 or 700."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Segments, topic pills, stat pills. 600 or 700."
+      },
+      "status": {
+        "displayName": "Status",
+        "purpose": "The line under a game name, leaderboard notes, the date, hint pills. Set in ink-2."
+      },
+      "tab": {
+        "displayName": "Tab",
+        "purpose": "Tab bar labels, the header plate's second line, guess numbers."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Tile category captions and tile values. 11px is the floor."
+      },
+      "passage": {
+        "displayName": "Passage",
+        "purpose": "Quoted Bible and Shakespeare text. 1.25rem in Scripture or Shakespeare and from 700px by 700px up.",
+        "source": "--font-read"
+      }
+    },
+    "shape": [
+      {
+        "name": "line",
+        "value": "2px",
+        "purpose": "--line. The ink outline on every container and control, solid, in --edge."
+      },
+      {
+        "name": "line-dashed",
+        "value": "2px dashed var(--ink-3)",
+        "purpose": "A slot that is waiting: a hidden emoji, the result card while it is drawn."
+      },
+      {
+        "name": "hairline",
+        "value": "1px solid var(--hair)",
+        "purpose": "Inside sheets only: the footer divider and the border of name rows."
+      },
+      {
+        "name": "icon-stroke",
+        "value": "2.2px",
+        "purpose": "Outline SVG icons on a 24px grid, round caps and joins, in the current text colour."
+      },
+      {
+        "name": "focus-outline",
+        "value": "3px solid var(--ink), offset 2px, radius 6px",
+        "purpose": "Keyboard focus on any control. The outline is gold in the dark scheme."
+      }
+    ],
+    "shadows": [
+      {
+        "name": "lip",
+        "value": "0 3px 0 var(--edge)",
+        "purpose": "--lip. The hard ink lip under push buttons and pressable cards: medium and large buttons, stall cards, answer choices, the next-game card."
+      },
+      {
+        "name": "lip-short",
+        "value": "0 2px 0 var(--edge)",
+        "purpose": "The same lip on small things: small buttons, floating icon buttons, the Play pill, stall cards on a landscape phone."
+      },
+      {
+        "name": "lip-pressed",
+        "value": "0 1px 0 var(--edge)",
+        "purpose": "The lip while pressed. The element also moves down 2px."
+      },
+      {
+        "name": "lift",
+        "value": "0 10px 22px -12px rgba(26, 18, 16, 0.45)",
+        "purpose": "--lift. The soft shadow under things that float: dialogs and the side panel on wide screens, the toast, the suggestion list."
+      },
+      {
+        "name": "lift-dark",
+        "value": "0 12px 26px -12px rgba(0, 0, 0, 0.7)",
+        "purpose": "--lift in the dark scheme."
+      },
+      {
+        "name": "sheet-phone",
+        "value": "0 -12px 30px -18px rgba(0, 0, 0, 0.55)",
+        "purpose": "The upward shadow of a bottom sheet on phones. A literal in kit.css."
+      },
+      {
+        "name": "board-frame",
+        "value": "0 0 0 2px #231a12, inset 0 0 0 2px #231a12, 0 18px 30px -16px rgba(26, 18, 16, 0.6)",
+        "purpose": "Ink lines inside and outside the wood border, plus one soft shadow under the frame. From 700px by 560px."
+      },
+      {
+        "name": "ring-inset",
+        "value": "inset 0 0 0 2px var(--edge)",
+        "purpose": "The outline of a filled chip inside another control: the selected segment, a revealed letter, the top three rank discs."
+      },
+      {
+        "name": "ring-focus-field",
+        "value": "0 0 0 3px var(--gold)",
+        "purpose": "The guess field while focused."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "--ease-out. The default easing for presses, rows, sheets, flips, and screen changes."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "--ease-in-out. Declared in tokens.css. No rule reads it yet."
+      },
+      {
+        "name": "press",
+        "value": "90ms ease-out",
+        "purpose": "Buttons and pressable cards move down 2px and the lip shrinks to 1px. Icon buttons scale to 0.94, the satchel to 0.92."
+      },
+      {
+        "name": "hover-fill",
+        "value": "140ms ease",
+        "purpose": "Button and choice fill changes on hover. Name rows use 120ms."
+      },
+      {
+        "name": "select-fill",
+        "value": "160ms ease",
+        "purpose": "Segments, topic pills, desktop top tabs. The tab bar pill uses 200ms ease-out."
+      },
+      {
+        "name": "guess-open",
+        "value": "240ms ease-out",
+        "purpose": "A Classic guess row opens from 0fr to 1fr. The chevron turns in 220ms."
+      },
+      {
+        "name": "screen-forward-back",
+        "value": "280ms ease-out",
+        "purpose": "View transition between Today and a game: the old screen slides 12% and fades, the new one comes in from 16%."
+      },
+      {
+        "name": "screen-tab",
+        "value": "160ms ease-out",
+        "purpose": "View transition between tabs, a cross-fade."
+      },
+      {
+        "name": "stall-travel",
+        "value": "420ms ease-out",
+        "purpose": "The stall art moves from its card to the game header plate (view-transition-name: stall)."
+      },
+      {
+        "name": "guess-in",
+        "value": "320ms ease-out",
+        "purpose": "A new guess row drops in from 10px above."
+      },
+      {
+        "name": "tile-flip",
+        "value": "460ms ease-out, 80ms stagger, 120ms delay",
+        "purpose": "The six tiles of a new guess turn over one after another. Values fade in over 240ms."
+      },
+      {
+        "name": "shake",
+        "value": "340ms ease",
+        "purpose": "The guess row shakes sideways when a guess is refused."
+      },
+      {
+        "name": "pop-in",
+        "value": "320ms ease-out",
+        "purpose": "A new hint, a revealed letter, a shown emoji: scale from 0.8."
+      },
+      {
+        "name": "sheet-in",
+        "value": "320ms ease-out",
+        "purpose": "A sheet rises from 60% down. Dialogs rise 18px from 0.98 scale. The side panel comes in from the right. The veil fades in 200ms."
+      },
+      {
+        "name": "sheet-out",
+        "value": "180ms ease-in",
+        "purpose": "A sheet leaves. Dragging the header down more than 110px, or 40px with a flick, closes it. Snap back takes 220ms."
+      },
+      {
+        "name": "reveal",
+        "value": "burst 900ms, window 520ms at 80ms, confetti 1100ms at 160ms, guide 420ms at 380ms, text 420ms from 260ms",
+        "purpose": "The reveal sequence, all ease-out. Drizzle on a miss loops at 900ms linear."
+      },
+      {
+        "name": "toast",
+        "value": "260ms ease-out in, 3200ms on screen",
+        "purpose": "The toast rises 12px into place."
+      },
+      {
+        "name": "loading",
+        "value": "skeleton 1.3s, dots 1s, card wait 1.2s",
+        "purpose": "Looping placeholders, ease-in-out."
+      },
+      {
+        "name": "count-up",
+        "value": "700ms cubic ease-out",
+        "purpose": "The streak count on Today counts up the first time it is shown."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce",
+        "purpose": "Every keyframe animation and view transition is off and the streak does not count up. Screens change at once. Short CSS transitions on press, colour, and the opening of a guess row still run."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "portrait-phone",
+        "value": "base, no query; 360px by 640px is the floor",
+        "purpose": "One column: meadow band, Today row, five stall cards, tab bar."
+      },
+      {
+        "name": "narrow-phone",
+        "value": "(max-width: 379px), (max-width: 380px), (max-width: 420px)",
+        "purpose": "Guess chips 20px; leaderboard boxes 20px; answer choices stack icon over label."
+      },
+      {
+        "name": "portrait-phone-guide",
+        "value": "(max-width: 599px) and (orientation: portrait)",
+        "purpose": "The sheep is placed on the band's ground beside the bubble."
+      },
+      {
+        "name": "small-portrait",
+        "value": "(max-height: 700px) and (orientation: portrait)",
+        "purpose": "Band 136px, Today row 52px, tighter gaps, game header 72px."
+      },
+      {
+        "name": "landscape-phone",
+        "value": "(max-height: 480px) and (orientation: landscape)",
+        "purpose": "Two columns on Today and in a game. Sheets go full height at (max-height: 480px)."
+      },
+      {
+        "name": "tablet",
+        "value": "(min-width: 600px)",
+        "purpose": "Today column centred at 620px, landscape meadow art, larger leaderboard boxes."
+      },
+      {
+        "name": "board-frame",
+        "value": "(min-width: 700px) and (min-height: 560px)",
+        "purpose": "The game screen fills with the game field and the board sits in the wooden frame, 660px wide."
+      },
+      {
+        "name": "roomy-board",
+        "value": "(min-width: 700px) and (min-height: 700px)",
+        "purpose": "Every guess row stays open, tiles grow to 68px, passages to 1.25rem."
+      },
+      {
+        "name": "desktop",
+        "value": "(min-width: 900px) and (min-height: 560px)",
+        "purpose": "Top bar replaces the tab bar, stalls stand side by side up to 1120px."
+      },
+      {
+        "name": "desktop-sheets",
+        "value": "(min-width: 900px)",
+        "purpose": "Sheets become centred dialogs. The name list is a side panel."
+      },
+      {
+        "name": "minimized",
+        "value": "(max-width: 259px), (max-height: 199px)",
+        "purpose": "Discord's picture-in-picture tile: the wordmark and today's five boxes only."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The gold key with an ink line and a 3px lip. The next action in a view.",
+      "html": "<button class='ds-btn-primary'>Guess</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border: var(--line, 2px) solid var(--edge, #231a12); border-radius: var(--r-ctl, 14px); background: var(--gold, #e8c04a); color: var(--on-gold, #231a12); font-family: var(--font-display, Fredoka, ui-rounded, system-ui, sans-serif); font-weight: 600; font-size: 1.0625rem; line-height: 1; white-space: nowrap; cursor: pointer; box-shadow: 0 3px 0 var(--edge, #231a12); transition: transform 90ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 90ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease; } .ds-btn-primary:hover { background: var(--gold-hi, #f3d470); } .ds-btn-primary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge, #231a12); } .ds-btn-primary:focus-visible { outline: 3px solid var(--ink, #231a12); outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "The same key in raised paper, for the actions beside the primary one.",
+      "html": "<button class='ds-btn-secondary'><svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 4v11M8 11.5l4 4 4-4'/><path d='M5 19.5h14'/></svg>Save image</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 18px; border: var(--line, 2px) solid var(--edge, #231a12); border-radius: var(--r-ctl, 14px); background: var(--paper-raised, #fbfaee); color: var(--ink, #231a12); font-family: var(--font-display, Fredoka, ui-rounded, system-ui, sans-serif); font-weight: 600; font-size: 1.0625rem; line-height: 1; white-space: nowrap; cursor: pointer; box-shadow: 0 3px 0 var(--edge, #231a12); transition: transform 90ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 90ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease; } .ds-btn-secondary:hover { background: var(--paper, #f5f4e1); } .ds-btn-secondary:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge, #231a12); } .ds-btn-secondary:focus-visible { outline: 3px solid var(--ink, #231a12); outline-offset: 2px; }"
+    },
+    {
+      "name": "Floating Icon Button",
+      "kind": "button",
+      "refersTo": "icon-button-float",
+      "description": "A 44px paper circle with the outline and a 2px lip. Back and Help over the game backdrop.",
+      "html": "<button class='ds-icon-float' aria-label='Back to games'><svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M14.5 5.5 8 12l6.5 6.5'/></svg></button>",
+      "css": ".ds-icon-float { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: var(--line, 2px) solid var(--edge, #231a12); background: var(--paper-raised, #fbfaee); color: var(--ink, #231a12); box-shadow: 0 2px 0 var(--edge, #231a12); cursor: pointer; transition: background-color 140ms ease, transform 90ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-icon-float:active { transform: scale(0.94); } .ds-icon-float:focus-visible { outline: 3px solid var(--ink, #231a12); outline-offset: 2px; }"
+    },
+    {
+      "name": "Stat Pill",
+      "kind": "chip",
+      "refersTo": "pill-stat",
+      "description": "Ink on cream in both schemes, because it sits on the meadow art. Holds the streak or the countdown.",
+      "html": "<span class='ds-stat'><svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='8.5'/><path d='M12 7.5V12l3 2'/></svg><span>39m 17s</span></span>",
+      "css": ".ds-stat { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 11px 0 8px; border-radius: 999px; border: 2px solid #231a12; background: #fbfaee; color: #231a12; font-family: var(--font-ui, system-ui, sans-serif); font-weight: 700; font-size: 0.875rem; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Topic Pills",
+      "kind": "chip",
+      "refersTo": "pill-topic",
+      "description": "Help topics in a row that scrolls sideways. The current topic is gold.",
+      "html": "<div class='ds-topics'><button class='ds-topic ds-topic-on'>Basics</button><button class='ds-topic'>Classic</button><button class='ds-topic'>Quote</button></div>",
+      "css": ".ds-topics { display: flex; gap: 6px; } .ds-topic { flex: 0 0 auto; min-height: 40px; padding: 0 14px; border: var(--line, 2px) solid var(--edge, #231a12); border-radius: 999px; background: var(--paper-raised, #fbfaee); color: var(--ink, #231a12); font-family: var(--font-ui, system-ui, sans-serif); font-weight: 600; font-size: 0.875rem; white-space: nowrap; cursor: pointer; transition: background-color 160ms ease; } .ds-topic-on { background: var(--gold, #e8c04a); color: var(--on-gold, #231a12); } .ds-topic:focus-visible { outline: 3px solid var(--ink, #231a12); outline-offset: 2px; }"
+    },
+    {
+      "name": "Hint Pill",
+      "kind": "chip",
+      "refersTo": "pill-hint",
+      "description": "A hint the server has sent, filled with the game's field colour. No outline.",
+      "html": "<span class='ds-hint'><span class='ds-hint-label'>Testament</span><span class='ds-hint-value'>New</span></span>",
+      "css": ".ds-hint { --game-field: #c0cde4; display: inline-flex; align-items: baseline; gap: 6px; min-height: 28px; padding: 4px 10px; border-radius: 999px; background: var(--game-field); color: #231a12; font-family: var(--font-ui, system-ui, sans-serif); font-size: 0.8125rem; line-height: 1.25; } .ds-hint-label { color: #54463a; font-weight: 600; } .ds-hint-value { font-weight: 700; }"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "nav",
+      "refersTo": "segmented",
+      "description": "One choice out of a few: leaderboard periods, the testament filter, Card or Your guesses.",
+      "html": "<div class='ds-segmented' role='group' aria-label='Period'><button class='ds-segment ds-segment-on' aria-pressed='true'>Today</button><button class='ds-segment' aria-pressed='false'>Week</button><button class='ds-segment' aria-pressed='false'>Month</button><button class='ds-segment' aria-pressed='false'>All time</button></div>",
+      "css": ".ds-segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; gap: 2px; border: var(--line, 2px) solid var(--edge, #231a12); border-radius: var(--r-ctl, 14px); background: var(--paper-sunk, #e9e8cf); max-width: 362px; } .ds-segment { min-height: 38px; padding: 0 8px; border: 0; border-radius: 10px; background: none; color: var(--ink-2, #54463a); font-family: var(--font-ui, system-ui, sans-serif); font-weight: 600; font-size: 0.875rem; white-space: nowrap; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; } .ds-segment-on { background: var(--gold, #e8c04a); color: var(--on-gold, #231a12); box-shadow: inset 0 0 0 var(--line, 2px) var(--edge, #231a12); } .ds-segment:focus-visible { outline: 3px solid var(--ink, #231a12); outline-offset: 2px; }"
+    },
+    {
+      "name": "Stall Card",
+      "kind": "card",
+      "refersTo": "stall-card",
+      "description": "The main control on Today. The whole card is one button with a 3px lip. In the build the drawn stall stands on the hill in the colour field; the art is a raster and is left out here.",
+      "html": "<button class='ds-stall'><span class='ds-stall-field' aria-hidden='true'></span><span class='ds-stall-copy'><span class='ds-stall-name'>Classic</span><span class='ds-stall-status'>Name the character</span></span><span class='ds-stall-end' aria-hidden='true'><span class='ds-stall-go'>Play</span></span></button>",
+      "css": ".ds-stall { --game: #516a96; --game-field: #c0cde4; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: stretch; width: 100%; max-width: 362px; height: 96px; padding: 0; text-align: left; border: var(--line, 2px) solid var(--edge, #231a12); border-radius: var(--r-card, 18px); background: var(--paper-raised, #fbfaee); color: var(--ink, #231a12); box-shadow: 0 3px 0 var(--edge, #231a12); overflow: hidden; cursor: pointer; transition: transform 90ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 90ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-stall:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge, #231a12); } .ds-stall:focus-visible { outline: 3px solid var(--ink, #231a12); outline-offset: 2px; } .ds-stall-field { height: 100%; aspect-ratio: 1.12; background: radial-gradient(130% 70% at 50% 118%, var(--game) 0 60%, transparent 61%), var(--game-field); border-right: var(--line, 2px) solid var(--edge, #231a12); } .ds-stall-copy { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 4px 6px 4px 12px; } .ds-stall-name { font-family: var(--font-display, Fredoka, ui-rounded, system-ui, sans-serif); font-weight: 600; font-size: 1.125rem; line-height: 1.1; } .ds-stall-status { font-family: var(--font-ui, system-ui, sans-serif); font-size: 0.8125rem; line-height: 1.25; color: var(--ink-2, #54463a); } .ds-stall-end { display: flex; align-items: center; padding: 0 10px 0 4px; } .ds-stall-go { display: grid; place-items: center; min-width: 66px; height: 36px; padding: 0 14px; border: var(--line, 2px) solid var(--edge, #231a12); border-radius: 999px; background: var(--gold, #e8c04a); color: var(--on-gold, #231a12); box-shadow: 0 2px 0 var(--edge, #231a12); font-family: var(--font-display, Fredoka, ui-rounded, system-ui, sans-serif); font-weight: 600; font-size: 0.9375rem; } .ds-stall:hover .ds-stall-go { background: var(--gold-hi, #f3d470); }"
+    },
+    {
+      "name": "Guess Field",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "The text input at the bottom of a game. Focus adds a 3px gold ring outside the ink outline.",
+      "html": "<label class='ds-field'><input type='text' placeholder='Type a name' aria-label='Your guess'></label>",
+      "css": ".ds-field { display: flex; align-items: center; gap: 8px; height: 48px; max-width: 280px; padding: 0 12px; border: var(--line, 2px) solid var(--edge, #231a12); border-radius: var(--r-ctl, 14px); background: var(--paper-raised, #fbfaee); transition: box-shadow 140ms ease; } .ds-field input { flex: 1; width: 100%; min-width: 0; height: 100%; border: 0; outline: 0; background: none; color: var(--ink, #231a12); caret-color: var(--gold-lo, #c99a26); font-family: var(--font-ui, system-ui, sans-serif); font-size: 1rem; } .ds-field input::placeholder { color: var(--ink-3, #6f6050); opacity: 1; } .ds-field:focus-within { box-shadow: 0 0 0 3px var(--gold, #e8c04a); }"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "tabbar",
+      "description": "Pinned at the bottom on phones and tablets. The current tab's icon sits in a gold pill with the ink outline.",
+      "html": "<nav class='ds-tabbar' aria-label='Main'><button class='ds-tab ds-tab-on' aria-current='page'><span class='ds-tab-icon'><svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M7.5 14.5a4.5 4.5 0 0 1 9 0'/><path d='M12 5v2M5.3 7.8l1.4 1.4M18.7 7.8l-1.4 1.4'/><path d='M2.5 19c3-2.6 6.2-3.9 9.5-3.9s6.5 1.3 9.5 3.9'/></svg></span><span>Today</span></button><button class='ds-tab'><span class='ds-tab-icon'><svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M9 20V9.5h6V20'/><path d='M9 13.5H3.5V20M15 15.5h5.5V20'/><path d='M2.5 20h19'/><path d='M12 3.5v2.5'/></svg></span><span>Leaderboard</span></button><button class='ds-tab'><span class='ds-tab-icon'><svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 7c-1.8-1.5-4.3-2-7.5-1.5v12c3.2-.5 5.7 0 7.5 1.5 1.8-1.5 4.3-2 7.5-1.5v-12C16.3 5 13.8 5.5 12 7Z'/><path d='M12 7v12'/></svg></span><span>Guide</span></button></nav>",
+      "css": ".ds-tabbar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; max-width: 390px; padding: 4px 8px; background: var(--paper, #f5f4e1); border-top: var(--line, 2px) solid var(--edge, #231a12); } .ds-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 50px; padding: 0; border: 0; background: none; color: var(--ink-2, #54463a); font-family: var(--font-ui, system-ui, sans-serif); font-size: 0.75rem; font-weight: 600; line-height: 1.2; cursor: pointer; } .ds-tab-icon { display: grid; place-items: center; width: 58px; height: 30px; border-radius: 999px; border: var(--line, 2px) solid transparent; transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-tab-on { color: var(--ink, #231a12); } .ds-tab-on .ds-tab-icon { background: var(--gold, #e8c04a); border-color: var(--edge, #231a12); color: var(--on-gold, #231a12); } .ds-tab:active .ds-tab-icon { transform: scale(0.94); } .ds-tab:focus-visible { outline: 3px solid var(--ink, #231a12); outline-offset: 2px; border-radius: 6px; }"
+    },
+    {
+      "name": "Guess Row with Tiles",
+      "kind": "custom",
+      "refersTo": "guess-row",
+      "description": "An open Classic guess: number, name, and six result tiles with a caption above and the guessed value below. In the build each tile is drawn raster art with its own mark; the squares here stand in for it with the result colours and a corner mark.",
+      "html": "<div class='ds-guess'><div class='ds-guess-head'><span class='ds-guess-no'>3</span><span class='ds-guess-name'>Ipsum Wren</span><svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='m5.5 14.5 6.5-6.5 6.5 6.5'/></svg></div><div class='ds-tiles'><div class='ds-tile-col'><span class='ds-tile-cat'>Testament</span><span class='ds-tile ds-tile-miss' role='img' aria-label='Testament: New. No match.'><i><svg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6 6l12 12M18 6 6 18'/></svg></i></span><span class='ds-tile-value'>New</span></div><div class='ds-tile-col'><span class='ds-tile-cat'>Book</span><span class='ds-tile ds-tile-miss' role='img' aria-label='Book: John. No match.'><i><svg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6 6l12 12M18 6 6 18'/></svg></i></span><span class='ds-tile-value'>John</span></div><div class='ds-tile-col'><span class='ds-tile-cat'>Role</span><span class='ds-tile ds-tile-partial' role='img' aria-label='Role: Poet, Walker. Partial match.'><i><svg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6 12h12'/></svg></i></span><span class='ds-tile-value'>Poet, Walker</span></div><div class='ds-tile-col'><span class='ds-tile-cat'>People</span><span class='ds-tile ds-tile-partial' role='img' aria-label='People: Pinefold. Partial match.'><i><svg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6 12h12'/></svg></i></span><span class='ds-tile-value'>Pinefold</span></div><div class='ds-tile-col'><span class='ds-tile-cat'>Era</span><span class='ds-tile ds-tile-partial' role='img' aria-label='Era: Divided kingdom. Partial match.'><i><svg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6 12h12'/></svg></i></span><span class='ds-tile-value'>Divided kingdom</span></div><div class='ds-tile-col'><span class='ds-tile-cat'>Gender</span><span class='ds-tile ds-tile-match' role='img' aria-label='Gender: Female. Match.'><i><svg width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='m5 12.5 4.5 4.5L19 7.5'/></svg></i></span><span class='ds-tile-value'>Female</span></div></div></div>",
+      "css": ".ds-guess { max-width: 362px; border: var(--line, 2px) solid var(--edge, #231a12); border-radius: 14px; background: var(--paper-raised, #fbfaee); color: var(--ink, #231a12); overflow: hidden; font-family: var(--font-ui, system-ui, sans-serif); } .ds-guess-head { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; color: var(--ink-3, #6f6050); } .ds-guess-no { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--paper-sunk, #e9e8cf); color: var(--ink-2, #54463a); font-size: 0.75rem; font-weight: 700; font-variant-numeric: tabular-nums; } .ds-guess-name { flex: 1 1 auto; min-width: 0; color: var(--ink, #231a12); font-weight: 600; font-size: 0.9375rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ds-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 2px; padding: 0 3px 8px; } .ds-tile-col { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; } .ds-tile-cat { font-size: 0.6875rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; color: var(--ink-3, #6f6050); white-space: nowrap; } .ds-tile { position: relative; display: block; width: 100%; max-width: 60px; aspect-ratio: 1; border: 2px solid #231a12; border-radius: 9px; } .ds-tile i { position: absolute; top: -2px; right: -2px; display: grid; place-items: center; width: 18px; height: 18px; border: 2px solid #231a12; border-radius: 50%; background: #fbfaee; color: #231a12; } .ds-tile-match { background: var(--green, #33a357); } .ds-tile-partial { background: var(--yellow, #e8c04a); } .ds-tile-miss { background: var(--miss, #7b706c); } .ds-tile-value { width: 100%; font-size: 0.6875rem; font-weight: 600; line-height: 1.15; letter-spacing: -0.015em; text-align: center; overflow-wrap: break-word; }"
+    },
+    {
+      "name": "Sheet",
+      "kind": "custom",
+      "refersTo": "sheet",
+      "description": "A paper panel over a veil: grip, title, close button, scrolling body, pinned footer. On phones it rises from the bottom and can be dragged down. From 900px wide it is a centred dialog with the lift shadow.",
+      "html": "<div class='ds-sheet-veil'><div class='ds-sheet' role='dialog' aria-label='How to play'><div class='ds-sheet-head'><span class='ds-sheet-grip' aria-hidden='true'></span><h2 class='ds-sheet-title'>How to play</h2><button class='ds-sheet-close' aria-label='Close help'><svg width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6 6l12 12M18 6 6 18'/></svg></button></div><div class='ds-sheet-body'><p>Each game you finish earns one box. Your five boxes make your row for the day.</p></div><div class='ds-sheet-foot'><button class='ds-sheet-btn'>Got it</button></div></div></div>",
+      "css": ".ds-sheet-veil { display: flex; align-items: flex-end; justify-content: center; padding: 28px 0 0; background: var(--veil, rgba(26, 18, 16, 0.5)); } .ds-sheet { width: min(100%, 360px); display: flex; flex-direction: column; background: var(--paper, #f5f4e1); color: var(--ink, #231a12); border: var(--line, 2px) solid var(--edge, #231a12); border-bottom: 0; border-radius: 24px 24px 0 0; box-shadow: 0 -12px 30px -18px rgba(0, 0, 0, 0.55); overflow: hidden; font-family: var(--font-ui, system-ui, sans-serif); } .ds-sheet-head { position: relative; display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 12px 6px 4px 14px; } .ds-sheet-grip { position: absolute; top: 6px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 999px; background: var(--hair, rgba(35, 26, 18, 0.16)); } .ds-sheet-title { flex: 1; margin: 0; font-family: var(--font-display, Fredoka, ui-rounded, system-ui, sans-serif); font-weight: 700; font-size: 1.3125rem; line-height: 1.15; } .ds-sheet-close { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink, #231a12); cursor: pointer; transition: background-color 140ms ease, transform 90ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-sheet-close:hover { background: var(--hair, rgba(35, 26, 18, 0.16)); } .ds-sheet-close:active { transform: scale(0.94); } .ds-sheet-close:focus-visible, .ds-sheet-btn:focus-visible { outline: 3px solid var(--ink, #231a12); outline-offset: 2px; } .ds-sheet-body { padding: 0 14px 14px; font-size: 0.9688rem; line-height: 1.5; } .ds-sheet-body p { margin: 0; } .ds-sheet-foot { padding: 10px 14px 12px; border-top: 1px solid var(--hair, rgba(35, 26, 18, 0.16)); } .ds-sheet-btn { width: 100%; min-height: 52px; padding: 0 22px; border: var(--line, 2px) solid var(--edge, #231a12); border-radius: var(--r-ctl, 14px); background: var(--gold, #e8c04a); color: var(--on-gold, #231a12); font-family: var(--font-display, Fredoka, ui-rounded, system-ui, sans-serif); font-weight: 600; font-size: 1.1875rem; line-height: 1; cursor: pointer; box-shadow: 0 3px 0 var(--edge, #231a12); transition: transform 90ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 90ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease; } .ds-sheet-btn:hover { background: var(--gold-hi, #f3d470); } .ds-sheet-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--edge, #231a12); }"
+    },
+    {
+      "name": "Leaderboard Row",
+      "kind": "custom",
+      "refersTo": "board-row",
+      "description": "Rank, avatar with a streak badge, name and note, and the day's five boxes. Outline only, no lip. In the build the boxes are drawn raster art with a shape for each colour; the squares here stand in for them.",
+      "html": "<div class='ds-board-row'><span class='ds-board-rank'>1</span><span class='ds-avatar'><span class='ds-avatar-initial'>M</span><span class='ds-streak'><svg width='12' height='12' viewBox='0 0 24 24' aria-hidden='true'><path d='M12.4 1.8c.6 3.2-1.3 4.9-3 6.8C7.6 10.6 6 12.6 6 15.3 6 19 8.7 22 12 22s6-3 6-6.7c0-2.5-1.2-4.4-2.3-5.9-.5 1.3-1.1 2.1-2 2.5.6-3.7-.1-7.4-1.3-10.1Z' fill='#e78d48'/><path d='M12 21c-1.8 0-3.1-1.4-3.1-3.2 0-1.7 1.3-2.7 3.1-5 1.8 2.3 3.1 3.3 3.1 5 0 1.8-1.3 3.2-3.1 3.200Z' fill='#fcf04c'/></svg>31</span></span><span class='ds-board-who'><span class='ds-board-name'>Mara Quill</span><span class='ds-board-note'>All five done</span></span><span class='ds-board-boxes' role='img' aria-label='Classic: green. Quote: yellow. Emoji: green. Verse: yellow. Scripture or Shakespeare: green.'><i class='ds-box-green'></i><i class='ds-box-yellow'></i><i class='ds-box-green'></i><i class='ds-box-yellow'></i><i class='ds-box-green'></i></span></div>",
+      "css": ".ds-board-row { display: grid; grid-template-columns: 26px 40px minmax(0, 1fr) auto; align-items: center; gap: 10px; max-width: 362px; min-height: 62px; padding: 8px 12px 8px 8px; border: var(--line, 2px) solid var(--edge, #231a12); border-radius: 16px; background: var(--paper-raised, #fbfaee); color: var(--ink, #231a12); font-family: var(--font-ui, system-ui, sans-serif); } .ds-board-rank { justify-self: center; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--gold, #e8c04a); color: #231a12; box-shadow: inset 0 0 0 2px #231a12; font-family: var(--font-display, Fredoka, ui-rounded, system-ui, sans-serif); font-weight: 700; font-size: 0.9375rem; } .ds-avatar { position: relative; display: inline-block; width: 40px; height: 40px; } .ds-avatar-initial { display: grid; place-items: center; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; border: var(--line, 2px) solid var(--edge, #231a12); background: #5b5a86; color: #fffaea; font-family: var(--font-display, Fredoka, ui-rounded, system-ui, sans-serif); font-weight: 700; font-size: 18px; line-height: 1; } .ds-streak { position: absolute; right: -7px; bottom: -5px; display: inline-flex; align-items: center; gap: 2px; height: 18px; padding: 0 5px 0 2px; border-radius: 999px; background: #1a1428; color: #f4ead2; font-weight: 700; font-size: 0.6875rem; line-height: 1; box-shadow: 0 0 0 2px var(--paper-raised, #fbfaee); } .ds-board-who { min-width: 0; display: flex; flex-direction: column; gap: 1px; } .ds-board-name { font-weight: 700; font-size: 0.9375rem; line-height: 1.25; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .ds-board-note { font-size: 0.8125rem; color: var(--ink-2, #54463a); } .ds-board-boxes { display: flex; gap: 2px; } .ds-board-boxes i { width: 22px; height: 22px; box-sizing: border-box; border: 2px solid #231a12; border-radius: 5px; } .ds-box-green { background: var(--green, #33a357); } .ds-box-yellow { background: var(--yellow, #e8c04a); }"
+    },
+    {
+      "name": "Reveal",
+      "kind": "custom",
+      "refersTo": "reveal-round",
+      "description": "What the reveal sheet shows when a game ends: the round picture, the answer, a verdict line, facts, and one large button. In the build the round picture is layered raster art (burst, portrait window, outline ring, confetti or drizzle, the sheep); only the disc and the window are drawn here.",
+      "html": "<div class='ds-reveal'><div class='ds-reveal-round' aria-hidden='true'><div class='ds-reveal-window'></div></div><h2 class='ds-reveal-name'>Lorem Hart</h2><p class='ds-reveal-verdict'>Solved in 4 guesses</p><p class='ds-reveal-desc'>A made-up poet who keeps a paper satchel.</p><p class='ds-reveal-ref'>Psalm 23:1</p></div>",
+      "css": ".ds-reveal { display: flex; flex-direction: column; align-items: center; max-width: 360px; padding: 18px 14px 16px; background: var(--paper, #f5f4e1); color: var(--ink, #231a12); text-align: center; font-family: var(--font-ui, system-ui, sans-serif); } .ds-reveal-round { position: relative; width: 200px; aspect-ratio: 1; margin: 0 auto 10px; } .ds-reveal-round::before { content: ''; position: absolute; inset: 3%; border-radius: 50%; background: #f4efe0; } .ds-reveal-window { position: absolute; left: 18%; top: 18%; width: 64%; height: 64%; border-radius: 50%; background: #c0cde4; } .ds-reveal-name { margin: 0; font-family: var(--font-display, Fredoka, ui-rounded, system-ui, sans-serif); font-weight: 700; font-size: 1.875rem; line-height: 1.1; } .ds-reveal-verdict { margin: 2px 0 8px; font-family: var(--font-display, Fredoka, ui-rounded, system-ui, sans-serif); font-weight: 600; font-size: 1rem; color: var(--ink-2, #54463a); } .ds-reveal-desc { margin: 0 0 8px; max-width: 36ch; color: var(--ink-2, #54463a); } .ds-reveal-ref { margin: 0; font-family: var(--font-read, 'Iowan Old Style', Palatino, Georgia, serif); font-style: italic; font-size: 1.0625rem; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Meadow Fair",
+    "overview": "Bibdle is a phone app that sits in a drawn meadow. The structure is the one a phone user already knows: a band at the top, a column of cards, a tab bar at the bottom, sheets that rise over the screen. The drawing supplies the place. Each of the five games is a fair stall, the sheep guide stands in the meadow band and says what to do next, and results are drawn boxes and tiles.\n\nThe interface takes its materials from the art. The outline is the art's ink line at 2px. Buttons are the drawn gold key with a short ink lip under it. Paper surfaces are the cream of the drawn panels over a paper texture. Each game owns one colour, used as a whole field behind its stall and behind its game screen. In the dark scheme the paper becomes indigo, the meadow and the game backdrops lose their daylight, and the art, the gold, and the result colours stay as drawn.\n\nThe app is dense where the game needs it (six tiles across a 360px screen, text down to 11px) and roomy on Today, where five stall cards share the screen equally. Text never sits directly on a drawing. On the meadow it sits in a paper pill or the sheep's speech bubble.",
+    "keyCharacteristics": [
+      "App structure first: band, cards, tab bar, sheets. The page never scrolls.",
+      "One 2px ink outline on every container and control.",
+      "One hard ink lip under push buttons and pressable cards. It moves down on press.",
+      "Gold for the next action and the current selection.",
+      "One colour field per game, switched by `data-game`.",
+      "Fredoka for names and counts, the device's fonts for the rest, a serif for Bible text.",
+      "Drawn raster art for stalls, boxes, tiles, the sheep, and the reveal. Outline SVG icons for controls."
+    ],
+    "rules": [
+      {
+        "name": "The Field Rule",
+        "body": "A game colour fills an area. It is never a text colour, an outline colour, or a button fill.",
+        "section": "colors"
+      },
+      {
+        "name": "The Gold Means Next Rule",
+        "body": "Gold marks the next action and the current selection. On Today only the next unfinished game gets a gold Play pill; the others are paper. Practice mode is the exception: every Play pill is gold there.",
+        "section": "colors"
+      },
+      {
+        "name": "The Art Stays As Drawn Rule",
+        "body": "The dark scheme recolours surfaces, ink, and game fields. It does not recolour art, gold, or result colours. The meadow band gets an indigo wash (rgba(30, 29, 50, 0.42) to 0.66) and the game backdrop is dimmed with brightness(0.58) saturate(0.82).",
+        "section": "colors"
+      },
+      {
+        "name": "The Three Weights Rule",
+        "body": "The build uses 400, 600, and 700 and nothing else. Fredoka is only loaded at 600 and 700, so it is never set lighter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Full Name Rule",
+        "body": "\"Scripture or Shakespeare\" is never cut or abbreviated. On the phone header plate it drops to 0.9375rem and wraps to two lines on its stall card instead.",
+        "section": "typography"
+      },
+      {
+        "name": "The Plain Case Rule",
+        "body": "No uppercase labels and no added letter-spacing. The only tracking in the build is the slight negative on 11px tile text.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Page Scroll Rule",
+        "body": "The page never scrolls and never shows a scrollbar. Only panels scroll, and a fading edge is the only sign of more content.",
+        "section": "layout"
+      },
+      {
+        "name": "The Reflow Rule",
+        "body": "When space runs out, the layout changes shape: columns split, the header folds, rows close to chips. Type does not drop below 11px to make things fit.",
+        "section": "layout"
+      },
+      {
+        "name": "The Lip Rule",
+        "body": "A lip means \"this pushes\". Buttons, stall cards, answer choices, and the next-game card have one. Cards that only show information have the outline alone. Controls that switch a view (tabs, segments, topic pills, list rows) show their state with a gold fill and have no lip.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Float Rule",
+        "body": "A soft shadow belongs only to something that floats over the screen: a sheet, a dialog, the toast, the suggestion list, the board frame. Cards on the page cast none.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Ink Line Rule",
+        "body": "Every card and control is closed by a solid 2px line in `edge` (`--line`). Nothing is separated from the page by a fill alone, except chips that sit inside an outlined control.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do outline every card and control with the 2px `edge` line and fill it with `paper`, `paper-raised`, or `paper-sunk`.",
+      "Do give a push button or a pressable card the lip (`0 3px 0 var(--edge)`, or 2px on small ones), and move it down 2px on press.",
+      "Do keep gold for the next action and the current selection, with `on-gold` text.",
+      "Do set the game colour by putting `data-game` on a container and reading `--game` and `--game-field`.",
+      "Do set names, headings, button labels, and counts in Fredoka at 600 or 700, and everything else in the system font.",
+      "Do set Bible and Shakespeare text in the serif reading stack.",
+      "Do put text that sits on a drawing inside a cream pill or bubble with ink text, in both schemes.",
+      "Do put long content in a scroll panel with fading edges, and keep the page itself fixed.",
+      "Do change the layout when space runs out: fold the header, close rows to chips, split into columns.",
+      "Do wrap every animation in `prefers-reduced-motion: no-preference`.",
+      "Do give every tile, box, and avatar a spoken name, and pair every result colour with a mark or a word."
+    ],
+    "donts": [
+      "Don't let the page scroll or show a scrollbar.",
+      "Don't put a lip on a surface that does not press, or a soft shadow on a card that sits on the page.",
+      "Don't use a game colour for text, outlines, or button fills.",
+      "Don't recolour the art, the gold, or the result colours for the dark scheme.",
+      "Don't set text directly on the meadow or a game backdrop.",
+      "Don't set Fredoka lighter than 600, and don't use it for running text.",
+      "Don't shrink text below 11px to make a layout fit.",
+      "Don't shorten \"Scripture or Shakespeare\".",
+      "Don't use uppercase labels or added letter-spacing."
+    ]
+  }
+}

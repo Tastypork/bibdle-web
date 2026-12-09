@@ -1,25 +1,34 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { BookEntry, CharacterEntry, GuessEntry } from "../api/types";
 import { art } from "../assets/manifest";
 import { displayName, matchEntries, resolveGuess, type ListEntry, type MatchMode } from "../game/alias";
-import b6 from "../assets/spec/b6-slices.json";
-import { sliceFrom, sliceStyle } from "./chrome";
+import { SearchIcon } from "./icons";
+import { Button, ScrollArea, Segmented, cx } from "./kit";
+import { HAPTIC, buzz } from "./motion";
+import { Sheet } from "./sheet";
 
 const SECTIONS = ["Law", "History", "Wisdom", "Prophets", "Gospels", "Acts and Epistles", "Revelation"];
-const panelSlice = (b6 as { "satchel-panel-frame": { slice_insets_at_2x_ltrb: number[] } })["satchel-panel-frame"].slice_insets_at_2x_ltrb;
-const ROW = 48;
 
 interface Props {
   mode: "characters" | "books";
   characters: CharacterEntry[];
   books: BookEntry[];
   entries: GuessEntry[];
-  disabled: boolean;
+  /** A guess is on its way to the server. */
+  busy: boolean;
+  /** A message from the server about the last guess. */
+  error: string | null;
   onSubmit: (id: string) => void;
+  /** True while the field has focus on a touch screen, which is when the keyboard is up. */
+  onTyping: (typing: boolean) => void;
 }
 
-export function GuessBar({ mode, characters, books, entries, disabled, onSubmit }: Props) {
+function coarsePointer(): boolean {
+  return typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+}
+
+/** The guess row, pinned to the bottom of the board: the satchel, the field, and Guess. */
+export function Composer({ mode, characters, books, entries, busy, error, onSubmit, onTyping }: Props) {
   const list = mode === "books" ? books : characters;
   const matchMode: MatchMode = mode === "books" ? "book" : "character";
   const noun = mode === "books" ? "book" : "name";
@@ -29,55 +38,23 @@ export function GuessBar({ mode, characters, books, entries, disabled, onSubmit 
   const [openSatchel, setOpenSatchel] = useState(false);
   const [highlight, setHighlight] = useState(0);
   const [message, setMessage] = useState<string | null>(null);
-  const [pressed, setPressed] = useState(false);
-  const [limit, setLimit] = useState(6);
-  const [listBox, setListBox] = useState<{ top: number; left: number; width: number; maxHeight: number } | null>(null);
+  const [shake, setShake] = useState(0);
   const listId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
   const guessed = useMemo(
     () => new Set(entries.flatMap((entry) => [entry.guess_id, entry.guess].filter((id): id is string => Boolean(id)))),
     [entries],
   );
   const matches = useMemo(() => matchEntries(list, query, matchMode), [list, matchMode, query]);
-  const visible = matches.slice(0, limit);
+  const visible = matches.slice(0, 40);
   const comboOpen = !listDismissed && query.trim().length > 0 && matches.length > 0 && !openSatchel;
+  const shown = message ?? error;
 
-  useLayoutEffect(() => {
-    const input = inputRef.current;
-    if (!input || !comboOpen) return;
-    const place = () => {
-      const rect = input.getBoundingClientRect();
-      const vv = window.visualViewport;
-      const viewTop = vv?.offsetTop ?? 0;
-      const viewBottom = viewTop + (vv?.height ?? window.innerHeight);
-      const row = 48;
-      const note = matches.length > 1 ? 36 : 8;
-      const below = viewBottom - rect.bottom - 8;
-      const above = rect.top - viewTop - 8;
-      const openAbove = below < row + 8 && above > below;
-      const space = Math.max(row, openAbove ? above : below);
-      const fit = Math.max(1, Math.floor((space - note) / row));
-      setLimit(fit);
-      const shown = Math.min(matches.length, fit);
-      const height = shown * row + (matches.length > shown ? 36 : 8);
-      setListBox({
-        top: openAbove ? Math.max(viewTop + 4, rect.top - height - 4) : rect.bottom + 4,
-        left: rect.left,
-        width: rect.width,
-        maxHeight: space,
-      });
-    };
-    place();
-    const observer = new ResizeObserver(place);
-    observer.observe(document.documentElement);
-    window.visualViewport?.addEventListener("resize", place);
-    window.visualViewport?.addEventListener("scroll", place);
-    return () => {
-      observer.disconnect();
-      window.visualViewport?.removeEventListener("resize", place);
-      window.visualViewport?.removeEventListener("scroll", place);
-    };
-  }, [comboOpen, matches.length, query]);
+  useEffect(() => {
+    if (!comboOpen) return;
+    listRef.current?.querySelector<HTMLElement>(`[data-index="${highlight}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [comboOpen, highlight]);
 
   function pick(entry: ListEntry) {
     setPickedId(entry.id);
@@ -89,15 +66,20 @@ export function GuessBar({ mode, characters, books, entries, disabled, onSubmit 
   }
 
   function submit(source: "enter" | "guess") {
+    if (busy) return;
     const result = resolveGuess({ query, pickedId, matches, guessedIds: guessed, source, noun });
     if (!result.ok) {
       setMessage(result.message);
+      setShake((value) => value + 1);
+      buzz(HAPTIC.wrong);
       if (result.code === "ambiguous") setListDismissed(false);
       return;
     }
     setMessage(null);
     setQuery("");
     setPickedId(null);
+    // On a phone the keyboard covers the board. Let it go so the new row can be seen.
+    if (coarsePointer()) inputRef.current?.blur();
     onSubmit(result.id);
   }
 
@@ -121,60 +103,30 @@ export function GuessBar({ mode, characters, books, entries, disabled, onSubmit 
     }
   }
 
-  const satchelSrc = openSatchel
-    ? pressed
-      ? art["B6.open.pressed"]
-      : art["B6.open.normal"]
-    : pressed
-      ? art["B6.closed.pressed"]
-      : art["B6.closed.normal"];
-
-  const combo =
-    comboOpen && listBox
-      ? createPortal(
-          <ul
-            className="combo-list"
-            id={listId}
-            role="listbox"
-            style={{
-              ...sliceStyle("autocomplete-list", art["E1.autocomplete-list"]),
-              position: "fixed",
-              top: listBox.top,
-              left: listBox.left,
-              width: listBox.width,
-              maxHeight: listBox.maxHeight,
-              overflow: "hidden",
-            }}
-          >
-            {visible.map((match, index) => {
-              const guessedRow = guessed.has(match.entry.id);
-              const name = displayName(match.entry);
-              return (
-                <li key={match.entry.id} id={`${listId}-${index}`} role="option" aria-selected={index === highlight} aria-disabled={guessedRow}>
-                  <button
-                    type="button"
-                    className={index === highlight ? "combo-row active" : "combo-row"}
-                    disabled={guessedRow}
-                    onMouseEnter={() => setHighlight(index)}
-                    onMouseDown={(event) => event.preventDefault()}
-                    onClick={() => pick(match.entry)}
-                  >
-                    <span>{name}</span>
-                    {guessedRow && <span className="already">already guessed</span>}
-                  </button>
-                </li>
-              );
-            })}
-            {matches.length > visible.length && <li className="combo-more">Type more letters to narrow this list.</li>}
-          </ul>,
-          document.body,
-        )
-      : null;
-
   return (
-    <div className="guess-bar">
-      <div className="combo">
-        <div className="field" style={sliceStyle("input-field", art["E1.input-field"])}>
+    <form
+      className="composer"
+      onSubmit={(event) => {
+        event.preventDefault();
+        submit("guess");
+      }}
+    >
+      {shown && (
+        <p className="composer-note" role="alert">
+          {shown}
+        </p>
+      )}
+      <div className="composer-row" data-shake={shake === 0 ? undefined : shake % 2 ? "a" : "b"}>
+        <button
+          type="button"
+          className="satchel-btn"
+          aria-expanded={openSatchel}
+          aria-label={openSatchel ? "Close the satchel" : "Open the satchel"}
+          onClick={() => setOpenSatchel((open) => !open)}
+        >
+          <img src={openSatchel ? art["B6.open.normal"] : art["B6.closed.normal"]} alt="" width={44} height={44} />
+        </button>
+        <div className="field">
           <input
             ref={inputRef}
             data-testid="guess-input"
@@ -186,9 +138,13 @@ export function GuessBar({ mode, characters, books, entries, disabled, onSubmit 
             aria-label={noun === "book" ? "Guess a book" : "Guess a name"}
             placeholder={noun === "book" ? "Type a book" : "Type a name"}
             value={query}
-            disabled={disabled}
             autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="words"
             spellCheck={false}
+            enterKeyHint="go"
+            onFocus={() => onTyping(coarsePointer())}
+            onBlur={() => onTyping(false)}
             onChange={(event) => {
               setQuery(event.target.value);
               setPickedId(null);
@@ -199,58 +155,51 @@ export function GuessBar({ mode, characters, books, entries, disabled, onSubmit 
             onKeyDown={onKeyDown}
           />
         </div>
-        {combo}
+        <Button type="submit" testId="guess-submit" disabled={busy}>
+          Guess
+        </Button>
       </div>
-      <button
-        type="button"
-        className="satchel-btn"
-        aria-expanded={openSatchel}
-        aria-label={openSatchel ? "Close the satchel" : "Open the satchel"}
-        disabled={disabled}
-        onMouseEnter={(event) => {
-          if (!openSatchel && !pressed) event.currentTarget.querySelector("img")?.setAttribute("src", art["B6.closed.hover"]);
-        }}
-        onMouseLeave={(event) => {
-          event.currentTarget.querySelector("img")?.setAttribute("src", satchelSrc);
-          setPressed(false);
-        }}
-        onMouseDown={() => setPressed(true)}
-        onMouseUp={() => setPressed(false)}
-        onClick={() => setOpenSatchel((open) => !open)}
-      >
-        <img src={satchelSrc} alt="" />
-      </button>
-      <button type="button" className="text-btn primary" data-testid="guess-submit" disabled={disabled} onClick={() => submit("guess")} style={sliceStyle("button-primary-normal", art["E1.button-primary-normal"])}>
-        Guess
-      </button>
-      {message && (
-        <p className="guess-message" role="alert">
-          {message}
-        </p>
+      {comboOpen && (
+        <ul className="combo scroll" id={listId} role="listbox" ref={listRef} aria-label={noun === "book" ? "Matching books" : "Matching names"}>
+          {visible.map((match, index) => {
+            const guessedRow = guessed.has(match.entry.id);
+            return (
+              <li
+                key={match.entry.id}
+                id={`${listId}-${index}`}
+                data-index={index}
+                role="option"
+                aria-selected={index === highlight}
+                aria-disabled={guessedRow}
+                className={cx("combo-row", index === highlight && "active", guessedRow && "struck")}
+                onPointerDown={(event) => event.preventDefault()}
+                onMouseEnter={() => setHighlight(index)}
+                onClick={() => {
+                  if (!guessedRow) pick(match.entry);
+                }}
+              >
+                <span>{displayName(match.entry)}</span>
+                {guessedRow && <span className="already">already guessed</span>}
+              </li>
+            );
+          })}
+          {matches.length > visible.length && <li className="combo-more">Type more letters to narrow this list.</li>}
+        </ul>
       )}
-      {openSatchel &&
-        createPortal(
-          <Satchel
-            mode={mode}
-            characters={characters}
-            books={books}
-            guessed={guessed}
-            onClose={() => setOpenSatchel(false)}
-            onPick={pick}
-          />,
-          document.body,
-        )}
-    </div>
+      {openSatchel && <Satchel mode={mode} characters={characters} books={books} guessed={guessed} onClose={() => setOpenSatchel(false)} onPick={pick} />}
+    </form>
   );
 }
 
-interface BookRow {
-  key: string;
-  kind: "testament" | "section" | "book";
-  label: string;
-  entry?: ListEntry;
-}
+type Testament = "Both" | "Old" | "New";
 
+const TESTAMENTS: readonly { id: Testament; label: string }[] = [
+  { id: "Both", label: "Both" },
+  { id: "Old", label: "Old Testament" },
+  { id: "New", label: "New Testament" },
+];
+
+/** Every name or book you can guess, in a sheet that scrolls by touch. */
 function Satchel({
   mode,
   characters,
@@ -267,161 +216,111 @@ function Satchel({
   onPick: (entry: ListEntry) => void;
 }) {
   const [query, setQuery] = useState("");
-  const [testament, setTestament] = useState<"Both" | "Old" | "New">("Both");
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(6);
-  const dialog = useRef<HTMLDivElement>(null);
-  const listFrame = useRef<HTMLDivElement>(null);
-  const sorted = useMemo(() => {
+  const [testament, setTestament] = useState<Testament>("Both");
+  const scroller = useRef<HTMLDivElement>(null);
+
+  const names = useMemo(() => {
     const filtered = testament === "Both" ? characters : characters.filter((entry) => entry.testament === testament);
     const rows = query.trim() ? matchEntries(filtered, query, "character").map((match) => match.entry) : [...filtered];
     return rows.sort((a, b) => displayName(a).localeCompare(displayName(b)) || a.id.localeCompare(b.id));
   }, [characters, query, testament]);
 
-  const bookRows = useMemo(() => flattenBooks(books), [books]);
-  const rows: BookRow[] | ListEntry[] = mode === "books" ? bookRows : sorted;
-  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
-  const safePage = Math.min(page, pageCount - 1);
-  const slice = rows.slice(safePage * pageSize, safePage * pageSize + pageSize);
-
-  useLayoutEffect(() => {
-    const frame = listFrame.current;
-    const dialogEl = dialog.current;
-    if (!frame || !dialogEl) return;
-    const measure = () => {
-      const top = frame.getBoundingClientRect().top;
-      const vv = window.visualViewport?.height ?? window.innerHeight;
-      const pager = dialogEl.querySelector(".pager")?.getBoundingClientRect().height ?? 48;
-      const space = Math.min(frame.clientHeight || vv, vv - top - pager - 8);
-      setPageSize(Math.max(1, Math.floor(space / ROW)));
-    };
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(frame);
-    observer.observe(dialogEl);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    setPage(0);
-  }, [query, testament, mode]);
-
-  useEffect(() => {
-    dialog.current?.querySelector<HTMLElement>("input, button")?.focus();
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
+  const groups = useMemo(() => {
+    const byLetter = new Map<string, ListEntry[]>();
+    for (const entry of names) {
+      const letter = displayName(entry).charAt(0).toLocaleUpperCase();
+      const group = byLetter.get(letter);
+      if (group) group.push(entry);
+      else byLetter.set(letter, [entry]);
     }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+    return [...byLetter.entries()];
+  }, [names]);
+
+  const bookGroups = useMemo(() => groupBooks(books, testament, query), [books, testament, query]);
 
   function jump(letter: string) {
-    const index = sorted.findIndex((entry) => displayName(entry).toLocaleUpperCase().charAt(0) >= letter);
-    const target = index < 0 ? Math.max(0, sorted.length - 1) : index;
-    setPage(Math.floor(target / pageSize));
+    scroller.current?.querySelector<HTMLElement>(`[data-letter="${letter}"]`)?.scrollIntoView({ block: "start" });
   }
 
+  const empty = mode === "books" ? bookGroups.length === 0 : names.length === 0;
+
   return (
-    <div className="satchel-backdrop" onMouseDown={onClose}>
-      <div
-        className="satchel-sheet"
-        role="dialog"
-        aria-modal="true"
-        aria-label={mode === "books" ? "Books" : "Names"}
-        ref={dialog}
-        style={sliceFrom(panelSlice, art["B6.panel"])}
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <div className="satchel-head">
-          <h2>{mode === "books" ? "Books" : "Names"}</h2>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
-            <img src={art["E4.close"]} alt="" />
-          </button>
-        </div>
-        {mode === "characters" && (
-          <>
-            <div className="field" style={sliceStyle("input-field", art["E1.input-field"])}>
-              <input aria-label="Search names" placeholder="Search names" value={query} onChange={(event) => setQuery(event.target.value)} />
-            </div>
-            <div className="filters" role="group" aria-label="Testament">
-              {(["Both", "Old", "New"] as const).map((value) => (
-                <button key={value} type="button" aria-pressed={testament === value} className={testament === value ? "chip on" : "chip"} onClick={() => setTestament(value)}>
-                  {value === "Both" ? "Both" : value === "Old" ? "Old Testament" : "New Testament"}
-                </button>
-              ))}
-            </div>
-            <Alpha onJump={jump} />
-          </>
-        )}
-        <div className="name-pages" ref={listFrame}>
-          <div className="name-page">
-            {mode === "books"
-              ? (slice as BookRow[]).map((row) =>
-                  row.kind === "book" && row.entry ? (
-                    <NameButton key={row.key} entry={row.entry} guessed={guessed.has(row.entry.id)} onPick={onPick} />
-                  ) : (
-                    <p key={row.key} className={row.kind === "testament" ? "book-head" : "book-section"}>
-                      {row.label}
-                    </p>
-                  ),
-                )
-              : (slice as ListEntry[]).map((entry) => (
-                  <NameButton key={entry.id} entry={entry} guessed={guessed.has(entry.id)} onPick={onPick} />
-                ))}
-            {rows.length === 0 && <p className="empty-filter">No names start with that.</p>}
-          </div>
-        </div>
-        <nav className="pager" aria-label="Satchel pages">
-          <button type="button" disabled={safePage === 0} onClick={() => setPage(safePage - 1)}>
-            Previous
-          </button>
-          <span>
-            {safePage + 1} of {pageCount}
-          </span>
-          <button type="button" disabled={safePage >= pageCount - 1} onClick={() => setPage(safePage + 1)}>
-            Next
-          </button>
-        </nav>
+    <Sheet label={mode === "books" ? "Books" : "Names"} title={mode === "books" ? "Books" : "Names"} onClose={onClose} size="tall" side className="satchel">
+      <div className="satchel-tools">
+        <label className="field field-search">
+          <SearchIcon size={18} />
+          <input
+            aria-label={mode === "books" ? "Search books" : "Search names"}
+            placeholder={mode === "books" ? "Search books" : "Search names"}
+            value={query}
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="search"
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
+        <Segmented label="Testament" options={TESTAMENTS} value={testament} onChange={setTestament} />
       </div>
-    </div>
+      <div className="satchel-list">
+        <ScrollArea className="satchel-scroll" innerRef={scroller} watch={`${query}:${testament}:${mode}`} label={mode === "books" ? "Book list" : "Name list"}>
+          {mode === "books"
+            ? bookGroups.map((group) => (
+                <section key={group.section} className="name-group">
+                  <h3 className="name-letter">
+                    {group.section}
+                    <span>{group.testament}</span>
+                  </h3>
+                  <div className="name-grid name-grid-books">
+                    {group.books.map((book) => (
+                      <NameButton key={book.id} entry={book} guessed={guessed.has(book.id)} onPick={onPick} />
+                    ))}
+                  </div>
+                </section>
+              ))
+            : groups.map(([letter, entries]) => (
+                <section key={letter} className="name-group" data-letter={letter}>
+                  <h3 className="name-letter">{letter}</h3>
+                  <div className="name-grid">
+                    {entries.map((entry) => (
+                      <NameButton key={entry.id} entry={entry} guessed={guessed.has(entry.id)} onPick={onPick} />
+                    ))}
+                  </div>
+                </section>
+              ))}
+          {empty && <p className="satchel-empty">{mode === "books" ? "No book matches that." : "No name matches that."}</p>}
+        </ScrollArea>
+        {mode === "characters" && groups.length > 6 && (
+          <div className="alpha" role="group" aria-label="Jump to a letter">
+            {groups.map(([letter]) => (
+              <button key={letter} type="button" onClick={() => jump(letter)}>
+                {letter}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </Sheet>
   );
 }
 
-function flattenBooks(books: BookEntry[]): BookRow[] {
-  const rows: BookRow[] = [];
-  let testament = "";
+function groupBooks(books: BookEntry[], testament: Testament, query: string): { section: string; testament: string; books: BookEntry[] }[] {
+  const wanted = query.trim() ? new Set(matchEntries(books, query, "book").map((match) => match.entry.id)) : null;
+  const groups: { section: string; testament: string; books: BookEntry[] }[] = [];
   for (const section of SECTIONS) {
-    const group = books.filter((book) => book.section === section).sort((a, b) => a.order - b.order);
+    const group = books
+      .filter((book) => book.section === section && (testament === "Both" || book.testament === testament) && (!wanted || wanted.has(book.id)))
+      .sort((a, b) => a.order - b.order);
     if (group.length === 0) continue;
-    const heading = group[0].testament === "Old" ? "Old Testament" : "New Testament";
-    if (heading !== testament) {
-      testament = heading;
-      rows.push({ key: `testament-${heading}`, kind: "testament", label: heading });
-    }
-    rows.push({ key: `section-${section}`, kind: "section", label: section });
-    for (const book of group) rows.push({ key: book.id, kind: "book", label: book.name, entry: book });
+    groups.push({ section, testament: group[0].testament === "Old" ? "Old Testament" : "New Testament", books: group });
   }
-  return rows;
-}
-
-function Alpha({ onJump }: { onJump: (letter: string) => void }) {
-  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-  return (
-    <div className="alpha" aria-label="Jump to a letter">
-      {letters.map((letter) => (
-        <button key={letter} type="button" onClick={() => onJump(letter)}>
-          {letter}
-        </button>
-      ))}
-    </div>
-  );
+  return groups;
 }
 
 function NameButton({ entry, guessed, onPick }: { entry: ListEntry; guessed: boolean; onPick: (entry: ListEntry) => void }) {
-  const text = displayName(entry);
   return (
-    <button type="button" className={guessed ? "name-row struck" : "name-row"} disabled={guessed} onClick={() => onPick(entry)}>
-      <span>{text}</span>
+    <button type="button" className={cx("name-row", guessed && "struck")} disabled={guessed} onClick={() => onPick(entry)}>
+      <span>{displayName(entry)}</span>
       {guessed && <span className="already">already guessed</span>}
     </button>
   );

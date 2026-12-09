@@ -1,17 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { AuthUser, BoxColor, GameState } from "../api/types";
 import { ApiError, type BibdleApi } from "../api/client";
 import { CHANNEL_NOTE, type ChannelShare } from "../game/channel";
 import { copyShareText, finishShare, selectShareText, SHARE_NOTE, uploadActivityAttachment, type MomentBridge } from "../game/client-share";
 import { currentMomentShare } from "../discord";
 import type { GameId } from "../game/constants";
-import { art } from "../assets/manifest";
 import { layoutCard, type CardModel } from "../share/card";
 import { frameArt, renderCardBlob } from "../share/paint";
 import { cardDescription, resultLabel, rowsFromEntries, shareTextForDay, shareTextForGame } from "../share/model";
-import { TextButton } from "./chrome";
+import { CopyIcon, RetryIcon, SaveIcon, ShareIcon } from "./icons";
+import { Button } from "./kit";
+import { HAPTIC, buzz } from "./motion";
 
-export function gameCardModel(state: GameState, practice: boolean, user?: AuthUser, datePt?: string): CardModel {
+export function gameCardModel(state: GameState, practice: boolean, user?: AuthUser, datePt?: string, dailyStreak?: number): CardModel {
   return {
     kind: practice ? "practice" : "game",
     game: state.game,
@@ -22,7 +23,7 @@ export function gameCardModel(state: GameState, practice: boolean, user?: AuthUs
     rows: rowsFromEntries(state.game, state.entries),
     playerName: practice ? undefined : user?.global_name ?? undefined,
     avatarUrl: practice ? null : user?.avatar_url,
-    streak: practice ? undefined : state.streak?.game?.current,
+    streak: practice ? undefined : state.streak?.daily?.current ?? dailyStreak,
   };
 }
 
@@ -49,23 +50,19 @@ export function dayCardModel(input: {
   };
 }
 
-export function ResultCard({
-  model,
-  shareText,
-  channel,
-  api,
-}: {
-  model: CardModel;
-  shareText: string;
-  channel: ChannelShare;
-  api?: BibdleApi;
-}) {
+export interface CardPicture {
+  url: string | null;
+  blob: Blob | null;
+  failed: boolean;
+  retry: () => void;
+}
+
+/** Draws the card to a picture. A card that cannot be drawn can be tried again. */
+export function useCard(model: CardModel): CardPicture {
   const [url, setUrl] = useState<string | null>(null);
   const [blob, setBlob] = useState<Blob | null>(null);
-  const [status, setStatus] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const shareTextRef = useRef<HTMLPreElement>(null);
   const signature = JSON.stringify({
     kind: model.kind,
     game: model.game,
@@ -105,10 +102,69 @@ export function ResultCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [signature, attempt]);
 
+  return { url, blob, failed, retry: () => setAttempt((value) => value + 1) };
+}
+
+/** The card picture. While it is drawn a quiet frame holds its place. */
+export function CardImage({ model, card }: { model: CardModel; card: CardPicture }) {
+  return (
+    <figure className="result-card" data-testid="result-card">
+      {card.url ? (
+        <img src={card.url} alt={cardDescription(model)} width={1200} height={1200} />
+      ) : card.failed ? (
+        <div className="card-failed" role="status">
+          <p>Your card image is not ready. Your result is saved, and you can still copy the text.</p>
+          <Button kind="secondary" size="sm" icon={<RetryIcon size={18} />} onClick={card.retry}>
+            Try again
+          </Button>
+        </div>
+      ) : (
+        <div className="card-wait" role="status">
+          Drawing your card
+        </div>
+      )}
+    </figure>
+  );
+}
+
+/**
+ * The share buttons, pinned under the result. In a server the first one posts to the channel.
+ * The share text is only put on screen when the browser will not copy it.
+ */
+export function ShareBar({
+  model,
+  card,
+  shareText,
+  channel,
+  api,
+  lead,
+}: {
+  model: CardModel;
+  card: CardPicture;
+  shareText: string;
+  channel: ChannelShare;
+  api?: BibdleApi;
+  /** A button that leads the bar, ahead of sharing. */
+  lead?: ReactNode;
+}) {
+  const [status, setStatus] = useState<string | null>(null);
+  const [manual, setManual] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const shareTextRef = useRef<HTMLPreElement>(null);
+
+  useEffect(() => {
+    if (manual) selectShareText(shareTextRef.current);
+  }, [manual]);
+
+  function note(step: keyof typeof SHARE_NOTE) {
+    setManual(step === "manual");
+    setStatus(SHARE_NOTE[step]);
+    if (step !== "manual") buzz(HAPTIC.tap);
+  }
+
   async function copy() {
     const copied = await copyShareText(shareText);
-    if (copied === "manual") selectShareText(shareTextRef.current);
-    setStatus(copied === "copied" ? SHARE_NOTE.clipboard : SHARE_NOTE.manual);
+    note(copied === "copied" ? "clipboard" : "manual");
   }
 
   function momentBridge(image: Blob): MomentBridge | null {
@@ -121,72 +177,63 @@ export function ResultCard({
   }
 
   function save() {
-    if (!blob || !url) return;
+    if (!card.blob || !card.url) return;
     const link = document.createElement("a");
-    link.href = url;
+    link.href = card.url;
     link.download = model.kind === "day" ? "bibdle-day.png" : `bibdle-${model.game}.png`;
     link.click();
   }
 
   async function share() {
-    if (!blob || !api) return;
+    if (!card.blob || !api || sharing) return;
+    setSharing(true);
     try {
-      const response = await api.share(model.kind === "day" ? "day" : model.game, blob);
+      const response = await api.share(model.kind === "day" ? "day" : model.game, card.blob);
       const session = currentMomentShare();
       const step = await finishShare({
         response,
         platform: session?.platform,
-        moment: momentBridge(blob),
+        moment: momentBridge(card.blob),
         copy: () => copyShareText(shareText),
       });
-      if (step === "manual") selectShareText(shareTextRef.current);
-      setStatus(SHARE_NOTE[step]);
+      note(step);
     } catch (error) {
-      if (error instanceof ApiError && error.code === "no_guild") {
-        setStatus(CHANNEL_NOTE);
-        return;
-      }
-      setStatus(error instanceof Error ? error.message : "The channel share failed.");
+      setManual(false);
+      if (error instanceof ApiError && error.code === "no_guild") setStatus(CHANNEL_NOTE);
+      else setStatus(error instanceof Error ? error.message : "The channel share failed.");
+    } finally {
+      setSharing(false);
     }
   }
 
+  const toChannel = channel === "ready";
   return (
-    <figure className="result-card" data-testid="result-card">
-      {url ? (
-        <img src={url} alt={cardDescription(model)} />
-      ) : failed ? (
-        <div className="card-failed" role="status">
-          <p>Your card image is not ready. Your result is saved, and you can still copy the text.</p>
-          <TextButton kind="secondary" onClick={() => setAttempt((value) => value + 1)}>
-            Try again
-          </TextButton>
-        </div>
-      ) : (
-        <p>Drawing your card…</p>
+    <div className="share-bar">
+      {(status || channel === "dm") && (
+        <p className="share-note" role="status">
+          {status ?? CHANNEL_NOTE}
+        </p>
       )}
-      <figcaption className="card-actions">
-        <TextButton onClick={save} disabled={!blob}>
-          <img src={art["E4.save"]} alt="" /> Save image
-        </TextButton>
-        <TextButton kind="secondary" onClick={() => void copy()}>
-          <img src={art["E4.copy"]} alt="" /> Copy text
-        </TextButton>
-        {channel === "ready" && (
-          <TextButton kind="secondary" onClick={() => void share()}>
-            <img src={art["E4.share"]} alt="" /> Share to channel
-          </TextButton>
-        )}
-        {channel === "dm" && <p className="share-note">{CHANNEL_NOTE}</p>}
-        {status && (
-          <p className="share-note" role="status">
-            {status}
-          </p>
-        )}
-      </figcaption>
-      <pre ref={shareTextRef} className="share-text" tabIndex={0}>
-        {shareText}
-      </pre>
-    </figure>
+      {manual && (
+        <pre ref={shareTextRef} className="share-text" tabIndex={0}>
+          {shareText}
+        </pre>
+      )}
+      {lead}
+      {toChannel && (
+        <Button kind={lead ? "secondary" : "primary"} full icon={<ShareIcon size={20} />} disabled={!card.blob || sharing} onClick={() => void share()}>
+          Share to channel
+        </Button>
+      )}
+      <div className="share-pair">
+        <Button kind={toChannel || lead ? "secondary" : "primary"} icon={<SaveIcon size={20} />} disabled={!card.blob} onClick={save}>
+          Save image
+        </Button>
+        <Button kind="secondary" icon={<CopyIcon size={20} />} onClick={() => void copy()}>
+          Copy text
+        </Button>
+      </div>
+    </div>
   );
 }
 

@@ -1,80 +1,29 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { dismissHelp, expectInView, expectPageDoesNotScroll, shot } from "./helpers";
 
-const dir = "/opt/cursor/artifacts/sire-review";
-
-async function shot(page: Page, name: string) {
-  await page.screenshot({ path: `${dir}/${name}.png` });
-}
-
-async function dismissHelp(page: Page) {
-  const help = page.getByRole("dialog", { name: "How to play" });
-  try {
-    await help.waitFor({ state: "visible", timeout: 4000 });
-    await page.getByRole("button", { name: "Close help" }).click();
-    await help.waitFor({ state: "hidden" });
-  } catch {
-    // Help stays closed after the first visit.
-  }
-}
-
-async function expectPageDoesNotScroll(page: Page) {
-  const metrics = await page.evaluate(() => {
-    const root = document.documentElement;
-    const body = document.body;
-    const rootStyle = getComputedStyle(root);
-    const bodyStyle = getComputedStyle(body);
-    return {
-      scrollY: window.scrollY,
-      scrollX: window.scrollX,
-      rootOverflow: rootStyle.overflow,
-      bodyOverflow: bodyStyle.overflowY,
-      rootExtra: root.scrollHeight - root.clientHeight,
-      bodyExtra: body.scrollHeight - body.clientHeight,
-      innerHeight: window.innerHeight,
-      vv: window.visualViewport?.height,
-      css: getComputedStyle(root).getPropertyValue("--vv-height").trim(),
-      bodyH: body.clientHeight,
-      rootH: root.clientHeight,
-    };
-  });
-  expect(metrics.scrollY).toBe(0);
-  expect(metrics.scrollX).toBe(0);
-  expect(metrics.rootOverflow).toContain("hidden");
-  expect(metrics.bodyOverflow).toContain("hidden");
-  expect(metrics.rootExtra, JSON.stringify(metrics)).toBeLessThanOrEqual(1);
-  expect(metrics.bodyExtra).toBeLessThanOrEqual(1);
-}
-
-test("review front end fits, pages, and shows the new classic and pool rules", async ({ page }) => {
+test("the rules the games follow are on screen", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   await dismissHelp(page);
-  await expect(page.getByTestId("station-scripture-or-shakespeare")).toContainText("Scripture or Shakespeare");
+  await expect(page.getByTestId("card-scripture-or-shakespeare")).toContainText("Scripture or Shakespeare");
   await expect(page.getByText("S or S")).toHaveCount(0);
   await expect(page.getByText("S/S")).toHaveCount(0);
-  await shot(page, "hub-scripture-or-shakespeare");
-  const desktopBanner = await page.locator(".practice-banner").boundingBox();
-  expect(desktopBanner).not.toBeNull();
-  expect(desktopBanner!.height).toBeGreaterThan(160);
-  expect(desktopBanner!.height).toBeLessThan(200);
-  await shot(page, "practice-hub-desktop");
   await expectPageDoesNotScroll(page);
+  await shot(page, "practice-home-desktop");
 
   await page.setViewportSize({ width: 390, height: 844 });
-  const phoneBanner = await page.locator(".practice-banner").boundingBox();
-  expect(phoneBanner).not.toBeNull();
-  expect(phoneBanner!.height).toBeGreaterThan(150);
-  expect(phoneBanner!.height).toBeLessThan(190);
-  await shot(page, "practice-hub-phone");
   await expectPageDoesNotScroll(page);
+  for (const id of ["classic", "quote", "emoji", "verse", "scripture-or-shakespeare"]) await expectInView(page, `card-${id}`);
+  await shot(page, "practice-home-phone");
   await page.setViewportSize({ width: 1440, height: 900 });
 
+  // Passages are set in a reading serif, apart from the rest of the app.
   await page.goto("/play/quote");
   await expect(page.getByTestId("game-quote")).toBeVisible();
-  const quoteFont = await page.locator("blockquote.prompt-text").evaluate((el) => getComputedStyle(el).fontFamily);
-  expect(quoteFont.toLowerCase()).toContain("literata");
-  expect(quoteFont.toLowerCase()).not.toContain("fraunces");
-  await shot(page, "quote-literata");
+  const passageFont = await page.getByTestId("passage").evaluate((el) => getComputedStyle(el).fontFamily);
+  expect(passageFont.toLowerCase()).toContain("serif");
+  expect(passageFont.toLowerCase()).not.toContain("fredoka");
+  await shot(page, "quote-passage");
 
   await page.goto("/play/emoji");
   await expect(page.getByTestId("emoji-row")).toContainText("?");
@@ -98,73 +47,87 @@ test("review front end fits, pages, and shows the new classic and pool rules", a
 
   await page.getByTestId("guess-input").fill("Lorem Hart");
   await page.getByTestId("guess-submit").click();
+  const row = page.getByTestId("guess-row").first();
   for (const label of ["Testament", "Book", "Role", "People", "Era", "Gender"]) {
-    await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
+    await expect(row.getByText(label, { exact: true })).toBeVisible();
   }
   await expect(page.getByTestId("letter-mask")).toBeVisible();
-  await expect(page.getByTestId("letter-mask")).toContainText("_");
+  await expect(page.getByTestId("letter-mask")).toHaveAttribute("aria-label", /blank/);
   await expect(page.getByTestId("letter-mask")).not.toContainText("Ipsum Wren");
   await shot(page, "classic-categories");
 
+  // Help opens on the page for this game and scrolls on its own.
   await page.getByRole("button", { name: "Help" }).click();
-  await expect(page.getByRole("tab", { name: "Classic" })).toHaveAttribute("aria-selected", "true");
-  const eras = page.getByRole("heading", { name: "Eras" });
-  for (let i = 0; i < 16 && !(await eras.isVisible()); i += 1) {
-    await page.getByRole("button", { name: "Next" }).click();
-  }
+  const help = page.getByTestId("guide-sheet");
+  await expect(help.getByRole("tab", { name: "Classic" })).toHaveAttribute("aria-selected", "true");
+  const eras = help.getByTestId("eras-heading");
+  await eras.scrollIntoViewIfNeeded();
   await expect(eras).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Creation and early world" })).toBeVisible();
-  await expect(page.getByText("Genesis", { exact: true }).filter({ visible: true })).toBeVisible();
-  const early = page.getByRole("heading", { name: "Early church" });
-  for (let i = 0; i < 12 && !(await early.isVisible()); i += 1) {
-    await page.getByRole("button", { name: "Next" }).click();
-  }
+  await expect(help.getByText("Creation and early world", { exact: true })).toBeVisible();
+  const early = help.getByText("Early church", { exact: true });
+  await early.scrollIntoViewIfNeeded();
   await expect(early).toBeVisible();
-  await expect(page.getByText(/1 Corinthians/).filter({ visible: true })).toBeVisible();
+  await expect(help.getByText(/1 Corinthians/)).toBeVisible();
+  await expectPageDoesNotScroll(page);
   await shot(page, "classic-help-eras");
-  const helpScroll = await page.locator(".help-sheet").evaluate((el) => ({
-    overflow: getComputedStyle(el).overflow,
-    extra: el.scrollHeight - el.clientHeight,
-  }));
-  expect(helpScroll.overflow).toContain("hidden");
-  expect(helpScroll.extra).toBeLessThanOrEqual(1);
   await page.getByRole("button", { name: "Close help" }).click();
 
+  // The satchel lists every name and jumps by letter.
   await page.getByRole("button", { name: "Open the satchel" }).click();
   const satchel = page.getByRole("dialog", { name: "Names" });
-  await expect(satchel.getByRole("button", { name: "Next" })).toBeVisible();
-  await satchel.getByRole("button", { name: "G", exact: true }).click();
-  await expect(satchel.getByRole("button", { name: "Gildor Moss" })).toBeVisible();
-  const satchelScroll = await satchel.evaluate((el) => ({
-    overflow: getComputedStyle(el).overflow,
-    extra: el.scrollHeight - el.clientHeight,
-  }));
-  expect(satchelScroll.overflow).toContain("hidden");
-  expect(satchelScroll.extra).toBeLessThanOrEqual(1);
+  await satchel.getByRole("group", { name: "Jump to a letter" }).getByRole("button", { name: "G", exact: true }).click();
+  await expect(satchel.getByRole("button", { name: "Gildor Moss" })).toBeInViewport();
+  await satchel.getByRole("button", { name: "New Testament" }).click();
+  await expect(satchel.getByRole("button", { name: "Joseph the Carpenter" })).toBeVisible();
+  await expect(satchel.getByRole("button", { name: "Gildor Moss" })).toHaveCount(0);
+  await expectPageDoesNotScroll(page);
   await satchel.getByRole("button", { name: "Close" }).click();
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expectPageDoesNotScroll(page);
-  const guess = await page.getByTestId("guess-input").boundingBox();
-  expect(guess).not.toBeNull();
-  expect(guess!.y + guess!.height).toBeLessThanOrEqual(844);
+  await expectInView(page, "guess-input");
   await shot(page, "classic-phone");
 
+  // A phone on its side.
   await page.setViewportSize({ width: 640, height: 360 });
   await expectPageDoesNotScroll(page);
-  const shortGuess = await page.getByTestId("guess-input").boundingBox();
-  expect(shortGuess).not.toBeNull();
-  expect(shortGuess!.y).toBeGreaterThanOrEqual(0);
-  expect(shortGuess!.y + shortGuess!.height).toBeLessThanOrEqual(360);
+  await expectInView(page, "guess-input");
+  await expectInView(page, "guess-submit");
   await page.getByRole("button", { name: "Help" }).click();
-  await expect(page.getByRole("button", { name: "Next" })).toBeVisible();
-  const shortHelp = await page.locator(".help-sheet").evaluate((el) => el.scrollHeight - el.clientHeight);
-  expect(shortHelp).toBeLessThanOrEqual(1);
+  await expect(page.getByTestId("guide-sheet")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Close help" })).toBeInViewport();
   await shot(page, "short-landscape-help");
   await page.getByRole("button", { name: "Close help" }).click();
   await page.getByRole("button", { name: "Open the satchel" }).click();
-  await expect(page.getByRole("dialog", { name: "Names" }).getByRole("button", { name: "Next" })).toBeVisible();
-  const shortSatchel = await page.getByRole("dialog", { name: "Names" }).evaluate((el) => el.scrollHeight - el.clientHeight);
-  expect(shortSatchel).toBeLessThanOrEqual(1);
+  await expect(page.getByRole("dialog", { name: "Names" }).getByLabel("Search names")).toBeInViewport();
   await shot(page, "short-landscape-satchel");
+});
+
+test("the leaderboard says so when it is empty or fails", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/leaderboard?activity=1&mock_board=empty");
+  await dismissHelp(page);
+  await expect(page.getByTestId("leaderboard")).toContainText("No one has finished a game yet");
+  await expect(page.getByTestId("board-row")).toHaveCount(0);
+
+  await page.goto("/leaderboard?activity=1&mock_board=error");
+  await dismissHelp(page);
+  await expect(page.getByTestId("leaderboard").getByRole("button", { name: "Try again" })).toBeVisible();
+});
+
+test("the player's own row is marked and stays in reach", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto("/?activity=1");
+  await dismissHelp(page);
+  await page.getByTestId("card-classic").click();
+  await page.getByTestId("guess-input").fill("Lorem Hart");
+  await page.getByTestId("guess-submit").click();
+  await page.getByRole("button", { name: "See your result" }).click();
+  await page.getByTestId("back").click();
+  await page.getByTestId("tab-leaderboard").click();
+  const mine = page.locator('[aria-current="true"]').first();
+  await expect(mine).toContainText("You");
+  await expect(mine).toContainText("1 of 5 done");
+  await expect(mine).toBeInViewport();
+  await expectPageDoesNotScroll(page);
 });

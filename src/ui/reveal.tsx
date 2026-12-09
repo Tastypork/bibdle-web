@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { art, type ArtId } from "../assets/manifest";
 import type { Reveal } from "../api/types";
-import { TextButton } from "./chrome";
-import { FitScale } from "./fit-scale";
+import type { GameId } from "../game/constants";
+import { Button, ScrollArea } from "./kit";
+import { Sheet } from "./sheet";
 
 const LAYERS: Record<"solve" | "miss" | "all-five", ArtId[]> = {
   solve: ["E6.solve.burst", "E6.solve.burst-outline", "E6.solve.confetti", "E6.solve.guide-cheer"],
@@ -30,6 +31,7 @@ export function revealPieces(kind: "solve" | "miss" | "all-five"): { frame: ArtI
   };
 }
 
+/** The whole burst picture with nothing in its window. Used where a row is completed. */
 export function RevealStack({ kind, className = "" }: { kind: "solve" | "miss" | "all-five"; className?: string }) {
   return (
     <div className={`reveal-stack ${className}`} aria-hidden="true">
@@ -74,57 +76,129 @@ export function useRevealPortrait(url: string | undefined, loadPortrait: (url: s
   return src;
 }
 
-export function RevealDialog({
+/** The round picture: the burst, the portrait in its window when there is one, and the sheep beside it. */
+export function RevealRound({
+  kind,
+  portrait,
+  initial,
+  stall,
+}: {
+  kind: "solve" | "miss";
+  portrait: string | null;
+  initial?: string;
+  /** Stall art for answers that have no portrait, such as a book. */
+  stall?: string;
+}) {
+  const pieces = revealPieces(kind);
+  const under = pieces.frame.filter((id) => !id.includes("outline") && !id.includes("confetti") && !id.includes("drizzle"));
+  const over = pieces.frame.filter((id) => id.includes("outline") || id.includes("confetti") || id.includes("drizzle"));
+  return (
+    <div className="reveal-round" data-kind={kind} aria-hidden="true">
+      {under.map((id) => (
+        <img key={id} className={layerClass(id)} src={art[id]} alt="" />
+      ))}
+      <div className="reveal-window">
+        {portrait ? (
+          <img className="reveal-portrait" src={portrait} alt="" />
+        ) : stall ? (
+          <img className="reveal-stall" src={stall} alt="" />
+        ) : initial ? (
+          <span className="reveal-initial display">{initial}</span>
+        ) : null}
+      </div>
+      {over.map((id) => (
+        <img key={id} className={layerClass(id)} src={art[id]} alt="" />
+      ))}
+      {pieces.guide ? <img className="reveal-guide" src={art[pieces.guide]} alt="" /> : null}
+    </div>
+  );
+}
+
+/** What the answer was, with whatever the puzzle has to say about it. */
+export function RevealFacts({ reveal }: { reveal: Reveal }) {
+  return (
+    <div className="reveal-facts">
+      {reveal.description && <p className="reveal-desc">{reveal.description}</p>}
+      {reveal.reference && <p className="reveal-ref">{reveal.reference}</p>}
+      {reveal.emoji && reveal.emoji.length > 0 && (
+        <ul className="emoji-meanings">
+          {reveal.emoji.map((item) => (
+            <li key={item.glyph}>
+              <span className="emoji-glyph" aria-hidden="true">
+                {item.glyph}
+              </span>
+              {item.meaning}
+            </li>
+          ))}
+        </ul>
+      )}
+      {reveal.rounds && reveal.rounds.length > 0 && (
+        <ol className="reveal-rounds">
+          {reveal.rounds.map((round, index) => (
+            <li key={index} data-correct={round.correct}>
+              <img src={art[round.correct ? "C3b.right" : "C3b.wrong"]} alt={round.correct ? "Right." : "Wrong."} width={24} height={24} />
+              <span>
+                <strong>{round.source === "scripture" ? "Scripture" : "Shakespeare"}</strong>
+                <q>{round.text}</q>
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
+/** The moment the answer is shown. It covers the board, and one button leads on to the result. */
+export function RevealSheet({
+  game,
   reveal,
   solved,
+  verdict,
   onContinue,
   loadPortrait,
 }: {
+  game: GameId;
   reveal: Reveal;
   solved: boolean;
+  /** One short line, such as "Solved in 3 guesses". */
+  verdict: string;
   onContinue: () => void;
   loadPortrait: (url: string) => Promise<Blob>;
 }) {
-  const dialog = useRef<HTMLDivElement>(null);
-  const kind = solved ? "solve" : "miss";
-  const pieces = revealPieces(kind);
   const portrait = useRevealPortrait(reveal.portrait_url, loadPortrait);
-  const under = pieces.frame.filter((id) => !id.includes("outline") && !id.includes("confetti") && !id.includes("drizzle"));
-  const over = pieces.frame.filter((id) => id.includes("outline") || id.includes("confetti") || id.includes("drizzle"));
-  useEffect(() => {
-    dialog.current?.querySelector<HTMLElement>(".reveal-actions button")?.focus();
-  }, []);
+  // Scripture or Shakespeare has a score, not a name, so the score is the headline.
+  const scored = game === "scripture-or-shakespeare";
   return (
-    <div className="modal-backdrop reveal-backdrop">
-      <div ref={dialog} className="reveal-dialog" role="dialog" aria-modal="true" aria-label={solved ? "Solved" : "Answer"}>
-        <FitScale className="reveal-scroll" watch={reveal.answer}>
-          <div className="reveal-round">
-            {under.map((id) => (
-              <img key={id} className={layerClass(id)} src={art[id]} alt="" />
-            ))}
-            <div className="reveal-window">{portrait ? <img className="reveal-portrait" src={portrait} alt="" /> : null}</div>
-            {over.map((id) => (
-              <img key={id} className={layerClass(id)} src={art[id]} alt="" />
-            ))}
-            {pieces.guide ? <img className="reveal-guide" src={art[pieces.guide]} alt="" /> : null}
-          </div>
-          <h2 className="reveal-name">{reveal.answer}</h2>
-          {reveal.description && <p className="reveal-desc">{reveal.description}</p>}
-          {reveal.reference && <p className="reveal-ref">{reveal.reference}</p>}
-          {reveal.emoji && (
-            <ul className="emoji-meanings">
-              {reveal.emoji.map((item) => (
-                <li key={item.glyph}>
-                  <span aria-hidden="true">{item.glyph}</span> {item.meaning}
-                </li>
-              ))}
-            </ul>
-          )}
-        </FitScale>
-        <div className="reveal-actions">
-          <TextButton onClick={onContinue}>See your result</TextButton>
-        </div>
-      </div>
-    </div>
+    <Sheet
+      label={solved ? "Solved" : "Answer"}
+      onClose={onContinue}
+      size="full"
+      dismissible={false}
+      className="reveal"
+      testId="reveal"
+      footer={
+        <Button size="lg" full onClick={onContinue}>
+          See your result
+        </Button>
+      }
+    >
+      <ScrollArea className="reveal-scroll" watch={reveal.answer}>
+        <RevealRound
+          kind={solved ? "solve" : "miss"}
+          portrait={portrait}
+          stall={reveal.portrait_url ? undefined : art[`B2.station.${game}.portrait` as ArtId]}
+        />
+        {scored ? (
+          <h2 className="reveal-name">{verdict}</h2>
+        ) : (
+          <>
+            <h2 className="reveal-name">{reveal.answer}</h2>
+            <p className="reveal-verdict">{verdict}</p>
+          </>
+        )}
+        <RevealFacts reveal={reveal} />
+      </ScrollArea>
+    </Sheet>
   );
 }

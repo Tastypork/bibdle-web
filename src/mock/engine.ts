@@ -248,7 +248,10 @@ export function project(puzzle: Puzzle, inputs: GuessInput[]): GameState {
   const seen = new Set<string>();
   inputs.forEach((input, index) => {
     const key = input.guess_id ?? input.answer ?? "";
-    if (seen.has(key)) throw new MockError(400, "invalid_guess", "You already tried that one.");
+    // The three rounds are separate passages, so the same answer can come up again.
+    if (puzzle.game !== "scripture-or-shakespeare" && seen.has(key)) {
+      throw new MockError(400, "invalid_guess", "You already tried that one.");
+    }
     seen.add(key);
     const result = feedbackFor(puzzle, input, index);
     entries.push({ index, guess_id: input.guess_id, answer: input.answer, guess: result.guess, feedback: result.feedback });
@@ -294,7 +297,7 @@ export function appendGuess(puzzle: Puzzle, inputs: GuessInput[], next: GuessInp
   const current = project(puzzle, inputs);
   if (current.status === "finished") throw new MockError(409, "game_finished", "This game is already finished.");
   const key = next.guess_id ?? next.answer ?? "";
-  if (inputs.some((input) => (input.guess_id ?? input.answer) === key)) {
+  if (puzzle.game !== "scripture-or-shakespeare" && inputs.some((input) => (input.guess_id ?? input.answer) === key)) {
     throw new MockError(400, "invalid_guess", "You already tried that one.");
   }
   project(puzzle, [...inputs, next]);

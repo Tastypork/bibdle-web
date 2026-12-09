@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { settle } from "./helpers";
 
 const SIZES = [
   { width: 960, height: 540 },
@@ -26,6 +27,8 @@ async function winPracticeClassic(page: Page) {
 async function expectButtonInView(page: Page, width: number, height: number) {
   const button = page.getByRole("button", { name: "See your result" });
   await expect(button).toBeVisible();
+  // Crossing from the desktop dialog to the phone sheet plays the sheet's entrance again.
+  await settle(page);
   const box = await button.boundingBox();
   expect(box, `${width}x${height}`).not.toBeNull();
   expect(box!.y, `${width}x${height} top`).toBeGreaterThanOrEqual(-1);

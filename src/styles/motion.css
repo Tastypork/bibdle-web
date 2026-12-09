@@ -1,0 +1,226 @@
+/*
+ * Motion. Everything here is inside a no-preference query, so with reduced motion
+ * on, screens change at once and nothing flips, slides or shakes. Short colour
+ * and press feedback elsewhere stays, since it does not move anything across the screen.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Screen changes. The stall art travels from its card to the game header. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 280ms;
+    animation-timing-function: var(--ease-out);
+  }
+  :root[data-nav="forward"]::view-transition-old(root) {
+    animation-name: vt-out-left;
+  }
+  :root[data-nav="forward"]::view-transition-new(root) {
+    animation-name: vt-in-right;
+  }
+  :root[data-nav="back"]::view-transition-old(root) {
+    animation-name: vt-out-right;
+  }
+  :root[data-nav="back"]::view-transition-new(root) {
+    animation-name: vt-in-left;
+  }
+  :root[data-nav="tab"]::view-transition-old(root),
+  :root[data-nav="tab"]::view-transition-new(root) {
+    animation-duration: 160ms;
+  }
+  ::view-transition-group(stall) {
+    animation-duration: 420ms;
+    animation-timing-function: var(--ease-out);
+  }
+  ::view-transition-old(stall),
+  ::view-transition-new(stall) {
+    height: 100%;
+    width: auto;
+    object-fit: contain;
+  }
+
+  /* A new guess drops in, and its six tiles turn over one after another. */
+  .guess.is-fresh {
+    animation: guess-in 320ms var(--ease-out) both;
+  }
+  .guess.is-fresh.is-open .tile {
+    animation: tile-flip 460ms var(--ease-out) both;
+    animation-delay: calc(var(--i, 0) * 80ms + 120ms);
+  }
+  .guess.is-fresh.is-open .tile-value {
+    animation: fade-in 240ms ease both;
+    animation-delay: calc(var(--i, 0) * 80ms + 360ms);
+  }
+  .guess-plain.is-fresh .chip-tile {
+    animation: tile-flip 460ms var(--ease-out) 160ms both;
+  }
+
+  /* A guess that is not accepted shakes the guess row. */
+  .composer-row[data-shake="a"] {
+    animation: shake-a 340ms ease;
+  }
+  .composer-row[data-shake="b"] {
+    animation: shake-b 340ms ease;
+  }
+
+  .hint,
+  .letter-shown,
+  .emoji-slot:not(.is-hidden) {
+    animation: pop-in 320ms var(--ease-out) both;
+  }
+
+  /* The reveal */
+  .reveal-round .layer.burst,
+  .reveal-round .layer.muted {
+    animation: burst-in 900ms var(--ease-out) both;
+  }
+  .reveal-round .reveal-window,
+  .reveal-round .layer.outline {
+    animation: pop-in 520ms var(--ease-out) 80ms both;
+  }
+  .reveal-round .layer.confetti {
+    animation: confetti-in 1100ms var(--ease-out) 160ms both;
+  }
+  .reveal-round .layer.drizzle {
+    animation: drizzle 900ms linear infinite alternate;
+  }
+  .reveal-round .reveal-guide {
+    animation: pop-in 420ms var(--ease-out) 380ms both;
+  }
+  .reveal-verdict,
+  .reveal-name,
+  .reveal-facts {
+    animation: rise-in 420ms var(--ease-out) both;
+  }
+  .reveal-verdict {
+    animation-delay: 260ms;
+  }
+  .reveal-name {
+    animation-delay: 320ms;
+  }
+  .reveal-facts {
+    animation-delay: 400ms;
+  }
+
+  .result-today.is-complete {
+    animation: pop-in 480ms var(--ease-out) both;
+  }
+  .card-wait {
+    animation: wait-pulse 1.2s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes vt-out-left {
+  to {
+    transform: translateX(-12%);
+    opacity: 0;
+  }
+}
+@keyframes vt-in-right {
+  from {
+    transform: translateX(16%);
+    opacity: 0;
+  }
+}
+@keyframes vt-out-right {
+  to {
+    transform: translateX(16%);
+    opacity: 0;
+  }
+}
+@keyframes vt-in-left {
+  from {
+    transform: translateX(-12%);
+    opacity: 0;
+  }
+}
+@keyframes guess-in {
+  from {
+    transform: translateY(-10px);
+    opacity: 0;
+  }
+}
+@keyframes tile-flip {
+  0% {
+    transform: rotateX(90deg) scale(0.9);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+}
+@keyframes shake-a {
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+@keyframes shake-b {
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+@keyframes burst-in {
+  from {
+    transform: rotate(-14deg) scale(0.7);
+    opacity: 0;
+  }
+}
+@keyframes confetti-in {
+  from {
+    transform: translateY(-10%) scale(0.9);
+    opacity: 0;
+  }
+}
+@keyframes drizzle {
+  from {
+    transform: translateY(-3%);
+  }
+  to {
+    transform: translateY(3%);
+  }
+}
+@keyframes wait-pulse {
+  from {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 1;
+  }
+}

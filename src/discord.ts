@@ -21,6 +21,29 @@ export function rememberMomentShare(session: MomentSession | null) {
   momentSession = session;
 }
 
+/** Discord shows a minimized Activity as a small tile. `pip` is that tile. */
+export type LayoutMode = "full" | "pip";
+
+type LayoutListener = (mode: LayoutMode) => void;
+
+const layoutListeners = new Set<LayoutListener>();
+let layoutMode: LayoutMode = "full";
+
+function publishLayout(mode: LayoutMode) {
+  if (mode === layoutMode) return;
+  layoutMode = mode;
+  for (const listener of layoutListeners) listener(mode);
+}
+
+/** Calls back with the current layout, and again each time Discord changes it. */
+export function watchLayout(listener: LayoutListener): () => void {
+  layoutListeners.add(listener);
+  listener(layoutMode);
+  return () => {
+    layoutListeners.delete(listener);
+  };
+}
+
 export type Surface = { kind: "discord" } | { kind: "preview" } | { kind: "practice" };
 
 export function detectSurface(search = window.location.search): Surface {
@@ -64,5 +87,13 @@ export async function connectDiscord(api: BibdleApi, preview: boolean): Promise<
     platform: sdk.platform,
     open: (mediaUrl) => sdk.commands.openShareMomentDialog({ mediaUrl }),
   });
+  try {
+    // 0 is focused, 1 is picture in picture, 2 is the grid. Only the small tile needs its own layout.
+    await sdk.subscribe("ACTIVITY_LAYOUT_MODE_UPDATE", (event: { layout_mode: number }) => {
+      publishLayout(event.layout_mode === 1 ? "pip" : "full");
+    });
+  } catch {
+    // Older clients do not send layout changes. The tiny-window check in the app covers them.
+  }
   return auth;
 }

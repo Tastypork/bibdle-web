@@ -79,7 +79,7 @@ const FONT_WAIT_MS = 2500;
 async function fontsReady(ops: readonly DrawOp[]): Promise<void> {
   const fonts = typeof document !== "undefined" ? document.fonts : undefined;
   if (!fonts?.load) return;
-  const wanted = [...new Set(ops.filter((op) => op.kind === "text" && op.font).map((op) => op.font as string))];
+  const wanted = [...new Set(ops.filter((op) => op.font).map((op) => op.font as string))];
   if (wanted.length === 0) return;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<void>((resolve) => {
@@ -118,10 +118,35 @@ function paintInitialDisc(ctx: CanvasRenderingContext2D, op: DrawOp) {
   ctx.fillStyle = avatarDiscColor(op.text);
   ctx.fill();
   ctx.fillStyle = "#fbf3df";
-  ctx.font = `700 ${Math.round(radius * 1.05)}px Fraunces, Palatino, serif`;
+  ctx.font = `700 ${Math.round(radius * 1.05)}px Fredoka, ui-rounded, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(avatarInitial(op.text), cx, cy + radius * 0.06);
+  ctx.restore();
+}
+
+/** The streak badge: a dark pill with a paper ring, a flame, and the day count. */
+async function paintStreakBadge(ctx: CanvasRenderingContext2D, op: DrawOp) {
+  const radius = op.h / 2;
+  ctx.save();
+  ctx.beginPath();
+  // A pill from two half circles. Older WebViews have no roundRect.
+  ctx.arc(op.x + radius, op.y + radius, radius, Math.PI / 2, (Math.PI * 3) / 2);
+  ctx.arc(op.x + op.w - radius, op.y + radius, radius, (Math.PI * 3) / 2, Math.PI / 2);
+  ctx.closePath();
+  ctx.fillStyle = "#1a1428";
+  ctx.fill();
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = "#f1f1db";
+  ctx.stroke();
+  const flame = await loadImage(art["D4.flame"]).catch(() => null);
+  const size = op.h - 10;
+  if (flame) ctx.drawImage(flame, op.x + 7, op.y + 4, size, size);
+  ctx.fillStyle = "#f4ead2";
+  ctx.font = op.font ?? "700 26px sans-serif";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText(op.text ?? "", op.x + 9 + size, op.y + op.h / 2 + 1);
   ctx.restore();
 }
 
@@ -154,6 +179,10 @@ export async function paintCard(
   ctx.clearRect(0, 0, 1200, 1200);
   for (const op of ops) {
     if (op.kind === "image") {
+      if (op.art === "streak") {
+        await paintStreakBadge(ctx, op);
+        continue;
+      }
       const src = sourceFor(op, frame, avatarUrl);
       if (op.art === "avatar") {
         // The avatar is the one image that comes from outside the app. It must never fail the card.

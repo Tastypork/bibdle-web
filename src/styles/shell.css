@@ -1,0 +1,237 @@
+.app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+.app-main {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+}
+
+.wordmark {
+  width: auto;
+  max-width: none;
+  flex: 0 0 auto;
+}
+
+/* Bottom tabs */
+.tabbar {
+  flex: 0 0 auto;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 4px 8px calc(var(--safe-bottom) + 4px);
+  background: var(--paper);
+  border-top: var(--line) solid var(--edge);
+}
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 50px;
+  color: var(--ink-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.tab-icon {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 30px;
+  border-radius: 999px;
+  border: var(--line) solid transparent;
+  transition:
+    background-color 200ms var(--ease-out),
+    border-color 200ms var(--ease-out);
+}
+.tab.on {
+  color: var(--ink);
+}
+.tab.on .tab-icon {
+  background: var(--gold);
+  border-color: var(--edge);
+  color: var(--on-gold);
+}
+.tab:active .tab-icon {
+  transform: scale(0.94);
+}
+
+/* Top navigation, wide screens only */
+.topnav {
+  display: none;
+}
+
+.screen-title {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: calc(var(--safe-top) + 14px) var(--gutter) 10px;
+}
+.screen-title h1 {
+  font-size: 1.625rem;
+}
+
+.tab-screen {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 680px);
+  margin: 0 auto;
+}
+
+/* Splash */
+.splash {
+  position: relative;
+  height: 100%;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  padding-top: calc(var(--safe-top) + 18vh);
+  overflow: hidden;
+}
+.splash-art {
+  position: absolute;
+  inset: 0;
+  background: #e9f1c9 url("../assets/art/a5-splash-portrait.webp") center bottom / cover no-repeat;
+}
+.splash-copy {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+}
+.splash-label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: var(--line) solid #231a12;
+  background: #fbfaee;
+  color: #231a12;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+.dots {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: 3px;
+}
+.dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dots i {
+    animation: dot 1s ease-in-out infinite;
+  }
+  .dots i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .dots i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+@keyframes dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+@media (orientation: landscape) and (min-width: 700px) {
+  .splash-art {
+    background-image: url("../assets/art/a5-splash-landscape.webp");
+  }
+  .splash {
+    padding-top: 14vh;
+  }
+}
+
+/* The tiny tile Discord shows when the Activity is minimized. */
+.pip-card {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  padding: 8px;
+  background: #cfe0c0 url("../assets/art/b2-background-landscape.webp") center top / cover;
+}
+.pip-card .wordmark {
+  max-width: 76%;
+  height: auto !important;
+}
+.pip-boxes {
+  display: flex;
+  gap: 4px;
+  padding: 5px 7px;
+  border-radius: 12px;
+  border: var(--line) solid #231a12;
+  background: #fbfaee;
+}
+.pip-boxes img {
+  width: clamp(16px, 11vw, 30px);
+  height: auto;
+}
+
+@media (min-width: 900px) and (min-height: 560px) {
+  .app[data-nav="tabs"] .tabbar {
+    display: none;
+  }
+  .app[data-nav="tabs"] .topnav {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 10px 28px;
+    background: var(--paper);
+    border-bottom: var(--line) solid var(--edge);
+  }
+  .topnav-tabs {
+    display: flex;
+    gap: 6px;
+  }
+  .topnav-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: var(--line) solid transparent;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    color: var(--ink-2);
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease;
+  }
+  .topnav-tab.on {
+    background: var(--gold);
+    border-color: var(--edge);
+    color: var(--on-gold);
+  }
+  .topnav-tab:hover:not(.on) {
+    background: var(--hair);
+    color: var(--ink);
+  }
+  .screen-title {
+    padding-top: 24px;
+  }
+}

@@ -128,6 +128,8 @@ export interface DayGame {
   status: PlayStatus;
   guesses_used?: number;
   box?: BoxColor;
+  /** False when this game has no puzzle today. Absent on older payloads, which means available. */
+  available?: boolean;
 }
 
 export interface DayResponse {
@@ -136,6 +138,28 @@ export interface DayResponse {
   next_reset_at: string;
   games: Record<GameId, DayGame>;
   help_seen_at: string | null;
+  /** The player's daily streak. Absent on older servers. */
+  streak?: { daily?: StreakPair };
+}
+
+/** One row of a server scoreboard or leaderboard. Points are never sent. */
+export interface BoardRow {
+  rank: number;
+  player: { discord_user_id: string; display_name: string; avatar: string | null };
+  /** Today's five boxes in game order. Gray means not finished. */
+  boxes: BoxColor[];
+  in_progress: GameId[];
+  streak: number;
+  days_played?: number;
+  days_in_period?: number;
+}
+
+export type BoardPeriod = "today" | "week" | "month" | "all";
+
+export interface BoardResponse {
+  rows: BoardRow[];
+  date_pt?: string;
+  puzzle_number?: number | null;
 }
 
 export interface AuthUser {
