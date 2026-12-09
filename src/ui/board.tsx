@@ -65,19 +65,20 @@ export function TileView({ cell, category, size }: { cell: GridCell; category?: 
   );
 }
 
-/** Server-sent Classic mask. "_" is still hidden. This does not know the answer. */
+/** The answer's first letters and one mark for the rest, so the name's length never shows. */
 export function LetterMask({ pattern }: { pattern: string }) {
-  const spoken = pattern
-    .split("")
-    .map((ch) => (ch === "_" ? "blank" : ch === " " ? "space" : ch))
-    .join(" ");
+  const shown = Array.from(pattern).filter((ch) => /\p{L}/u.test(ch));
+  if (shown.length === 0) return null;
   return (
-    <p className="letter-mask" data-testid="letter-mask" aria-label={`Revealed letters: ${spoken}`}>
-      {Array.from(pattern).map((ch, index) => (
-        <span key={index} className={ch === "_" ? "letter letter-blank" : ch === " " ? "letter letter-gap" : "letter letter-shown"}>
-          {ch === " " ? "\u00a0" : ch}
+    <p className="letter-mask" data-testid="letter-mask" aria-label={`Starts with ${shown.join("")}`}>
+      {shown.map((ch, index) => (
+        <span key={index} className="letter letter-shown">
+          {ch}
         </span>
       ))}
+      <span className="letter letter-more" aria-hidden="true">
+        …
+      </span>
     </p>
   );
 }

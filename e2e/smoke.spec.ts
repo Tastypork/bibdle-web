@@ -179,6 +179,22 @@ test("Guess stays clickable after a pick on a phone", async ({ page }) => {
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
+test("Enter fills the hovered name, and a second Enter guesses it", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/play/classic");
+  await dismissHelp(page);
+  const input = page.getByTestId("guess-input");
+  await input.fill("quill");
+  await page.getByRole("option", { name: /Quilliam Mill/ }).hover();
+  await input.press("Enter");
+  await expect(input).toHaveValue("Quilliam Mill");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await expect(page.getByTestId("guess-row")).toHaveCount(0);
+  await input.press("Enter");
+  await expect(page.getByTestId("guess-row")).toHaveCount(1);
+  await expect(page.getByTestId("guess-row").first()).toContainText("Quilliam Mill");
+});
+
 test("a name that is not on the list does not use a guess", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/play/classic");

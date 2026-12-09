@@ -12,6 +12,9 @@ import { CopyIcon, RetryIcon, SaveIcon, ShareIcon } from "./icons";
 import { Button } from "./kit";
 import { HAPTIC, buzz } from "./motion";
 
+/** Share to channel is switched off for now on every game result and the day card. */
+const CHANNEL_SHARE = false;
+
 export function gameCardModel(state: GameState, practice: boolean, user?: AuthUser, datePt?: string, dailyStreak?: number): CardModel {
   return {
     kind: practice ? "practice" : "game",
@@ -206,10 +209,10 @@ export function ShareBar({
     }
   }
 
-  const toChannel = channel === "ready";
+  const toChannel = CHANNEL_SHARE && channel === "ready";
   return (
     <div className="share-bar">
-      {(status || channel === "dm") && (
+      {(status || (CHANNEL_SHARE && channel === "dm")) && (
         <p className="share-note" role="status">
           {status ?? CHANNEL_NOTE}
         </p>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { project } from "../src/mock/engine";
-import { letterMask } from "../src/mock/letters";
+import { leadingLetters } from "../src/mock/letters";
 import { puzzleById } from "../src/mock/puzzles";
 
 describe("mock feedback", () => {
@@ -29,27 +29,27 @@ describe("mock feedback", () => {
     expect(done.reveal?.portrait_url ?? "").not.toContain("/portraits/");
   });
 
-  it("sends a classic letter mask before guesses 2, 4 and 5, and never the last letter", () => {
+  it("sends the first letter after guess 2 and the second after guess 5, never the length", () => {
     const puzzle = puzzleById("px-classic-01");
     if (!puzzle || puzzle.game !== "classic") throw new Error("missing practice classic");
-    expect(letterMask("Eve", 3)).toBe("Ev_");
-    expect(letterMask("Ipsum Wren", 1)).toBe("I____ ____");
+    expect(leadingLetters("Eve", 3)).toBe("Ev");
+    expect(leadingLetters("Ipsum Wren", 1)).toBe("I");
     const one = project(puzzle, [{ guess_id: "fig-lorem-hart" }]);
-    expect(one.name_letters).toBe("I____ ____");
+    expect(one.name_letters).toBeNull();
     expect(one.reveal).toBeUndefined();
     const three = project(puzzle, [
       { guess_id: "fig-lorem-hart" },
       { guess_id: "fig-dolor-vale" },
       { guess_id: "fig-sit-amet" },
     ]);
-    expect(three.name_letters).toBe("Ip___ ____");
+    expect(three.name_letters).toBe("I");
     const four = project(puzzle, [
       { guess_id: "fig-lorem-hart" },
       { guess_id: "fig-dolor-vale" },
       { guess_id: "fig-sit-amet" },
       { guess_id: "fig-nulla-blank" },
     ]);
-    expect(four.name_letters).toBe("Ips__ ____");
+    expect(four.name_letters).toBe("I");
     const solved = project(puzzle, [{ guess_id: "fig-ipsum-wren" }]);
     expect(solved.name_letters).toBeNull();
     expect(solved.reveal?.answer).toBe("Ipsum Wren");

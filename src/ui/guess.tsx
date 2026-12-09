@@ -95,7 +95,7 @@ export function Composer({ mode, characters, books, entries, busy, error, onSubm
       setPickedId(null);
     } else if (event.key === "Enter") {
       event.preventDefault();
-      if (matches.length > 1 && visible[highlight] && event.shiftKey) {
+      if (comboOpen && visible[highlight] && visible[highlight].entry.id !== pickedId) {
         pick(visible[highlight].entry);
         return;
       }

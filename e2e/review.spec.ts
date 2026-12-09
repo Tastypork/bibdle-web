@@ -51,8 +51,11 @@ test("the rules the games follow are on screen", async ({ page }) => {
   for (const label of ["Testament", "Book", "Role", "People", "Era", "Gender"]) {
     await expect(row.getByText(label, { exact: true })).toBeVisible();
   }
+  await expect(page.getByTestId("letter-mask")).toHaveCount(0);
+  await page.getByTestId("guess-input").fill("Dolor Vale");
+  await page.getByTestId("guess-submit").click();
   await expect(page.getByTestId("letter-mask")).toBeVisible();
-  await expect(page.getByTestId("letter-mask")).toHaveAttribute("aria-label", /blank/);
+  await expect(page.getByTestId("letter-mask")).toHaveAttribute("aria-label", "Starts with I");
   await expect(page.getByTestId("letter-mask")).not.toContainText("Ipsum Wren");
   await shot(page, "classic-categories");
 

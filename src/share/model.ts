@@ -1,5 +1,8 @@
 import type { BoxColor, EntryFeedback, GameState, GuessEntry, TraitTile } from "../api/types";
 import { SHARE_URL } from "../config";
+
+/** Angle brackets keep Discord from unfurling the link into an embed. */
+const SHARE_LINK = `<${SHARE_URL}>`;
 import { GAME_IDS, GAME_NAME, type GameId } from "../game/constants";
 
 export type TileKind = "match" | "partial" | "miss" | "notStated" | "white" | "right" | "wrong";
@@ -156,7 +159,7 @@ export function buildShareText(input: ShareInput): string {
   if (input.game === "day") {
     const boxes = (input.boxes ?? []).map((box) => BOX_EMOJI[box ?? "gray"]).join("");
     const number = input.puzzleNumber ?? "";
-    return [`Bibdle #${number}`, boxes, "Classic · Quote · Emoji · Verse · Scripture or Shakespeare", SHARE_URL].join("\n");
+    return [`Bibdle #${number}`, boxes, "Classic · Quote · Emoji · Verse · Scripture or Shakespeare", SHARE_LINK].join("\n");
   }
   const title = GAME_NAME[input.game];
   const headName = input.practice ? `Bibdle Practice ${title}` : `Bibdle #${input.puzzleNumber ?? ""} ${title}`;
@@ -170,7 +173,7 @@ export function buildShareText(input: ShareInput): string {
       : input.game === "verse"
         ? [rows.map((row) => cellEmoji(row[0])).join(" ")]
         : [rows.map((row) => cellEmoji(row[0])).join("")];
-  return [header, ...grid.filter((line) => line.length > 0), SHARE_URL].join("\n");
+  return [header, ...grid.filter((line) => line.length > 0), SHARE_LINK].join("\n");
 }
 
 export function shareTextForGame(state: GameState, practice: boolean): string {

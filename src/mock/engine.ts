@@ -3,7 +3,7 @@ import { displayName } from "../game/alias";
 import type { GameId } from "../game/constants";
 import { bookById } from "./books";
 import { CHARACTERS, characterById, ERAS, type ServerCharacter } from "./characters";
-import { classicRevealCount, letterMask } from "./letters";
+import { classicRevealCount, leadingLetters } from "./letters";
 import { puzzleById, type Puzzle, type RoundAnswer } from "./puzzles";
 
 export class MockError extends Error {
@@ -270,7 +270,7 @@ export function project(puzzle: Puzzle, inputs: GuessInput[]): GameState {
     status: entries.length === 0 ? "not_started" : finished ? "finished" : "in_progress",
     prompt: promptFor(puzzle, entries, finished),
     hints_unlocked: hintsFor(puzzle, wrong),
-    name_letters: letters > 0 && answer ? letterMask(displayName(answer), letters) : null,
+    name_letters: letters > 0 && answer ? leadingLetters(displayName(answer), letters) || null : null,
     entries,
     max_guesses: max,
     box: boxFor(puzzle, entries, finished),

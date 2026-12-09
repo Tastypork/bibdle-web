@@ -32,7 +32,7 @@ describe("share text", () => {
       ],
     });
     expect(text).toBe(
-      ["Bibdle #42 Classic 🟨 3/6", "⬛🟨🟨⬛⬇️🟩", "🟩🟩🟨🟩⬆️🟩", "🟩🟩🟩🟩🟩🟩", "https://bibdle.jdoc.cc"].join("\n"),
+      ["Bibdle #42 Classic 🟨 3/6", "⬛🟨🟨⬛⬇️🟩", "🟩🟩🟨🟩⬆️🟩", "🟩🟩🟩🟩🟩🟩", "<https://bibdle.jdoc.cc>"].join("\n"),
     );
   });
 
@@ -46,7 +46,7 @@ describe("share text", () => {
         result: "4/6",
         rows: [row({ kind: "miss" }), row({ kind: "miss" }), row({ kind: "miss" }), row({ kind: "match" })],
       }),
-    ).toBe(["Bibdle #42 Quote 🟧 4/6", "⬛⬛⬛🟩", "https://bibdle.jdoc.cc"].join("\n"));
+    ).toBe(["Bibdle #42 Quote 🟧 4/6", "⬛⬛⬛🟩", "<https://bibdle.jdoc.cc>"].join("\n"));
 
     expect(
       buildShareText({
@@ -57,7 +57,7 @@ describe("share text", () => {
         result: "3/6",
         rows: [row({ kind: "miss", arrow: "down" }), row({ kind: "partial", arrow: "up" }), row({ kind: "match" })],
       }),
-    ).toBe(["Bibdle #42 Verse 🟨 3/6", "⬛⬇️ 🟨⬆️ 🟩", "https://bibdle.jdoc.cc"].join("\n"));
+    ).toBe(["Bibdle #42 Verse 🟨 3/6", "⬛⬇️ 🟨⬆️ 🟩", "<https://bibdle.jdoc.cc>"].join("\n"));
 
     expect(
       buildShareText({
@@ -79,7 +79,7 @@ describe("share text", () => {
         result: "2/3",
         rows: [row({ kind: "right" }), row({ kind: "wrong" }), row({ kind: "right" })],
       }),
-    ).toBe(["Bibdle #42 Scripture or Shakespeare 🟨 2/3", "🟩🟥🟩", "https://bibdle.jdoc.cc"].join("\n"));
+    ).toBe(["Bibdle #42 Scripture or Shakespeare 🟨 2/3", "🟩🟥🟩", "<https://bibdle.jdoc.cc>"].join("\n"));
 
     expect(
       buildShareText({
@@ -110,6 +110,6 @@ describe("share text", () => {
         puzzleNumber: 42,
         boxes: ["yellow", "orange", "green", "yellow", null],
       }),
-    ).toBe(["Bibdle #42", "🟨🟧🟩🟨⬛", "Classic · Quote · Emoji · Verse · Scripture or Shakespeare", "https://bibdle.jdoc.cc"].join("\n"));
+    ).toBe(["Bibdle #42", "🟨🟧🟩🟨⬛", "Classic · Quote · Emoji · Verse · Scripture or Shakespeare", "<https://bibdle.jdoc.cc>"].join("\n"));
   });
 });
