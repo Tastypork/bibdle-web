@@ -1,6 +1,7 @@
 import type { BoxColor, EntryFeedback, GameState, GuessEntry, HintUnlock, Prompt, Reveal, TraitTile } from "../api/types";
 import { displayName } from "../game/alias";
 import type { GameId } from "../game/constants";
+import { resultColor } from "../game/result-color";
 import { bookById } from "./books";
 import { CHARACTERS, characterById, ERAS, type ServerCharacter } from "./characters";
 import { classicRevealCount, leadingLetters } from "./letters";
@@ -201,17 +202,11 @@ function practiceResult(puzzle: Puzzle, entries: GuessEntry[]): string {
 
 function boxFor(puzzle: Puzzle, entries: GuessEntry[], finished: boolean): BoxColor | undefined {
   if (!finished) return undefined;
-  if (puzzle.game === "scripture-or-shakespeare") {
-    const misses = entries.filter((entry) => !isCorrect(entry)).length;
-    if (misses === 0) return "green";
-    if (misses === 1) return "yellow";
-    return "red";
+  const game = puzzle.game;
+  if (game === "scripture-or-shakespeare") {
+    return resultColor({ game, count: entries.filter(isCorrect).length }) ?? undefined;
   }
-  const solved = entries.some(isCorrect);
-  if (!solved) return "red";
-  if (entries.length <= 1) return "green";
-  if (entries.length <= 3) return "yellow";
-  return "orange";
+  return resultColor({ game, solved: entries.some(isCorrect), count: entries.length }) ?? undefined;
 }
 
 function revealFor(puzzle: Puzzle, entries: GuessEntry[], finished: boolean): Reveal | undefined {

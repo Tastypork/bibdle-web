@@ -4,7 +4,7 @@ import { art, type ArtId } from "../assets/manifest";
 import { GAME_IDS, GAME_NAME, type GameId } from "../game/constants";
 import { cardStatus, shortDate, shortRemaining } from "../game/meta";
 import { hubNudge, type DayGames } from "../game/nudge";
-import { dayBoxes, squareLabel } from "../share/model";
+import { dayBoxes, resolveDayBox, squareLabel } from "../share/model";
 import { BoxFace } from "../share/BoxRow";
 import { ChevronIcon, ClockIcon, ShareIcon } from "../ui/icons";
 import { Button, IconButton, Skeleton, cx } from "../ui/kit";
@@ -167,8 +167,9 @@ function GameCard({
   onPlay: () => void;
 }) {
   const finished = status === "finished";
-  const words = cardStatus(id, status, guesses, box, available);
-  const spoken = finished ? squareLabel(id, box ?? "gray", guesses) : `${GAME_NAME[id]}. ${words}`;
+  const shown = resolveDayBox(id, { status, box, guesses_used: guesses });
+  const words = cardStatus(id, status, guesses, shown ?? undefined, available);
+  const spoken = finished ? squareLabel(id, shown ?? "gray", guesses) : `${GAME_NAME[id]}. ${words}`;
   const action = status === "in_progress" ? "Resume" : "Play";
   return (
     <button
@@ -193,9 +194,9 @@ function GameCard({
         <span className="stall-status">{loading ? <Skeleton style={{ width: "70%" }} /> : words}</span>
       </span>
       <span className="stall-end" aria-hidden="true">
-        {finished && box ? (
+        {finished && shown ? (
           <>
-            <BoxFace color={box} size={40} />
+            <BoxFace color={shown} size={40} />
             <ChevronIcon size={18} />
           </>
         ) : available ? (
