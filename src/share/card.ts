@@ -77,6 +77,7 @@ export interface DrawOp {
   color?: string;
   align?: "left" | "center" | "right";
   circle?: boolean;
+  wrap?: boolean;
 }
 
 const INK = "#2a2118";
@@ -167,9 +168,9 @@ export function layoutCard(model: CardModel): { width: 1200; height: 1200; ops: 
     boxes.forEach((box, index) => {
       ops.push(imageOp("box", [ox + index * (size + gap), oy, size, size], { box: box ?? "gray" }));
     });
-    const labels = ["Classic", "Quote", "Emoji", "Verse", "S/S"];
+    const labels = ["Classic", "Quote", "Emoji", "Verse", "Scripture or Shakespeare"];
     labels.forEach((label, index) => {
-      ops.push(textOp(label, [ox + index * (size + gap), oy + size + 8, size, 40], 18, "center", 600));
+      ops.push({ ...textOp(label, [ox + index * (size + gap), oy + size + 8, size, 64], 16, "center", 600), wrap: true });
     });
   } else {
     const icon = zone(file, "game_icon");

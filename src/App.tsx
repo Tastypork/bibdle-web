@@ -11,6 +11,7 @@ import { Hub } from "./screens/Hub";
 import type { HelpTab } from "./ui/help";
 import { HelpSheet } from "./ui/help";
 import { Splash, Spot, TextButton, Toast } from "./ui/chrome";
+import { FitScale } from "./ui/fit-scale";
 import { dayCardModel, dayShare, ResultCard } from "./ui/result";
 
 interface Ready {
@@ -193,6 +194,7 @@ export function App() {
       {dayOpen && day && !practice && (
         <div className="modal-backdrop" onMouseDown={() => setDayOpen(false)}>
           <div className="day-dialog" onMouseDown={(event) => event.stopPropagation()}>
+            <FitScale watch={String(day.puzzle_number)}>
             <ResultCard
               model={dayCardModel({
                 puzzleNumber: day.puzzle_number,
@@ -206,6 +208,7 @@ export function App() {
               api={boot.api}
               onNote={setToast}
             />
+            </FitScale>
             <TextButton onClick={() => setDayOpen(false)}>Close</TextButton>
           </div>
         </div>

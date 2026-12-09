@@ -5,7 +5,7 @@ test("practice and activity smoke against the mock", async ({ page }) => {
   const help = page.getByRole("dialog", { name: "How to play" });
   await expect(help).toBeVisible();
   await expect(page.getByRole("tab", { name: "Boxes & streaks" })).toHaveCount(0);
-  await expect(help.getByText("Practice as much as you like.")).toBeVisible();
+  await expect(help.getByText("Practice as much as you like.").filter({ visible: true })).toBeVisible();
   await page.getByRole("button", { name: "Close help" }).click();
   await expect(page.getByTestId("hub")).toBeVisible();
   for (const id of ["classic", "quote", "emoji", "verse", "scripture-or-shakespeare"]) {
@@ -15,10 +15,11 @@ test("practice and activity smoke against the mock", async ({ page }) => {
   await page.getByTestId("station-classic").click();
   await expect(page.getByTestId("game-classic")).toBeVisible();
   await page.getByRole("button", { name: "Open the satchel" }).click();
-  await page.getByLabel("Search names").fill("quillias");
-  await expect(page.getByRole("button", { name: /son of the mill/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /ink bearer/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /letter writer/ })).toBeVisible();
+  await page.getByLabel("Search names").fill("quill");
+  await expect(page.getByRole("button", { name: "Quilliam Mill" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Quillias Ink" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Quilliam Parchment" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /son of the mill/ })).toHaveCount(0);
   await page.getByRole("dialog", { name: "Names" }).getByRole("button", { name: "Close" }).click();
 
   await page.getByTestId("guess-input").fill("Lorem");

@@ -191,5 +191,5 @@ function Tag({
       </>
     );
   }
-  return <span>{play ? "Play" : GAME_NAME[id] === "Scripture or Shakespeare" ? "S or S" : GAME_NAME[id]}</span>;
+  return <span className="station-name">{play ? "Play" : GAME_NAME[id]}</span>;
 }

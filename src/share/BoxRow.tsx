@@ -46,7 +46,7 @@ export function BoxRow({
         <li key={cell.id}>
           <BoxFace color={cell.color} label={squareLabel(cell.id, cell.color, guesses?.[cell.index], results?.[cell.index])} />
           <span className="box-caption" aria-hidden="true">
-            <span className="box-game">{GAME_NAME[cell.id] === "Scripture or Shakespeare" ? "S/S" : GAME_NAME[cell.id]}</span>
+            <span className="box-game">{GAME_NAME[cell.id]}</span>
             <span className="box-state">{BOX_WORD[cell.color]}</span>
           </span>
         </li>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { project } from "../src/mock/engine";
+import { letterMask } from "../src/mock/letters";
 import { puzzleById } from "../src/mock/puzzles";
 
 describe("mock feedback", () => {
@@ -26,6 +27,62 @@ describe("mock feedback", () => {
     expect(done.reveal?.character_id).toBe("fig-ipsum-wren");
     expect(done.reveal?.portrait_url).toBe("/api/practice/classic/portrait?practice_id=px-classic-01");
     expect(done.reveal?.portrait_url ?? "").not.toContain("/portraits/");
+  });
+
+  it("sends a classic letter mask before guesses 2, 4 and 5, and never the last letter", () => {
+    const puzzle = puzzleById("px-classic-01");
+    if (!puzzle || puzzle.game !== "classic") throw new Error("missing practice classic");
+    expect(letterMask("Eve", 3)).toBe("Ev_");
+    expect(letterMask("Ipsum Wren", 1)).toBe("I____ ____");
+    const one = project(puzzle, [{ guess_id: "fig-lorem-hart" }]);
+    expect(one.name_letters).toBe("I____ ____");
+    expect(one.reveal).toBeUndefined();
+    const three = project(puzzle, [
+      { guess_id: "fig-lorem-hart" },
+      { guess_id: "fig-dolor-vale" },
+      { guess_id: "fig-sit-amet" },
+    ]);
+    expect(three.name_letters).toBe("Ip___ ____");
+    const four = project(puzzle, [
+      { guess_id: "fig-lorem-hart" },
+      { guess_id: "fig-dolor-vale" },
+      { guess_id: "fig-sit-amet" },
+      { guess_id: "fig-nulla-blank" },
+    ]);
+    expect(four.name_letters).toBe("Ips__ ____");
+    const solved = project(puzzle, [{ guess_id: "fig-ipsum-wren" }]);
+    expect(solved.name_letters).toBeNull();
+    expect(solved.reveal?.answer).toBe("Ipsum Wren");
+  });
+
+  it("unlocks quote hints as first letter, then book, then chapter", () => {
+    const puzzle = puzzleById("px-quote-01");
+    if (!puzzle || puzzle.game !== "quote") throw new Error("missing practice quote");
+    const wrong = ["fig-ipsum-wren", "fig-dolor-vale", "fig-sit-amet", "fig-nulla-blank"];
+    const after = (count: number) => project(puzzle, wrong.slice(0, count).map((guess_id) => ({ guess_id }))).hints_unlocked.map((hint) => hint.id);
+    expect(after(1)).toEqual(["first_letter"]);
+    expect(after(2)).toEqual(["first_letter"]);
+    expect(after(3)).toEqual(["first_letter", "book"]);
+    expect(after(4)).toEqual(["first_letter", "book", "chapter"]);
+    expect(project(puzzle, [{ guess_id: "fig-lorem-hart" }]).hints_unlocked).toEqual([]);
+  });
+
+  it("shows one emoji, question placeholders, then the written hint", () => {
+    const puzzle = puzzleById("px-emoji-01");
+    if (!puzzle || puzzle.game !== "emoji") throw new Error("missing practice emoji");
+    const start = project(puzzle, []);
+    expect(start.prompt).toEqual({ type: "emoji", emoji: ["🍃"], hidden: 2 });
+    const one = project(puzzle, [{ guess_id: "fig-dolor-vale" }]);
+    expect(one.prompt).toMatchObject({ type: "emoji", emoji: ["🍃", "📜"], hidden: 1 });
+    expect(one.hints_unlocked).toEqual([]);
+    const hinted = project(puzzle, [
+      { guess_id: "fig-dolor-vale" },
+      { guess_id: "fig-ipsum-wren" },
+      { guess_id: "fig-sit-amet" },
+    ]);
+    expect(hinted.prompt).toEqual({ type: "emoji", emoji: ["🍃", "📜", "🪶"] });
+    expect(hinted.hints_unlocked.map((hint) => hint.id)).toEqual(["written"]);
+    expect(hinted.reveal).toBeUndefined();
   });
 
   it("uses a white tile for a wrong section in the same Testament", () => {
