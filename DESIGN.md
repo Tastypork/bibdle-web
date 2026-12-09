@@ -397,7 +397,7 @@ The five game colours. Each game sets three properties through `[data-game]`: `-
 
 ### Tertiary
 Result colours. They are sampled from the drawn boxes and tiles, which are raster art, so these tokens name what the art shows. No stylesheet reads them directly.
-- **First Guess Green** (`green`, #33a357), **Early Yellow** (`yellow`, #e8c04a, the same value as gold), **Late Orange** (`orange`, #cb7c3f), **Not Solved Red** (`red`, #d23232), **Not Played Gray** (`gray`, #8d8d8d): the five box colours.
+- **Green** (`green`, #33a357), **Yellow** (`yellow`, #e8c04a, the same value as gold), **Orange** (`orange`, #cb7c3f), **Not Solved Red** (`red`, #d23232), **Not Played Gray** (`gray`, #8d8d8d): the five box colours. On a 1–6 game, green is a solve in 1 or 2 guesses, yellow in 3 or 4, orange in 5 or 6, and red is a miss. Scripture or Shakespeare is 3 right green, 2 yellow, 1 orange, and none red.
 - **Tile Miss** (`miss`, #7b706c), **Not Stated** (`unstated`, #b9b3a8, dark #8f8a80), **Verse White** (`white-tile`, #f1f1db): tile fills.
 - **Flame** (`flame` #e78d48, core `flame-core` #fcf04c): the streak flame icon.
 - **Error Red** (`danger` #a3271f on `danger-wash` #f6d9d2; dark #ff9d8f on #4a211c): the note above the guess row when a guess is refused.

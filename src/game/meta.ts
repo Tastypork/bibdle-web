@@ -1,5 +1,6 @@
 import type { BoxColor, PlayStatus } from "../api/types";
 import { GUESS_CAP, ROUND_CAP, type GameId } from "./constants";
+import { bucketCounts } from "./result-color";
 
 /** One short line that says what the game asks. */
 export const GAME_ASK: Record<GameId, string> = {
@@ -17,13 +18,18 @@ export function capFor(game: GameId): number {
 /** The words under a finished game's name. They never include an answer. */
 export function resultWords(game: GameId, box: BoxColor | null | undefined, guessesUsed?: number): string {
   if (game === "scripture-or-shakespeare") {
-    if (box === "green") return "3 of 3 right";
-    if (box === "yellow") return "2 of 3 right";
-    return "Missed";
+    if (box === "green" || box === "yellow" || box === "orange" || box === "red") {
+      const right = bucketCounts(game, box)[0];
+      if (right == null || right === 0) return "None right";
+      return `${right} of 3 right`;
+    }
+    return "None right";
   }
   if (!box || box === "red" || box === "gray") return "Not solved";
   if (typeof guessesUsed === "number" && guessesUsed > 0) return guessesUsed === 1 ? "Solved in 1 guess" : `Solved in ${guessesUsed} guesses`;
-  if (box === "green") return "Solved in 1 guess";
+  const counts = bucketCounts(game, box);
+  if (counts.length === 1) return counts[0] === 1 ? "Solved in 1 guess" : `Solved in ${counts[0]} guesses`;
+  if (counts.length > 1) return `Solved in ${counts[0]} or ${counts[counts.length - 1]} guesses`;
   return "Solved";
 }
 

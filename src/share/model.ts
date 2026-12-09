@@ -1,5 +1,6 @@
 import type { BoxColor, EntryFeedback, GameState, GuessEntry, TraitTile } from "../api/types";
 import { SHARE_URL } from "../config";
+import { bucketCounts, resultColor } from "../game/result-color";
 
 /** Angle brackets keep Discord from unfurling the link into an embed. */
 const SHARE_LINK = `<${SHARE_URL}>`;
@@ -115,21 +116,79 @@ export function spokenResult(game: GameId, result: string): string {
   return `${name}: solved in ${used} of 6`;
 }
 
+/** Spoken name for a box when the page knows the color but not the exact count. The ranges come from `resultColor`. */
+function bucketSpoken(game: GameId, box: Exclude<BoxColor, "gray">): string {
+  const name = GAME_NAME[game];
+  if (game === "scripture-or-shakespeare") {
+    const right = bucketCounts(game, box)[0];
+    if (right == null || right === 0) return `${name}: missed`;
+    return spokenResult(game, `${right}/3`);
+  }
+  const counts = bucketCounts(game, box);
+  if (counts.length === 1) return spokenResult(game, `${counts[0]}/6`);
+  if (counts.length > 1) return `${name}: solved in ${counts[0]} or ${counts[counts.length - 1]} of 6`;
+  return `${name}: solved`;
+}
+
 /** Spoken name for one square when the page has a box color and, when known, the guess count. */
 export function squareLabel(game: GameId, box: BoxColor | null | undefined, guessesUsed?: number, result?: string): string {
   if (result) return spokenResult(game, result);
   const name = GAME_NAME[game];
   if (!box || box === "gray") return `${name}: not played`;
-  if (game === "scripture-or-shakespeare") {
-    if (box === "green") return spokenResult(game, "3/3");
-    if (box === "yellow") return spokenResult(game, "2/3");
-    return `${name}: missed`;
+  if (box === "red" && game !== "scripture-or-shakespeare") return spokenResult(game, "X/6");
+  // Scripture or Shakespeare stores rounds played in `guesses_used`, not rounds right.
+  if (game !== "scripture-or-shakespeare" && typeof guessesUsed === "number" && guessesUsed > 0) {
+    return spokenResult(game, `${guessesUsed}/6`);
   }
-  if (box === "red") return spokenResult(game, "X/6");
-  if (typeof guessesUsed === "number" && guessesUsed > 0) return spokenResult(game, `${guessesUsed}/6`);
-  if (box === "green") return spokenResult(game, "1/6");
-  if (box === "yellow") return `${name}: solved in 2 or 3 of 6`;
-  return `${name}: solved in 4, 5, or 6 of 6`;
+  return bucketSpoken(game, box);
+}
+
+/**
+ * Color for a game the player is looking at.
+ * The API `box` wins. Otherwise the entries pick the scale inside `resultColor`.
+ */
+export function colorForState(state: Pick<GameState, "game" | "status" | "box" | "entries">): BoxColor | null {
+  const game = state.game;
+  if (game === "scripture-or-shakespeare") {
+    const count =
+      state.status === "finished"
+        ? state.entries.filter((entry) => entry.feedback.type === "scripture-or-shakespeare" && entry.feedback.correct).length
+        : undefined;
+    return resultColor({ game, box: state.box, count });
+  }
+  const solvedNow = state.entries.some((entry) => entrySolved(entry.feedback));
+  const solved = solvedNow ? true : state.status === "finished" ? false : undefined;
+  return resultColor({
+    game,
+    box: state.box,
+    solved,
+    count: solved === undefined ? undefined : state.entries.length,
+  });
+}
+
+type DayColorSource = {
+  status: string;
+  box?: BoxColor | null;
+  guesses_used?: number;
+};
+
+/**
+ * Color for one game on the day payload.
+ * The API `box` wins. A 1-6 game finished in 1 to 5 guesses was solved, so the
+ * count can fill in a missing box. Six guesses may be a solve or a miss, and
+ * Scripture or Shakespeare does not put rounds-right on this payload, so those
+ * stay uncolored until the API sends `box`.
+ */
+export function resolveDayBox(game: GameId, day: DayColorSource | undefined): BoxColor | null {
+  if (!day || day.status !== "finished") return null;
+  const knownSolve =
+    game !== "scripture-or-shakespeare" && typeof day.guesses_used === "number" && day.guesses_used >= 1 && day.guesses_used <= 5;
+  return resultColor({
+    game,
+    box: day.box,
+    solved: knownSolve ? true : undefined,
+    count: knownSolve ? day.guesses_used : undefined,
+  });
 }
 
 export function cardDescription(input: {
@@ -181,7 +240,7 @@ export function shareTextForGame(state: GameState, practice: boolean): string {
     practice,
     game: state.game,
     puzzleNumber: state.puzzle_number,
-    box: state.box ?? null,
+    box: colorForState(state),
     result: resultLabel(state.game, state.entries, state.status),
     rows: rowsFromEntries(state.game, state.entries),
   });
@@ -191,8 +250,12 @@ export function shareTextForDay(puzzleNumber: number | null, boxes: (BoxColor | 
   return buildShareText({ practice: false, game: "day", puzzleNumber, boxes });
 }
 
-export function dayBoxes(games: Record<GameId, { box?: BoxColor; status: string }>): (BoxColor | null)[] {
-  return GAME_IDS.map((id) => (games[id].status === "finished" ? games[id].box ?? "gray" : "gray"));
+export function dayBoxes(games: Record<GameId, DayColorSource>): (BoxColor | null)[] {
+  return GAME_IDS.map((id) => {
+    const day = games[id];
+    if (!day || day.status !== "finished") return "gray";
+    return resolveDayBox(id, day) ?? "gray";
+  });
 }
 
 export const BOX_EMOJI_EXPORT = BOX_EMOJI;

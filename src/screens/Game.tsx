@@ -11,7 +11,7 @@ import { phaseFor } from "../game/phase";
 import { practiceEntriesToSend } from "../game/practice-entries";
 import { bumpTally, readSeen, rememberSeen } from "../game/seen";
 import { BoxFace } from "../share/BoxRow";
-import { dayBoxes, resultLabel, squareLabel } from "../share/model";
+import { colorForState, dayBoxes, resultLabel, squareLabel } from "../share/model";
 import { GuessList, PromptCard } from "../ui/board";
 import { Composer } from "../ui/guess";
 import { BackIcon, ChevronIcon, ClockIcon, HelpIcon, NextIcon, ShareIcon } from "../ui/icons";
@@ -120,10 +120,11 @@ export function GameScreen({
       if (next.status === "finished") {
         setPhase("reveal");
         setTyping(false);
-        buzz(next.box === "red" ? HAPTIC.missed : HAPTIC.solved);
+        const color = colorForState(next);
+        buzz(color === "red" ? HAPTIC.missed : HAPTIC.solved);
         if (practice && state.practice_id) {
           rememberSeen(game, state.practice_id);
-          bumpTally(next.box !== "red");
+          bumpTally(color !== "red");
         } else {
           reloadDay();
         }
@@ -247,8 +248,8 @@ export function GameScreen({
         <RevealSheet
           game={game}
           reveal={state.reveal}
-          solved={state.box !== "red"}
-          verdict={resultWords(game, state.box, state.entries.length)}
+          solved={colorForState(state) !== "red"}
+          verdict={resultWords(game, colorForState(state) ?? state.box, state.entries.length)}
           loadPortrait={loadPortrait}
           onContinue={() => {
             setFresh(true);
@@ -374,16 +375,27 @@ function ResultView({
   const review = games && !fresh ? reviewNudge(games, game) : null;
   const next = after?.next ?? review?.next ?? null;
   const complete = games ? !next : false;
-  const boxes = day ? dayBoxes({ ...day.games, [game]: { ...day.games[game], status: "finished", box: state.box ?? day.games[game].box } }) : [];
+  const played = colorForState(state);
+  const boxes = day
+    ? dayBoxes({
+        ...day.games,
+        [game]: {
+          ...day.games[game],
+          status: "finished",
+          guesses_used: state.entries.length,
+          box: played ?? day.games[game].box,
+        },
+      })
+    : [];
   const answer = state.reveal?.answer;
   const reference = state.reveal?.reference;
 
   return (
     <div className="result" data-testid="result">
       <div className="result-head">
-        <BoxFace color={state.box ?? "gray"} size={44} />
+        <BoxFace color={played ?? "gray"} size={44} />
         <div className="result-words">
-          <h2>{resultWords(game, state.box, state.entries.length)}</h2>
+          <h2>{resultWords(game, played ?? state.box, state.entries.length)}</h2>
           {answer && game !== "scripture-or-shakespeare" && (
             <p className="result-answer">
               {answer}
