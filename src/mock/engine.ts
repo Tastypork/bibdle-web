@@ -1,7 +1,9 @@
 import type { BoxColor, EntryFeedback, GameState, GuessEntry, HintUnlock, Prompt, Reveal, TraitTile } from "../api/types";
+import { displayName } from "../game/alias";
 import type { GameId } from "../game/constants";
 import { bookById } from "./books";
 import { CHARACTERS, characterById, ERAS, type ServerCharacter } from "./characters";
+import { classicRevealCount, letterMask } from "./letters";
 import { puzzleById, type Puzzle, type RoundAnswer } from "./puzzles";
 
 export class MockError extends Error {
@@ -130,14 +132,10 @@ function feedbackFor(puzzle: Puzzle, input: GuessInput, priorWrong: number): { f
 
 function hintsFor(puzzle: Puzzle, wrong: number): HintUnlock[] {
   const hints: HintUnlock[] = [];
-  if (puzzle.game === "classic" && wrong >= 4) {
-    const name = characterById(puzzle.answerId)?.name ?? "";
-    hints.push({ id: "first_letter", label: "First letter", value: name.slice(0, 1) });
-  }
   if (puzzle.game === "quote") {
-    if (wrong >= 1) hints.push({ id: "book", label: "Book", value: puzzle.book });
-    if (wrong >= 2) hints.push({ id: "chapter", label: "Chapter", value: puzzle.chapter });
-    if (wrong >= 3) hints.push({ id: "first_letter", label: "First letter", value: puzzle.letter });
+    if (wrong >= 1) hints.push({ id: "first_letter", label: "First letter", value: puzzle.letter });
+    if (wrong >= 3) hints.push({ id: "book", label: "Book", value: puzzle.book });
+    if (wrong >= 4) hints.push({ id: "chapter", label: "Chapter", value: puzzle.chapter });
   }
   if (puzzle.game === "emoji") {
     if (wrong >= puzzle.emoji.length) hints.push({ id: "written", label: "Clue", value: puzzle.hint });
@@ -151,12 +149,22 @@ function hintsFor(puzzle: Puzzle, wrong: number): HintUnlock[] {
   return hints;
 }
 
-function promptFor(puzzle: Puzzle, entries: GuessEntry[]): Prompt {
+function emojiShown(puzzle: Extract<Puzzle, { game: "emoji" }>, entries: GuessEntry[], finished: boolean): number {
+  if (finished) return puzzle.emoji.length;
   const wrong = entries.filter((entry) => !isCorrect(entry)).length;
+  return Math.min(puzzle.emoji.length, 1 + wrong);
+}
+
+function promptFor(puzzle: Puzzle, entries: GuessEntry[], finished: boolean): Prompt {
   if (puzzle.game === "quote" || puzzle.game === "verse") return { type: "text", text: puzzle.text };
   if (puzzle.game === "emoji") {
-    const count = Math.min(puzzle.emoji.length, 1 + wrong);
-    return { type: "emoji", emoji: puzzle.emoji.slice(0, count).map((item) => item.glyph) };
+    const count = emojiShown(puzzle, entries, finished);
+    const hidden = puzzle.emoji.length - count;
+    return {
+      type: "emoji",
+      emoji: puzzle.emoji.slice(0, count).map((item) => item.glyph),
+      ...(hidden > 0 ? { hidden } : {}),
+    };
   }
   if (puzzle.game === "scripture-or-shakespeare") {
     const round = Math.min(entries.length, puzzle.rounds.length - 1);
@@ -250,13 +258,16 @@ export function project(puzzle: Puzzle, inputs: GuessInput[]): GameState {
   const finished = puzzle.game === "scripture-or-shakespeare" ? entries.length >= 3 : solved || entries.length >= max;
   const wrong = entries.filter((entry) => !isCorrect(entry)).length;
   const game = puzzle.game as GameId;
+  const answer = puzzle.game === "classic" ? characterById(puzzle.answerId) : undefined;
+  const letters = !finished && answer ? classicRevealCount(wrong) : 0;
   return {
     game,
     puzzle_number: puzzle.id.startsWith("daily-") ? 7 : null,
     practice_id: puzzle.id.startsWith("px-") ? puzzle.id : undefined,
     status: entries.length === 0 ? "not_started" : finished ? "finished" : "in_progress",
-    prompt: promptFor(puzzle, entries),
+    prompt: promptFor(puzzle, entries, finished),
     hints_unlocked: hintsFor(puzzle, wrong),
+    name_letters: letters > 0 && answer ? letterMask(displayName(answer), letters) : null,
     entries,
     max_guesses: max,
     box: boxFor(puzzle, entries, finished),

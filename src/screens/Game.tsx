@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { AuthUser, DayResponse, GameState, GuessEntry } from "../api/types";
+import type { AuthUser, DayResponse, GameState, GuessEntry, Prompt } from "../api/types";
 import { ApiError, type BibdleApi, normalizeGame } from "../api/client";
 import { art, type ArtId } from "../assets/manifest";
 import e2 from "../assets/spec/e2-slices.json";
@@ -19,7 +19,8 @@ import { GuessBar } from "../ui/guess";
 import { usePortrait } from "../ui/media";
 import { RevealDialog, RevealStack } from "../ui/reveal";
 import { gameCardModel, ResultCard, shareFor } from "../ui/result";
-import { GuessRow, HintList } from "../ui/tiles";
+import { FitScale } from "../ui/fit-scale";
+import { CLASSIC_CATEGORIES, GuessRow, HintList, LetterMask } from "../ui/tiles";
 import { Countdown } from "../ui/chrome";
 import { Spot } from "../ui/chrome";
 
@@ -161,6 +162,8 @@ export function GameScreen({
       })
     : [];
   const leftLine = guessesLeftText(game, state.status, state.entries.length, state.max_guesses);
+  const letters = letterPattern(state);
+  const watch = `${state.entries.length}:${state.hints_unlocked.length}:${phase}:${letters ?? ""}:${state.prompt.type}`;
 
   return (
     <div className="game-page" style={{ backgroundImage: `url(${backdrop})` }} data-testid={`game-${game}`}>
@@ -175,17 +178,28 @@ export function GameScreen({
         </h1>
         <IconButton icon={art["E4.help"]} label="Help" onClick={onHelp} />
       </header>
+      <FitScale watch={watch}>
       <div className="board" style={sliceFrom(boardSlice, art["E2.board-frame"])}>
         <Prompt state={state} />
+        {game === "classic" && letters && <LetterMask pattern={letters} />}
         <HintList hints={state.hints_unlocked} />
-        {state.entries.length === 0 && phase === "play" && state.prompt.type === "none" && (
+        {state.entries.length === 0 && phase === "play" && state.prompt.type === "none" && game !== "classic" && (
           <img className="empty-spot" src={art["E5.empty"]} alt="" />
         )}
-        <ol className="guesses">
-          {state.entries.map((entry) => (
-            <GuessRow key={entry.index} name={guessLabel(entry.guess, characters, books)} cells={rowsFromEntries(game, [entry])[0]} />
-          ))}
-        </ol>
+        {game === "emoji" ? (
+          <WrongNames entries={state.entries} characters={characters} books={books} />
+        ) : (
+          <ol className="guesses">
+            {state.entries.map((entry) => (
+              <GuessRow
+                key={entry.index}
+                name={guessLabel(entry.guess, characters, books)}
+                cells={rowsFromEntries(game, [entry])[0]}
+                categories={game === "classic" ? CLASSIC_CATEGORIES : undefined}
+              />
+            ))}
+          </ol>
+        )}
         {game === "scripture-or-shakespeare" && state.entries.length > 0 && (
           <ol className="round-sources">
             {state.entries.map((entry) =>
@@ -288,6 +302,7 @@ export function GameScreen({
           )}
         </section>
       )}
+      </FitScale>
       {phase === "reveal" && state.reveal && (
         <RevealDialog
           reveal={state.reveal}
@@ -310,19 +325,61 @@ function applyPractice(prev: GameState, result: Partial<GameState> & { entries: 
     game: prev.game,
     prompt: result.prompt ?? prev.prompt,
     hints_unlocked: result.hints_unlocked ?? prev.hints_unlocked,
+    name_letters: "name_letters" in result ? result.name_letters : prev.name_letters,
+    trivia: "trivia" in result ? result.trivia : prev.trivia,
     max_guesses: result.max_guesses ?? prev.max_guesses,
   });
 }
 
+function letterPattern(state: GameState): string | undefined {
+  const direct = state.name_letters?.trim();
+  if (direct) return direct;
+  const fromHint = state.hints_unlocked.find((hint) => hint.id === "letters")?.value?.trim();
+  return fromHint || undefined;
+}
+
+function classicTrivia(state: GameState): string | undefined {
+  const field = state.trivia?.trim();
+  if (field) return field;
+  if (state.prompt.type === "none" && state.prompt.trivia?.trim()) return state.prompt.trivia.trim();
+  if (state.prompt.type === "text" && state.prompt.text.trim()) return state.prompt.text.trim();
+  return undefined;
+}
+
+export function emojiSlots(prompt: Extract<Prompt, { type: "emoji" }>): string[] {
+  if (prompt.emoji.some((glyph) => glyph === "?")) return prompt.emoji;
+  const hidden = prompt.hidden ?? 0;
+  if (hidden <= 0) return prompt.emoji;
+  return [...prompt.emoji, ...Array.from({ length: hidden }, () => "?")];
+}
+
 function Prompt({ state }: { state: GameState }) {
+  if (state.game === "classic") {
+    const line = classicTrivia(state);
+    return (
+      <div className="classic-prompt" data-testid="classic-prompt">
+        <p className="classic-ask">Name the character</p>
+        {line && <p className="classic-trivia">{line}</p>}
+      </div>
+    );
+  }
   if (state.prompt.type === "text") return <blockquote className="prompt-text">{state.prompt.text}</blockquote>;
   if (state.prompt.type === "emoji") {
+    const slots = emojiSlots(state.prompt);
+    const hidden = slots.filter((glyph) => glyph === "?").length;
     return (
-      <p className="emoji-row" aria-label={`${state.prompt.emoji.length} emoji`}>
-        {state.prompt.emoji.map((glyph, index) => (
-          <span key={`${glyph}-${index}`}>{glyph}</span>
-        ))}
-      </p>
+      <div>
+        <p className="emoji-row" data-testid="emoji-row" aria-label={`${slots.length - hidden} emoji shown, ${hidden} hidden`}>
+          {slots.map((glyph, index) => (
+            <span key={`${glyph}-${index}`} className={glyph === "?" ? "emoji-slot is-hidden" : "emoji-slot"}>
+              {glyph}
+            </span>
+          ))}
+        </p>
+        {state.status !== "finished" && !state.hints_unlocked.some((hint) => hint.id === "written") && (
+          <p className="emoji-note">Each wrong guess reveals another emoji.</p>
+        )}
+      </div>
     );
   }
   if (state.prompt.type === "passage") {
@@ -335,5 +392,25 @@ function Prompt({ state }: { state: GameState }) {
       </blockquote>
     );
   }
-  return <p className="prompt-text classic-prompt">Name the character. Six tiles come back with each guess.</p>;
+  return null;
+}
+
+function WrongNames({
+  entries,
+  characters,
+  books,
+}: {
+  entries: GuessEntry[];
+  characters: CharacterEntry[];
+  books: BookEntry[];
+}) {
+  const wrong = entries.filter((entry) => entry.feedback.type === "emoji" && !entry.feedback.correct);
+  if (wrong.length === 0) return null;
+  return (
+    <ul className="wrong-names" aria-label="Wrong guesses">
+      {wrong.map((entry) => (
+        <li key={entry.index}>{guessLabel(entry.guess, characters, books)}</li>
+      ))}
+    </ul>
+  );
 }

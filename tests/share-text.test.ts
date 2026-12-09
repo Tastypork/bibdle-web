@@ -110,6 +110,6 @@ describe("share text", () => {
         puzzleNumber: 42,
         boxes: ["yellow", "orange", "green", "yellow", null],
       }),
-    ).toBe(["Bibdle #42", "🟨🟧🟩🟨⬛", "Classic · Quote · Emoji · Verse · S/S", "https://bibdle.jdoc.cc"].join("\n"));
+    ).toBe(["Bibdle #42", "🟨🟧🟩🟨⬛", "Classic · Quote · Emoji · Verse · Scripture or Shakespeare", "https://bibdle.jdoc.cc"].join("\n"));
   });
 });

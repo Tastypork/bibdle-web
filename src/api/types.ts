@@ -43,15 +43,29 @@ export interface GuessEntry {
 }
 
 export interface HintUnlock {
-  id: "book" | "chapter" | "first_letter" | "testament" | "section" | "chapter_count" | "written";
+  /**
+   * Quote hints use first_letter, then book, then chapter.
+   * `letters` is the Classic mask (same string as `name_letters`) if the server sends it here.
+   * The client shows a hint only after the server includes it. It does not invent the next one.
+   */
+  id: "book" | "chapter" | "first_letter" | "letters" | "testament" | "section" | "chapter_count" | "written";
   label: string;
   value: string;
 }
 
 export type Prompt =
-  | { type: "none" }
+  | { type: "none"; trivia?: string }
   | { type: "text"; text: string }
-  | { type: "emoji"; emoji: string[] }
+  | {
+      type: "emoji";
+      /** Revealed glyphs in order. A "?" entry is a slot the server has not unlocked. */
+      emoji: string[];
+      /**
+       * Extra "?" slots that follow `emoji` when the array holds only revealed glyphs.
+       * Omitted on older payloads: the row shows the glyphs that arrived, and no invented placeholders.
+       */
+      hidden?: number;
+    }
   | { type: "passage"; text: string; round: number; total: number };
 
 export interface EmojiMeaning {
@@ -88,6 +102,17 @@ export interface GameState {
   status: PlayStatus;
   prompt: Prompt;
   hints_unlocked: HintUnlock[];
+  /**
+   * Classic display-name mask from the server. "_" is a letter not yet unlocked.
+   * Spaces, hyphens, and apostrophes stay. Absent when no letter is unlocked,
+   * and absent on older payloads. The client does not build this from an answer.
+   */
+  name_letters?: string | null;
+  /**
+   * One Classic trivia line for this puzzle. Absent when the server has not sent one.
+   * Also read from `prompt.trivia` or, on a Classic game, from `prompt.text`.
+   */
+  trivia?: string | null;
   entries: GuessEntry[];
   max_guesses: number;
   box?: BoxColor | null;

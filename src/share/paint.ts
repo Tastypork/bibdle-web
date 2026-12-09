@@ -102,15 +102,44 @@ export async function paintCard(
       ctx.drawImage(image, op.x, op.y, op.w, op.h);
       ctx.restore();
     } else if (op.text) {
-      ctx.save();
-      ctx.font = op.font ?? "600 28px sans-serif";
-      ctx.fillStyle = op.color ?? "#2a2118";
-      ctx.textAlign = op.align ?? "left";
-      ctx.textBaseline = "middle";
-      ctx.fillText(op.text, op.x, op.y, op.w);
-      ctx.restore();
+      paintText(ctx, op);
     }
   }
+}
+
+function paintText(ctx: CanvasRenderingContext2D, op: DrawOp) {
+  ctx.save();
+  ctx.font = op.font ?? "600 28px sans-serif";
+  ctx.fillStyle = op.color ?? "#2a2118";
+  ctx.textAlign = op.align ?? "left";
+  if (!op.wrap) {
+    ctx.textBaseline = "middle";
+    ctx.fillText(op.text ?? "", op.x, op.y, op.w);
+    ctx.restore();
+    return;
+  }
+  const words = (op.text ?? "").split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let line = "";
+  for (const word of words) {
+    const trial = line ? `${line} ${word}` : word;
+    if (line && ctx.measureText(trial).width > op.w) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = trial;
+    }
+  }
+  if (line) lines.push(line);
+  const size = Number(/(\d+)px/.exec(op.font ?? "")?.[1] ?? 16);
+  const lineHeight = size * 1.15;
+  ctx.textBaseline = "top";
+  let y = op.y - (lines.length * lineHeight) / 2;
+  for (const row of lines) {
+    ctx.fillText(row, op.x, y);
+    y += lineHeight;
+  }
+  ctx.restore();
 }
 
 export async function renderCardBlob(

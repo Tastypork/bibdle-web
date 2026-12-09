@@ -251,6 +251,8 @@ export const handlers = [
       return HttpResponse.json({
         entries: view.entries.map(serverEntry),
         hints_unlocked: view.hints_unlocked,
+        name_letters: view.name_letters ?? null,
+        trivia: view.trivia ?? null,
         status: view.status,
         reveal: view.reveal,
         prompt: view.prompt,

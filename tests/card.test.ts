@@ -54,6 +54,9 @@ describe("card rendering", () => {
       playerName: "Demo Shepherd",
     });
     expect(card.ops.filter((op) => op.art === "box")).toHaveLength(5);
+    const labels = card.ops.filter((op) => op.kind === "text").map((op) => op.text);
+    expect(labels).toContain("Scripture or Shakespeare");
+    expect(labels?.join(" ")).not.toContain("S/S");
     expect(cardHasAnswer(card.ops, "secret answer")).toBe(false);
     expect(card.ops.some((op) => op.text?.includes("#42"))).toBe(true);
   });

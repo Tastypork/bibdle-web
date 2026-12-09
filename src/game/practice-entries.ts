@@ -1,3 +1,5 @@
+import { displayName } from "./alias";
+
 /** A prior practice entry as the real API returns it and accepts it again. */
 export interface PracticeReplayEntry {
   index: number;
@@ -26,13 +28,13 @@ export function practiceEntriesToSend(
 
 export function guessLabel(
   guess: string,
-  characters: readonly { id: string; name: string; same_name_label?: string }[],
+  characters: readonly { id: string; name: string }[],
   books: readonly { id: string; name: string }[],
 ): string {
   if (guess === "scripture") return "Scripture";
   if (guess === "shakespeare") return "Shakespeare";
   const person = characters.find((item) => item.id === guess);
-  if (person) return person.same_name_label ? `${person.name}, ${person.same_name_label}` : person.name;
+  if (person) return displayName(person);
   const book = books.find((item) => item.id === guess);
   if (book) return book.name;
   return guess;

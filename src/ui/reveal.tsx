@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { art, type ArtId } from "../assets/manifest";
 import type { Reveal } from "../api/types";
 import { TextButton } from "./chrome";
+import { FitScale } from "./fit-scale";
 
 const LAYERS: Record<"solve" | "miss" | "all-five", ArtId[]> = {
   solve: ["E6.solve.burst", "E6.solve.burst-outline", "E6.solve.confetti", "E6.solve.guide-cheer"],
@@ -96,7 +97,7 @@ export function RevealDialog({
   return (
     <div className="modal-backdrop reveal-backdrop">
       <div ref={dialog} className="reveal-dialog" role="dialog" aria-modal="true" aria-label={solved ? "Solved" : "Answer"}>
-        <div className="reveal-scroll">
+        <FitScale className="reveal-scroll" watch={reveal.answer}>
           <div className="reveal-round">
             {under.map((id) => (
               <img key={id} className={layerClass(id)} src={art[id]} alt="" />
@@ -119,7 +120,7 @@ export function RevealDialog({
               ))}
             </ul>
           )}
-        </div>
+        </FitScale>
         <div className="reveal-actions">
           <TextButton onClick={onContinue}>See your result</TextButton>
         </div>

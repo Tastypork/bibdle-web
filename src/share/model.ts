@@ -156,7 +156,7 @@ export function buildShareText(input: ShareInput): string {
   if (input.game === "day") {
     const boxes = (input.boxes ?? []).map((box) => BOX_EMOJI[box ?? "gray"]).join("");
     const number = input.puzzleNumber ?? "";
-    return [`Bibdle #${number}`, boxes, "Classic · Quote · Emoji · Verse · S/S", SHARE_URL].join("\n");
+    return [`Bibdle #${number}`, boxes, "Classic · Quote · Emoji · Verse · Scripture or Shakespeare", SHARE_URL].join("\n");
   }
   const title = GAME_NAME[input.game];
   const headName = input.practice ? `Bibdle Practice ${title}` : `Bibdle #${input.puzzleNumber ?? ""} ${title}`;
