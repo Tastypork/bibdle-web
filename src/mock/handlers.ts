@@ -130,10 +130,10 @@ function mockStreak(player: Player): number {
 /** Made-up players for the boards. None of them is a real account. */
 const DEMO_ROWS: { id: string; name: string; avatar: string | null; boxes: BoxColor[]; streak: number; days: number; progress?: GameId[] }[] = [
   { id: "demo-01", name: "Mara Quill", avatar: "https://cdn.discordapp.com/embed/avatars/1.png", boxes: ["green", "yellow", "green", "yellow", "green"], streak: 31, days: 7 },
-  { id: "demo-02", name: "Tobias Reed", avatar: null, boxes: ["yellow", "green", "orange", "green", "yellow"], streak: 12, days: 7 },
-  { id: "demo-03", name: "Juniper Vale", avatar: "https://cdn.discordapp.com/embed/avatars/2.png", boxes: ["yellow", "yellow", "orange", "yellow", "green"], streak: 9, days: 6 },
+  { id: "demo-02", name: "Tobias Reed", avatar: null, boxes: ["yellow", "green", "green", "green", "yellow"], streak: 12, days: 7 },
+  { id: "demo-03", name: "Juniper Vale", avatar: "https://cdn.discordapp.com/embed/avatars/2.png", boxes: ["yellow", "yellow", "green", "yellow", "green"], streak: 9, days: 6 },
   { id: "demo-04", name: "Ansel Brook", avatar: null, boxes: ["orange", "yellow", "red", "green", "yellow"], streak: 3, days: 6 },
-  { id: "demo-05", name: "Wren Hollis", avatar: "https://cdn.discordapp.com/embed/avatars/3.png", boxes: ["green", "red", "orange", "gray", "gray"], streak: 22, days: 5, progress: ["verse"] },
+  { id: "demo-05", name: "Wren Hollis", avatar: "https://cdn.discordapp.com/embed/avatars/3.png", boxes: ["green", "red", "green", "gray", "gray"], streak: 22, days: 5, progress: ["verse"] },
   { id: "demo-06", name: "Odette Finch", avatar: null, boxes: ["orange", "orange", "gray", "gray", "gray"], streak: 2, days: 4 },
   { id: "demo-07", name: "Silas Marsh", avatar: null, boxes: ["red", "yellow", "gray", "gray", "gray"], streak: 0, days: 4, progress: ["emoji"] },
   { id: "demo-08", name: "Calla Thorn", avatar: "https://cdn.discordapp.com/embed/avatars/4.png", boxes: ["yellow", "gray", "gray", "gray", "gray"], streak: 6, days: 3 },
@@ -142,6 +142,12 @@ const DEMO_ROWS: { id: string; name: string; avatar: string | null; boxes: BoxCo
 ];
 
 const BOX_WORTH: Record<BoxColor, number> = { green: 4, yellow: 3, orange: 2, red: 1, gray: 0 };
+
+/** Emoji is pass/fail: a green box is 3, a miss is 0. Other games keep the guess-scale worth. */
+function boxWorth(game: GameId, box: BoxColor): number {
+  if (game === "emoji") return box === "green" ? 3 : 0;
+  return BOX_WORTH[box];
+}
 
 function boardRows(player: Player, period: string): BoardRow[] {
   const mine: BoxColor[] = [];
@@ -157,7 +163,11 @@ function boardRows(player: Player, period: string): BoardRow[] {
     { id: player.user.id, name: player.user.global_name ?? "You", avatar: player.user.avatar_url, boxes: mine, streak: mockStreak(player), days: 5, progress },
   ];
   const listed = period === "today" ? everyone.filter((row) => row.boxes.some((box) => box !== "gray") || row.progress.length > 0) : everyone;
-  const worth = (row: (typeof everyone)[number]) => row.boxes.reduce((sum, box) => sum + BOX_WORTH[box], 0) + (period === "today" ? 0 : row.days * 3);
+  const worth = (row: (typeof everyone)[number]) =>
+    row.boxes.reduce((sum, box, index) => {
+      const game = GAME_IDS[index];
+      return sum + (game ? boxWorth(game, box) : 0);
+    }, 0) + (period === "today" ? 0 : row.days * 3);
   return listed
     .sort((a, b) => worth(b) - worth(a) || a.name.localeCompare(b.name))
     .map((row, index) => ({

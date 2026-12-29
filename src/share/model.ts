@@ -1,6 +1,13 @@
 import type { BoxColor, EntryFeedback, GameState, GuessEntry, TraitTile } from "../api/types";
 import { SHARE_URL } from "../config";
-import { bucketCounts, resultColor } from "../game/result-color";
+import {
+  bucketCounts,
+  canonicalEmojiUiResult,
+  EMOJI_UI_MISSED,
+  EMOJI_UI_SOLVED,
+  emojiShareMark,
+  resultColor,
+} from "../game/result-color";
 
 /** Angle brackets keep Discord from unfurling the link into an embed. */
 const SHARE_LINK = `<${SHARE_URL}>`;
@@ -89,27 +96,70 @@ export function entrySolved(feedback: EntryFeedback): boolean {
   return feedback.correct;
 }
 
-/** Guess count or round score. A miss is X/6. This is not a point value. */
+/** Guess count, round score, or a finished Emoji mark. A miss is X/6, except Emoji which uses ✗. This is not a point value. */
 export function resultLabel(game: GameId, entries: readonly GuessEntry[], status: string): string {
   if (game === "scripture-or-shakespeare") {
     const right = entries.filter((entry) => entry.feedback.type === "scripture-or-shakespeare" && entry.feedback.correct).length;
     return `${right}/3`;
   }
   const solved = entries.some((entry) => entrySolved(entry.feedback));
+  if (game === "emoji") {
+    if (status !== "finished") return `${entries.length}/6`;
+    return solved ? EMOJI_UI_SOLVED : EMOJI_UI_MISSED;
+  }
   if (status === "finished" && !solved) return "X/6";
   return `${entries.length}/6`;
 }
 
 /**
+ * Result shown on cards and in the UI.
+ * A finished Emoji game prefers the server mark, then falls back to the entries.
+ * Legacy N/6 and X/6 strings become ✓ or ✗.
+ */
+export function resultForState(state: Pick<GameState, "game" | "status" | "entries" | "result">): string {
+  if (state.game === "emoji" && state.status === "finished") {
+    return canonicalEmojiUiResult(state.result) ?? resultLabel(state.game, state.entries, state.status);
+  }
+  return resultLabel(state.game, state.entries, state.status);
+}
+
+/** Plain-text share mark. Finished Emoji uses ✅ or ❌. Other games keep their result label. */
+export function shareResultForState(state: Pick<GameState, "game" | "status" | "entries" | "result">): string {
+  const ui = resultForState(state);
+  if (state.game !== "emoji" || state.status !== "finished") return ui;
+  const mark = canonicalEmojiUiResult(ui);
+  return mark ? emojiShareMark(mark) : ui;
+}
+
+/** Converts a finished Emoji UI mark into the share-text mark. Other results pass through. */
+export function shareResultText(game: GameId, result: string | undefined): string {
+  if (game !== "emoji" || !result) return result ?? "";
+  const mark = canonicalEmojiUiResult(result);
+  return mark ? emojiShareMark(mark) : result;
+}
+
+/**
  * Spoken result for a card or a square.
  * "Classic: missed, X out of 6", "Verse: solved in 5 of 6",
- * "Scripture or Shakespeare: 3 of 3 correct".
+ * "Emoji: solved", "Scripture or Shakespeare: 3 of 3 correct".
  */
 export function spokenResult(game: GameId, result: string): string {
   const name = GAME_NAME[game];
   if (game === "scripture-or-shakespeare") {
     const correct = /^\d+/.exec(result)?.[0] ?? "0";
     return `${name}: ${correct} of 3 correct`;
+  }
+  if (game === "emoji") {
+    if (result === EMOJI_UI_MISSED || result === "❌" || result === "X" || result === "x" || /^x\/6$/i.test(result)) {
+      return `${name}: missed`;
+    }
+    if (result === EMOJI_UI_SOLVED || result === "✅" || result === "✔") return `${name}: solved`;
+    const used = /^([1-6])\/6$/.exec(result)?.[1];
+    if (used) return `${name}: ${used} of 6 guesses used`;
+    const finished = canonicalEmojiUiResult(result);
+    if (finished === EMOJI_UI_MISSED) return `${name}: missed`;
+    if (finished === EMOJI_UI_SOLVED) return `${name}: solved`;
+    return `${name}: solved`;
   }
   if (/^x/i.test(result)) return `${name}: missed, X out of 6`;
   const used = /^\d+/.exec(result)?.[0] ?? "0";
@@ -124,6 +174,9 @@ function bucketSpoken(game: GameId, box: Exclude<BoxColor, "gray">): string {
     if (right == null || right === 0) return `${name}: missed`;
     return spokenResult(game, `${right}/3`);
   }
+  if (game === "emoji") {
+    return box === "red" ? `${name}: missed` : `${name}: solved`;
+  }
   const counts = bucketCounts(game, box);
   if (counts.length === 1) return spokenResult(game, `${counts[0]}/6`);
   if (counts.length > 1) return `${name}: solved in ${counts[0]} or ${counts[counts.length - 1]} of 6`;
@@ -135,6 +188,7 @@ export function squareLabel(game: GameId, box: BoxColor | null | undefined, gues
   if (result) return spokenResult(game, result);
   const name = GAME_NAME[game];
   if (!box || box === "gray") return `${name}: not played`;
+  if (game === "emoji") return bucketSpoken(game, box);
   if (box === "red" && game !== "scripture-or-shakespeare") return spokenResult(game, "X/6");
   // Scripture or Shakespeare stores rounds played in `guesses_used`, not rounds right.
   if (game !== "scripture-or-shakespeare" && typeof guessesUsed === "number" && guessesUsed > 0) {
@@ -175,7 +229,8 @@ type DayColorSource = {
 /**
  * Color for one game on the day payload.
  * The API `box` wins. A 1-6 game finished in 1 to 5 guesses was solved, so the
- * count can fill in a missing box. Six guesses may be a solve or a miss, and
+ * count can fill in a missing box. Emoji uses the same 1-to-5 solve rule, then
+ * paints that solve green. Six guesses may be a solve or a miss, and
  * Scripture or Shakespeare does not put rounds-right on this payload, so those
  * stay uncolored until the API sends `box`.
  */
@@ -223,7 +278,8 @@ export function buildShareText(input: ShareInput): string {
   const title = GAME_NAME[input.game];
   const headName = input.practice ? `Bibdle Practice ${title}` : `Bibdle #${input.puzzleNumber ?? ""} ${title}`;
   const mark = input.box ? BOX_EMOJI[input.box] : "";
-  const header = `${headName} ${mark} ${input.result ?? ""}`.replace(/\s+/g, " ").trim();
+  const result = shareResultText(input.game, input.result);
+  const header = `${headName} ${mark} ${result}`.replace(/\s+/g, " ").trim();
   const rows = input.rows ?? [];
   const classicGlyph = (cell: GridCell) => (cell.arrow ? directionCue(cell.arrow).emoji : TILE_EMOJI[cell.kind]);
   const grid =
@@ -241,7 +297,7 @@ export function shareTextForGame(state: GameState, practice: boolean): string {
     game: state.game,
     puzzleNumber: state.puzzle_number,
     box: colorForState(state),
-    result: resultLabel(state.game, state.entries, state.status),
+    result: shareResultForState(state),
     rows: rowsFromEntries(state.game, state.entries),
   });
 }

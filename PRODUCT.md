@@ -39,7 +39,8 @@ It is the Wordle Activity's daily habit, with Bible content from the King James 
 - Classic shows six comparison tiles for each guess: Testament, Book, Role, People, Era, Gender. Era tiles can carry an earlier or later arrow.
 - Guesses come from a fixed list of names or books. The player types and picks from a list, or browses the satchel.
 - Hints and revealed letters are sent by the server. The client never works them out from an answer.
-- Each finished game earns one box: green, yellow, orange, red. Gray means not played.
+- Each finished game earns one box: green, yellow, orange, red. Gray means not played. Emoji is pass/fail: solved on any guess from 1 to 6 is green, missed after 6 guesses is red, and Emoji never earns yellow or orange.
+- A finished Emoji result is ✓ when solved and ✗ when missed. Share text uses ✅ or ❌. While Emoji is still open, the hub shows guesses used out of 6.
 - Streaks are counted by the server. The daily streak is days in a row with at least one finished game.
 - The result card is a 1200 by 1200 PNG drawn in the browser. It never shows an answer, a guess, a prompt, or points.
 - Leaderboards and scoreboards belong to one Discord server. Points are never shown.

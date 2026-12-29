@@ -118,7 +118,7 @@ export interface GameState {
   entries: GuessEntry[];
   max_guesses: number;
   box?: BoxColor | null;
-  /** Present on a finished game, for example "3/6" or "X/6". */
+  /** Present on a finished game, for example "3/6", "X/6", or Emoji "✓" / "✗". */
   result?: string;
   reveal?: Reveal;
   streak?: GameStreaks;

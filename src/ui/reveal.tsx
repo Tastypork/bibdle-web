@@ -155,6 +155,7 @@ export function RevealSheet({
   reveal,
   solved,
   verdict,
+  verdictLabel,
   onContinue,
   loadPortrait,
 }: {
@@ -163,6 +164,8 @@ export function RevealSheet({
   solved: boolean;
   /** One short line, such as "Solved in 3 guesses". */
   verdict: string;
+  /** Spoken name when the visible verdict is only a mark, such as ✓. */
+  verdictLabel?: string;
   onContinue: () => void;
   loadPortrait: (url: string) => Promise<Blob>;
 }) {
@@ -194,7 +197,9 @@ export function RevealSheet({
         ) : (
           <>
             <h2 className="reveal-name">{reveal.answer}</h2>
-            <p className="reveal-verdict">{verdict}</p>
+            <p className="reveal-verdict" aria-label={verdictLabel}>
+              {verdict}
+            </p>
           </>
         )}
         <RevealFacts reveal={reveal} />

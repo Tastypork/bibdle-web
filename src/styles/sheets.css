@@ -392,19 +392,30 @@
   width: 40px;
   height: 40px;
 }
-.box-rules {
-  display: grid;
-  gap: 8px;
+.box-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.75rem;
+  line-height: 1.3;
 }
-.box-rules li {
+.box-table th,
+.box-table td {
+  padding: 8px 4px;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--hair);
+}
+.box-table thead th {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.box-table tbody th {
   display: flex;
   align-items: center;
-  gap: 12px;
-}
-.box-rule-sss {
-  display: block;
-  font-size: 0.8438rem;
-  color: var(--ink-2);
+  gap: 6px;
+  font-weight: 700;
+  white-space: nowrap;
 }
 .bullets {
   list-style: disc;

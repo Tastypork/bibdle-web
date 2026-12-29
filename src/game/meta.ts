@@ -1,6 +1,6 @@
 import type { BoxColor, PlayStatus } from "../api/types";
 import { GUESS_CAP, ROUND_CAP, type GameId } from "./constants";
-import { bucketCounts } from "./result-color";
+import { bucketCounts, EMOJI_UI_MISSED, EMOJI_UI_SOLVED } from "./result-color";
 
 /** One short line that says what the game asks. */
 export const GAME_ASK: Record<GameId, string> = {
@@ -25,6 +25,10 @@ export function resultWords(game: GameId, box: BoxColor | null | undefined, gues
     }
     return "None right";
   }
+  if (game === "emoji") {
+    if (box === "green" || box === "yellow" || box === "orange") return EMOJI_UI_SOLVED;
+    return EMOJI_UI_MISSED;
+  }
   if (!box || box === "red" || box === "gray") return "Not solved";
   if (typeof guessesUsed === "number" && guessesUsed > 0) return guessesUsed === 1 ? "Solved in 1 guess" : `Solved in ${guessesUsed} guesses`;
   const counts = bucketCounts(game, box);
@@ -40,7 +44,9 @@ export function cardStatus(game: GameId, status: PlayStatus, guessesUsed: number
   const cap = capFor(game);
   if (status === "in_progress") {
     const used = guessesUsed ?? 0;
-    return game === "scripture-or-shakespeare" ? `Round ${Math.min(used + 1, cap)} of ${cap}` : `${used} of ${cap} guesses used`;
+    if (game === "scripture-or-shakespeare") return `Round ${Math.min(used + 1, cap)} of ${cap}`;
+    if (game === "emoji") return `${used}/${cap}`;
+    return `${used} of ${cap} guesses used`;
   }
   return GAME_ASK[game];
 }

@@ -83,6 +83,9 @@ describe("mock feedback", () => {
     expect(hinted.prompt).toEqual({ type: "emoji", emoji: ["🍃", "📜", "🪶"] });
     expect(hinted.hints_unlocked.map((hint) => hint.id)).toEqual(["written"]);
     expect(hinted.reveal).toBeUndefined();
+    expect(hinted.result).toBeUndefined();
+    expect(project(puzzle, [{ guess_id: "fig-lorem-hart" }]).result).toBe("✓");
+    expect(project(puzzle, [{ guess_id: "fig-lorem-hart" }]).box).toBe("green");
   });
 
   it("uses a white tile for a wrong section in the same Testament", () => {

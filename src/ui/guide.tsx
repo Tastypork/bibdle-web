@@ -2,7 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import type { BoxColor } from "../api/types";
 import { art, type ArtId } from "../assets/manifest";
 import type { GameId } from "../game/constants";
-import { guessScalePhrase, scriptureScalePhrase } from "../game/result-color";
+import { emojiScalePhrase, guessScalePhrase, scriptureScalePhrase } from "../game/result-color";
 import { BoxFace } from "../share/BoxRow";
 import { directionCue, type TileKind } from "../share/model";
 import { TileView } from "./board";
@@ -281,6 +281,7 @@ function EmojiPage() {
       <p>You start with one emoji. Emoji not yet shown appear as ?. Each wrong guess adds another (up to 5).</p>
       <p>When all the emoji are showing, your next wrong guess unlocks a short written clue.</p>
       <p>Each guess is right or wrong. The reveal explains every emoji.</p>
+      <p>Emoji is pass/fail: solve it within your 6 guesses for a green box (✓), or miss it for a red box (✗). Guess count does not change your box.</p>
     </>
   );
 }
@@ -351,24 +352,32 @@ function BoxesPage() {
   return (
     <>
       <p>Each game you finish earns one box. Your five boxes make your row for the day.</p>
-      <ul className="box-rules">
-        {BOX_COLORS.map((color) => {
-          const scripture = scriptureScalePhrase(color);
-          return (
-            <li key={color}>
-              <BoxFace color={color} size={40} />
-              <span>
-                <strong>{BOX_WORD[color]}.</strong> {guessScalePhrase(color)}.
-                <span className="box-rule-sss">
-                  Scripture or Shakespeare: {scripture.charAt(0).toLowerCase()}
-                  {scripture.slice(1)}.
-                </span>
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-      <p>Fewer guesses and more right answers rank you higher on your server's leaderboard. Finish all five for your best score and a row with no gray.</p>
+      <table className="box-table">
+        <caption className="sr-only">Box colours by game</caption>
+        <thead>
+          <tr>
+            <th scope="col">Box</th>
+            <th scope="col">Classic, Quote, Verse</th>
+            <th scope="col">Emoji</th>
+            <th scope="col">Scripture or Shakespeare</th>
+          </tr>
+        </thead>
+        <tbody>
+          {BOX_COLORS.map((color) => (
+            <tr key={color}>
+              <th scope="row">
+                <BoxFace color={color} size={28} label={BOX_WORD[color]} />
+                <span>{BOX_WORD[color]}</span>
+              </th>
+              <td>{guessScalePhrase(color)}</td>
+              <td>{emojiScalePhrase(color)}</td>
+              <td>{scriptureScalePhrase(color)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>Fewer guesses in Classic, Quote and Verse, solving Emoji, and more right answers in Scripture or Shakespeare rank you higher on your server's leaderboard.</p>
+      <p>Finish all five for your best score and a row with no gray.</p>
       <section className="rule">
         <h3>Streaks</h3>
         <ul className="bullets">

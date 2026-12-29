@@ -7,7 +7,7 @@ import { currentMomentShare } from "../discord";
 import type { GameId } from "../game/constants";
 import { layoutCard, type CardModel } from "../share/card";
 import { frameArt, renderCardBlob } from "../share/paint";
-import { cardDescription, colorForState, resultLabel, rowsFromEntries, shareTextForDay, shareTextForGame } from "../share/model";
+import { cardDescription, colorForState, resultForState, rowsFromEntries, shareTextForDay, shareTextForGame } from "../share/model";
 import { CopyIcon, RetryIcon, SaveIcon, ShareIcon } from "./icons";
 import { Button } from "./kit";
 import { HAPTIC, buzz } from "./motion";
@@ -22,7 +22,7 @@ export function gameCardModel(state: GameState, practice: boolean, user?: AuthUs
     puzzleNumber: state.puzzle_number,
     datePt,
     box: colorForState(state),
-    result: resultLabel(state.game, state.entries, state.status),
+    result: resultForState(state),
     rows: rowsFromEntries(state.game, state.entries),
     playerName: practice ? undefined : user?.global_name ?? undefined,
     avatarUrl: practice ? null : user?.avatar_url,
