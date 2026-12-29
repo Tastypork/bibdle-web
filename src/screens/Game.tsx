@@ -11,7 +11,7 @@ import { phaseFor } from "../game/phase";
 import { practiceEntriesToSend } from "../game/practice-entries";
 import { bumpTally, readSeen, rememberSeen } from "../game/seen";
 import { BoxFace } from "../share/BoxRow";
-import { colorForState, dayBoxes, resultLabel, squareLabel } from "../share/model";
+import { colorForState, dayBoxes, resultForState, spokenResult, squareLabel } from "../share/model";
 import { GuessList, PromptCard } from "../ui/board";
 import { Composer } from "../ui/guess";
 import { BackIcon, ChevronIcon, ClockIcon, HelpIcon, NextIcon, ShareIcon } from "../ui/icons";
@@ -249,7 +249,8 @@ export function GameScreen({
           game={game}
           reveal={state.reveal}
           solved={colorForState(state) !== "red"}
-          verdict={resultWords(game, colorForState(state) ?? state.box, state.entries.length)}
+          verdict={game === "emoji" ? resultForState(state) : resultWords(game, colorForState(state) ?? state.box, state.entries.length)}
+          verdictLabel={game === "emoji" ? spokenResult(game, resultForState(state)) : undefined}
           loadPortrait={loadPortrait}
           onContinue={() => {
             setFresh(true);
@@ -395,7 +396,9 @@ function ResultView({
       <div className="result-head">
         <BoxFace color={played ?? "gray"} size={44} />
         <div className="result-words">
-          <h2>{resultWords(game, played ?? state.box, state.entries.length)}</h2>
+          <h2 aria-label={game === "emoji" ? spokenResult(game, resultForState(state)) : undefined}>
+            {game === "emoji" ? resultForState(state) : resultWords(game, played ?? state.box, state.entries.length)}
+          </h2>
           {answer && game !== "scripture-or-shakespeare" && (
             <p className="result-answer">
               {answer}
@@ -431,7 +434,7 @@ function ResultView({
                 <BoxFace
                   color={boxes[index] ?? "gray"}
                   size={28}
-                  label={squareLabel(id, boxes[index], id === game ? state.entries.length : day.games[id]?.guesses_used, id === game ? resultLabel(game, state.entries, state.status) : undefined)}
+                  label={squareLabel(id, boxes[index], id === game ? state.entries.length : day.games[id]?.guesses_used, id === game ? resultForState(state) : undefined)}
                 />
               </li>
             ))}

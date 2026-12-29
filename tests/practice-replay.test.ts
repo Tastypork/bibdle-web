@@ -59,4 +59,20 @@ describe("practice replay", () => {
     } as GameState);
     expect(state.result).toBe("X/6");
   });
+
+  it("keeps a finished Emoji result such as ✓", () => {
+    const state = normalizeGame("emoji", {
+      game: "emoji",
+      puzzle_number: 7,
+      status: "finished",
+      prompt: { type: "none" },
+      hints_unlocked: [],
+      entries: [],
+      max_guesses: 6,
+      box: "green",
+      result: "✓",
+    } as GameState);
+    expect(state.result).toBe("✓");
+    expect(state.box).toBe("green");
+  });
 });

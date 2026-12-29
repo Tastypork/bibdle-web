@@ -397,7 +397,7 @@ The five game colours. Each game sets three properties through `[data-game]`: `-
 
 ### Tertiary
 Result colours. They are sampled from the drawn boxes and tiles, which are raster art, so these tokens name what the art shows. No stylesheet reads them directly.
-- **Green** (`green`, #33a357), **Yellow** (`yellow`, #e8c04a, the same value as gold), **Orange** (`orange`, #cb7c3f), **Not Solved Red** (`red`, #d23232), **Not Played Gray** (`gray`, #8d8d8d): the five box colours. On a 1–6 game, green is a solve in 1 or 2 guesses, yellow in 3 or 4, orange in 5 or 6, and red is a miss. Scripture or Shakespeare is 3 right green, 2 yellow, 1 orange, and none red.
+- **Green** (`green`, #33a357), **Yellow** (`yellow`, #e8c04a, the same value as gold), **Orange** (`orange`, #cb7c3f), **Not Solved Red** (`red`, #d23232), **Not Played Gray** (`gray`, #8d8d8d): the five box colours. On Classic, Quote and Verse, green is a solve in 1 or 2 guesses, yellow in 3 or 4, orange in 5 or 6, and red is a miss. Emoji is pass/fail: a solve on any guess from 1 to 6 is a green box and ✓, a miss after 6 guesses is a red box and ✗, and Emoji never uses yellow or orange. Scripture or Shakespeare is 3 right green, 2 yellow, 1 orange, and none red.
 - **Tile Miss** (`miss`, #7b706c), **Not Stated** (`unstated`, #b9b3a8, dark #8f8a80), **Verse White** (`white-tile`, #f1f1db): tile fills.
 - **Flame** (`flame` #e78d48, core `flame-core` #fcf04c): the streak flame icon.
 - **Error Red** (`danger` #a3271f on `danger-wash` #f6d9d2; dark #ff9d8f on #4a211c): the note above the guess row when a guess is refused.
@@ -570,12 +570,12 @@ A sheet is a paper panel over a veil. It holds the name list, help, the reveal, 
 ### Reveal
 A full-height sheet that covers the board when a game ends. It cannot be dismissed except by its button.
 - **Round picture:** layered drawn art in a square of `min(300px, 68%, 36dvh)`: a burst, the answer's portrait (or the game's stall) in a circular window, an outline ring, confetti for a solve or drizzle for a miss, and the sheep at the lower right.
-- **Text:** the answer in Fredoka 700 at 1.875rem, a verdict line in Fredoka 600 at 1rem in `ink-2`, then facts: a description capped at 36ch, a serif italic reference, emoji meanings or round results as rows on sunk paper.
+- **Text:** the answer in Fredoka 700 at 1.875rem, a verdict line in Fredoka 600 at 1rem in `ink-2`, then facts: a description capped at 36ch, a serif italic reference, emoji meanings or round results as rows on sunk paper. A finished Emoji verdict is ✓ when solved and ✗ when missed.
 - **Footer:** one large primary button across the width.
 - **Motion:** the burst spins in over 900ms, the window pops at 80ms, confetti falls from 160ms, the sheep pops at 380ms, and the text rises in from 260ms.
 
 ### Result
-The heading with the earned box, a Card or Your guesses segmented control, the drawn 1200 by 1200 card (or a dashed placeholder while it is drawn), today's row of boxes with one line of text, the next-game card, and the share buttons: one full-width button, then Save image and Copy text side by side. When the day's fifth game is finished the row turns into a gold strip.
+The heading with the earned box, a Card or Your guesses segmented control, the drawn 1200 by 1200 card (or a dashed placeholder while it is drawn), today's row of boxes with one line of text, the next-game card, and the share buttons: one full-width button, then Save image and Copy text side by side. When the day's fifth game is finished the row turns into a gold strip. A finished Emoji heading and card show ✓ or ✗. Share text uses ✅ or ❌, with the guess grid underneath.
 
 ### Leaderboard Rows
 - **Row:** a raised paper card, 62px tall, 16px radius, outline only, in a list with 6px gaps. Four columns: rank (26px), avatar (40px), name and note, and the five boxes at 22px (20px on narrow phones, 28px from 600px).

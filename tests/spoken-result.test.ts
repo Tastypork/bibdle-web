@@ -11,7 +11,11 @@ describe("spoken result labels", () => {
 
   it("names a square from its box when the exact score is not on the page", () => {
     expect(squareLabel("quote", "green", 1)).toBe("Quote: solved in 1 of 6");
-    expect(squareLabel("emoji", "orange", 5)).toBe("Emoji: solved in 5 of 6");
+    expect(squareLabel("emoji", "green", 5)).toBe("Emoji: solved");
+    expect(squareLabel("emoji", "red")).toBe("Emoji: missed");
+    expect(spokenResult("emoji", "✓")).toBe("Emoji: solved");
+    expect(spokenResult("emoji", "✗")).toBe("Emoji: missed");
+    expect(spokenResult("emoji", "2/6")).toBe("Emoji: 2 of 6 guesses used");
     expect(squareLabel("classic", "red")).toBe("Classic: missed, X out of 6");
     expect(squareLabel("verse", null)).toBe("Verse: not played");
     expect(squareLabel("scripture-or-shakespeare", "green")).toBe("Scripture or Shakespeare: 3 of 3 correct");
@@ -40,7 +44,7 @@ describe("spoken result labels", () => {
       [
         "Classic: missed, X out of 6",
         "Quote: solved in 2 of 6",
-        "Emoji: solved in 1 of 6",
+        "Emoji: solved",
         "Verse: not played",
         "Scripture or Shakespeare: 3 of 3 correct",
       ].join(". "),

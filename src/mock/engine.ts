@@ -192,10 +192,13 @@ function isCorrect(entry: GuessEntry): boolean {
   return feedback.correct;
 }
 
-/** Same shape as a finished server `result`, for example "3/6" or "X/6". */
+/** Same shape as a finished server `result`, for example "3/6", "X/6", or Emoji "✓" / "✗". */
 function practiceResult(puzzle: Puzzle, entries: GuessEntry[]): string {
   if (puzzle.game === "scripture-or-shakespeare") {
     return `${entries.filter(isCorrect).length}/3`;
+  }
+  if (puzzle.game === "emoji") {
+    return entries.some(isCorrect) ? "\u2713" : "\u2717";
   }
   return entries.some(isCorrect) ? `${entries.length}/6` : "X/6";
 }

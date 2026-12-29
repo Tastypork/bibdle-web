@@ -106,6 +106,28 @@ describe("share text", () => {
     expect(
       buildShareText({
         practice: false,
+        game: "emoji",
+        puzzleNumber: 42,
+        box: "green",
+        result: "✓",
+        rows: [row({ kind: "miss" }), row({ kind: "miss" }), row({ kind: "match" })],
+      }),
+    ).toBe(["Bibdle #42 Emoji 🟩 ✅", "⬛⬛🟩", "<https://bibdle.jdoc.cc>"].join("\n"));
+
+    expect(
+      buildShareText({
+        practice: true,
+        game: "emoji",
+        puzzleNumber: null,
+        box: "red",
+        result: "✗",
+        rows: [row({ kind: "miss" }), row({ kind: "miss" }), row({ kind: "miss" }), row({ kind: "miss" }), row({ kind: "miss" }), row({ kind: "miss" })],
+      }),
+    ).toBe(["Bibdle Practice Emoji 🟥 ❌", "⬛⬛⬛⬛⬛⬛", "<https://bibdle.jdoc.cc>"].join("\n"));
+
+    expect(
+      buildShareText({
+        practice: false,
         game: "day",
         puzzleNumber: 42,
         boxes: ["yellow", "orange", "green", "yellow", null],
